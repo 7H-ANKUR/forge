@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (leave empty to use v<package.json version>)'
+        required: false
+        default: ''
+      prerelease:
+        description: 'Mark release as pre-release'
+        required: false
+        type: choice
+        options:
+          - auto
+          - 'true'
+          - 'false'
+        default: 'auto'
+
+permissions:
+  contents: write
+
+env:
+  DSH_TELEMETRY_DISABLED: '1'
+
+jobs:
+  package:
+    name: Package (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win-x64
+            artifact_glob: |
+              apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/forge-*.exe
+              apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/forge-*.exe.blockmap
+          - os: ubuntu-latest
+            target: linux-x64
+            artifact_glob: |
+              apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/forge-*.AppImage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - name: Install Linux packaging tools
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y zip
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Configure Windows local packaging environment
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          @'
+          DSH_DESKTOP_APP_ID=com.forge.harness
+          DSH_DESKTOP_AUTO_UPDATE_ENV=test
+          DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN=https://localhost.invalid
+          DSH_DESKTOP_MANDATORY_UPDATE_CONFIG={"allowedAuthOrigins":["https://localhost.invalid"]}
+          DSH_DESKTOP_WINDOWS_SIGNATURE_CACHE_CONCURRENCY=4
+          DSH_DESKTOP_WINDOWS_COMPRESSION_LEVEL=3
+          '@ | Set-Content -Path apps/desktop/.env.windows -Encoding UTF8
+      - name: Package FORGE Desktop (Windows)
+        if: matrix.target == 'win-x64'
+        run: pnpm run forge:package:win
+      - name: Package FORGE Desktop (Linux)
+        if: matrix.target == 'linux-x64'
+        run: pnpm run forge:package:linux
+      - name: Upload target artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-${{ matrix.target }}
+          path: ${{ matrix.artifact_glob }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - name: Resolve release metadata and checksums
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            TAG="${INPUT_TAG}"
+          else
+            VERSION=$(node -p "require('./package.json').version")
+            TAG="v${VERSION}"
+          fi
+
+          PRERELEASE="${INPUT_PRERELEASE}"
+          if [[ -z "${PRERELEASE}" || "${PRERELEASE}" == "auto" ]]; then
+            if [[ "${TAG}" == *-* ]]; then
+              PRERELEASE="true"
+            else
+              PRERELEASE="false"
+            fi
+          fi
+
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "prerelease=${PRERELEASE}" >> "${GITHUB_OUTPUT}"
+
+          cd dist-release
+          sha256sum forge-* > SHA256SUMS.txt
+          ls -la
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: FORGE ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ steps.meta.outputs.prerelease }}
+          generate_release_notes: true
+          files: dist-release/*
