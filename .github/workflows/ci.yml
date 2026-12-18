@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DSH_TELEMETRY_DISABLED: '1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Workspace constraints
+        run: pnpm run constraints
+      - name: Build artifacts
+        run: pnpm run build:artifacts
+      - name: Run FORGE core tests
+        run: >-
+          npx vitest run
+          apps/cli/tests/provider.spec.ts
+          apps/cli/tests/args.spec.ts
+          packages/credentials/credentials-local/tests/os-keyring.spec.ts
+          packages/client/ui-theme/tests/color-tokens.client.spec.ts
+          packages/client/ui-settings-models/tests/readiness.client.spec.ts

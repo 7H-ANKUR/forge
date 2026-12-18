@@ -1,0 +1,321 @@
+@import url('./assets/window-material.css');
+
+/* FORGE native onboarding surface — dark-first charcoal/graphite palette with restrained orange accents. */
+body {
+  color-scheme: dark light;
+  --forge-bg-base: #14161a;
+  --forge-bg-elevated: #1d2026;
+  --forge-bg-surface: #242830;
+  --forge-text-primary: #ffffff;
+  --forge-text-secondary: #8b95a1;
+  --forge-accent: #ff6a1a;
+  --forge-accent-hover: #ff8a33;
+  --forge-border: rgba(255, 255, 255, 0.1);
+  --forge-border-strong: rgba(255, 255, 255, 0.18);
+  --forge-error: #f25a5a;
+  --forge-success: #22c55e;
+  --welcome-tint: var(--forge-bg-base);
+  --dsw-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  body[data-theme='light'] {
+    --forge-bg-base: #ffffff;
+    --forge-bg-elevated: #f5f6f8;
+    --forge-bg-surface: #ebedf0;
+    --forge-text-primary: #14161a;
+    --forge-text-secondary: #5c6570;
+    --forge-border: rgba(20, 22, 26, 0.1);
+    --forge-border-strong: rgba(20, 22, 26, 0.2);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--forge-bg-base);
+  color: var(--forge-text-primary);
+  font-family: var(--dsw-font-family);
+  font-weight: 400;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--forge-bg-base);
+  color: var(--forge-text-primary);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.titlebar {
+  flex: 0 0 36px;
+  app-region: drag;
+}
+
+.welcome {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 44px 36px;
+  gap: 24px;
+}
+
+.brand {
+  display: block;
+  flex: none;
+  width: 384px;
+  max-width: 100%;
+  height: 96px;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tagline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 480px;
+  gap: 10px;
+}
+
+.tagline h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--forge-text-primary);
+}
+
+.tagline .supporting {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--forge-text-primary);
+}
+
+.tagline .description {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--forge-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 280px;
+  app-region: no-drag;
+}
+
+.actions-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  app-region: no-drag;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  app-region: no-drag;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--forge-accent);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--forge-accent);
+  color: #ffffff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--forge-accent-hover);
+}
+
+.secondary {
+  background: var(--forge-bg-elevated);
+  border-color: var(--forge-border-strong);
+  color: var(--forge-text-primary);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--forge-bg-surface);
+}
+
+.ghost-link {
+  height: 32px;
+  background: transparent;
+  color: var(--forge-text-secondary);
+  font-size: 13px;
+}
+
+.ghost-link:hover:not(:disabled) {
+  color: var(--forge-text-primary);
+}
+
+/* Provider setup step */
+.provider-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  gap: 14px;
+  app-region: no-drag;
+}
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.provider-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  height: auto;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--forge-bg-elevated);
+  border: 1px solid var(--forge-border);
+  border-radius: 8px;
+  gap: 2px;
+}
+
+.provider-card:hover {
+  background: var(--forge-bg-surface);
+}
+
+.provider-card[data-selected='true'] {
+  border-color: var(--forge-accent);
+  background: var(--forge-bg-surface);
+}
+
+.provider-card-header {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.provider-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forge-text-primary);
+}
+
+.provider-card-meta {
+  font-size: 11px;
+  color: var(--forge-text-secondary);
+}
+
+.provider-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--forge-accent);
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--forge-bg-elevated);
+  border: 1px solid var(--forge-border);
+  border-radius: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--forge-text-secondary);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--forge-border-strong);
+  border-radius: 6px;
+  background: var(--forge-bg-base);
+  color: var(--forge-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  user-select: text;
+}
+
+.status-banner {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.status-banner[data-kind='error'] {
+  color: var(--forge-error);
+}
+
+.status-banner[data-kind='success'] {
+  color: var(--forge-success);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

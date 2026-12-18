@@ -1,0 +1,26 @@
+.description {
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.picker {
+  margin-top: 16px;
+}
+
+.settingsRow {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.editor {
+  margin-top: 20px;
+}
+
+@media (max-width: 560px) {
+  .editor {
+    margin-top: 16px;
+  }
+}
