@@ -1,7 +1,7 @@
 import { Context } from '@deepseek-ai/cordis'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -69,7 +69,8 @@ describe('OS-backed secure credential storage', () => {
   it('reads legacy plaintext credentials for backward compatibility and scrubs them on update', async () => {
     const dir = makeTempDir()
     const file = join(dir, '.credentials.yaml')
-    writeFileSync(file, 'version: 1\nrefs:\n  GROQ_API_KEY: gsk_legacy_plaintext_secret\n', 'utf8')
+    writeFileSync(file, 'version: 1\nrefs:\n  GROQ_API_KEY: gsk_legacy_plaintext_secret\n', { encoding: 'utf8', mode: 0o600 })
+    chmodSync(file, 0o600)
     const ctx = new Context()
     const backend = createMemoryKeyringBackend()
     const fiber = await ctx.plugin(LocalCredentialProvider, { path: file, storage: 'keyring', keyringBackend: backend, watch: false }).await()

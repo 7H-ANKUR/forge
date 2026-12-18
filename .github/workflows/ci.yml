@@ -41,7 +41,7 @@ jobs:
         run: pnpm run build:artifacts
       - name: Run FORGE core tests
         run: >-
-          npx vitest run
+          pnpm exec vitest run
           apps/cli/tests/provider.spec.ts
           apps/cli/tests/args.spec.ts
           packages/credentials/credentials-local/tests/os-keyring.spec.ts
