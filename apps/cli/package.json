@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh",
-  "description": "dsh CLI: profile launch, plugin management, and configuration inspection",
+  "description": "FORGE CLI (dsh-compatible): profile launch, plugin management, provider configuration, and local runtime execution",
   "version": "0.3.0-rc.4",
   "publishConfig": {
     "access": "public"
@@ -14,6 +14,11 @@
   "bin": {
     "dsh": "lib/bin.js",
     "forge": "lib/bin.js"
+  },
+  "scripts": {
+    "build": "tsc-compat -b && pnpm run bundle",
+    "bundle": "tsdown --config-loader native",
+    "start": "node lib/bin.js"
   },
   "files": [
     "lib/*.js",

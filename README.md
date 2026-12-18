@@ -19,17 +19,25 @@ Review the [safety notice](SAFETY.md) before running untrusted code or skills.
 
 ## Run
 
-### Run from source
+<a id="run-from-source"></a>
+### Build and run the CLI
 
 ```sh
 git clone https://github.com/7H-ANKUR/forge.git
 cd forge
 pnpm install
-pnpm run build
+pnpm run forge:build:cli
+pnpm forge --help
+```
+
+`pnpm run forge:build:cli` builds native addons, host runtime libraries, and the FORGE CLI entrypoint (`apps/cli/lib/bin.js`). To run the full local Web UI as well, run a complete build (`pnpm run forge:build`) and start the web interface:
+
+```sh
+pnpm run forge:build
 pnpm forge web
 ```
 
-`pnpm run build` prepares repository build artifacts. `pnpm forge web` (or `pnpm dsh web`) starts the local Web UI on `http://127.0.0.1:3080` and opens it in your browser. Pass `--no-open` to keep it headless.
+`pnpm forge web` starts the local Web UI on `http://127.0.0.1:3080` and opens it in your browser. Pass `--no-open` to keep it headless.
 
 ### Manage AI providers from the CLI
 
@@ -41,10 +49,15 @@ pnpm forge provider test openai
 pnpm forge provider set-default openai gpt-4o
 ```
 
-### Build the Windows desktop installer
+### Build and package the Desktop app
 
 ```sh
-pnpm --filter @deepseek-ai/dsh-desktop run package:win:x64:unsigned
+pnpm run forge:build:desktop      # Build Electron main, preload, and welcome shell
+pnpm run forge:dev:desktop        # Run FORGE Desktop in development mode
+pnpm run forge:package:win        # Build Windows x64 installer (.exe)
+pnpm run forge:package:win:dir    # Build unpacked Windows x64 application directory
+pnpm run forge:package:linux      # Build Linux x64 AppImage
+pnpm run forge:package:mac        # Build macOS arm64 DMG
 ```
 
 ## Architecture & roadmap
