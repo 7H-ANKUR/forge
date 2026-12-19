@@ -75,7 +75,7 @@ jobs:
         if: matrix.target == 'linux-x64'
         run: pnpm run forge:package:linux
       - name: Upload target artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: forge-${{ matrix.target }}
           path: ${{ matrix.artifact_glob }}
