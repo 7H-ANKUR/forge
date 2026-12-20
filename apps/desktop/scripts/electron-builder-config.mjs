@@ -178,12 +178,16 @@ export function createElectronBuilderConfig(
         const exeName = resolvedPlatform === 'win32' ? 'forge-skills-engine.exe' : 'forge-skills-engine'
         const skillsBin = fileURLToPath(new URL(`../../../native/forge-skills-engine/target/release/${exeName}`, import.meta.url))
         const builtinSkillsDir = fileURLToPath(new URL('../../../skills', import.meta.url))
+        const grammarsDir = fileURLToPath(new URL('../../../packages/context/forge-code-graph/grammars', import.meta.url))
         const extra = []
         if (resolvedPlatform === hostPlatform && existsSync(skillsBin)) {
           extra.push({ from: skillsBin, to: `bin/${exeName}` })
         }
         if (existsSync(builtinSkillsDir)) {
           extra.push({ from: builtinSkillsDir, to: 'skills' })
+        }
+        if (existsSync(grammarsDir)) {
+          extra.push({ from: grammarsDir, to: 'grammars' })
         }
         return extra
       })(),

@@ -21,12 +21,12 @@ This roadmap sequences FORGE delivery into small, testable stages aligned with [
 3. Implemented `/skills` slash commands (`@deepseek-ai/dsh-command-skills`), CLI `forge skills` parity (`apps/cli/src/skills.ts`), and the Settings **Skills** section (`@deepseek-ai/dsh-client-ui-forge-skills`).
 4. **Gate G1 Passed:** Evaluated on 161 labeled cases across 309 Vault skills (`Hit@3 = 93.66%`, `false_activation = 5.26%`, `0%` duplicate activation, `p50 = 4.54 ms`, max `2499` tokens). See [forge-skills-engine.md](forge-skills-engine.md) and [skills-engine-evaluation.md](skills-engine-evaluation.md).
 
-## Phase 4 — Codebase Knowledge Graph (Graphify-Inspired)
+## Phase 4 — Codebase Knowledge Graph (Graphify-Inspired) (Completed)
 
-1. Run Spike S3 (`web-tree-sitter` WASM packaging on Windows 11 and Linux) and Spike S9 (50k-line indexing throughput).
-2. Build `forge-plugins/memory-store`: per-project `memory.sqlite` (`node:sqlite`, WAL mode, `schema_version` migrations) isolated by `sha256(rootPath + remoteUrl)`.
-3. Build `forge-plugins/code-graph`: file walker (respecting `.gitignore`, binary/size limits, secret-file exclusions), Tree-sitter AST extractors (TypeScript/JavaScript and Python first), deterministic symbol resolution separating `EXTRACTED` (`exact`) vs. `INFERRED` (`heuristic`/`unresolved`) edges, incremental content-hash updates in a background worker, and recursive-CTE queries (`deps`, `impact`, `boundaries`, `path`).
-4. Expose `graph_find`, `graph_impact`, and `graph_deps` tools on `ctx.tools` and attach bounded graph context at `agent/pre-step`.
+1. Verified Spike S3 (`web-tree-sitter@0.25.10` WASM + `node:sqlite` WAL/FK/CTE + `worker_threads` across Node `v26.13.0`, Electron `44.11.5` main/node modes, and packaged `node.exe`) and Spike S9 (`49,920` LOC across `360` files indexed in `556.12 ms`, `0.039 ms` median query).
+2. Built `@deepseek-ai/dsh-forge-memory-store` (`packages/storage/forge-memory-store/`): per-project `memory.sqlite` (`node:sqlite`, WAL mode, `schema_version = 1` migrations, typed `graph_nodes`, surrogate IDs, serialized write queue) isolated by `sha256(canonicalRoot + normalizedRemote)`.
+3. Built `@deepseek-ai/dsh-forge-code-graph` (`packages/context/forge-code-graph/`): symlink-safe scanner (`.gitignore`, binary/size caps, sensitive file exclusion, in-source `redactSourceSecrets`), offline TS/TSX/JS/Python WASM AST extractors, deterministic cross-file symbol resolver (`EXTRACTED` vs `INFERRED`), background `node:worker_threads` parser pool, strict unique-hash rename preservation, debounced watcher, crash recovery, and cycle-safe recursive-CTE queries (`find`, `deps`, `impact`, `path`, `boundaries`, `cycles`).
+4. Registered read-only `graph_find`, `graph_deps`, and `graph_impact` tools on `ctx.tools`, wired bounded `<forge_code_context>` injection at `agent/pre-step` coexisting with Phase 3 `forge-skills`, mounted both packages in `@deepseek-ai/dsh-base`, packaged offline `.wasm` grammars into `apps/desktop`, and verified **Gate G2A** ([code-graph-evaluation.md](code-graph-evaluation.md), [forge-phase4-implementation-report.md](forge-phase4-implementation-report.md)).
 
 ## Phase 5 — Persistent Project Memory
 

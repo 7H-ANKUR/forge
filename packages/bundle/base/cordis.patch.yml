@@ -338,6 +338,12 @@
     - id: forge-skills
       name: '@deepseek-ai/dsh-forge-skills'
 
+    - id: forge-memory-store
+      name: '@deepseek-ai/dsh-forge-memory-store'
+
+    - id: forge-code-graph
+      name: '@deepseek-ai/dsh-forge-code-graph'
+
     - id: command-skills
       name: '@deepseek-ai/dsh-command-skills'
 

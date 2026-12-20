@@ -32,6 +32,7 @@ The context group provides plugins that add model-visible context to each reques
 | [`tmux-context/`](tmux-context/README.md) | The agent's tmux session, window, and pane location | — |
 | [`harness-dev-context/`](harness-dev-context/README.md) | The harness checkout and Web GUI URL as runtime context, keeping the system prompt stable across processes | — |
 | [`working-directory-context/`](working-directory-context/README.md) | Validate the Session's directory and provide it as runtime context by default | — |
+| [`forge-code-graph/`](forge-code-graph/README.md) | Indexes repository ASTs into per-project SQLite graphs, registers `graph_find`/`graph_deps`/`graph_impact`, and adds bounded `agent/pre-step` structural context | `ctx.forgeCodeGraph` |
 
 -----
 

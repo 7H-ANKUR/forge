@@ -262,6 +262,9 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   // The plugin market parses fetched indexes in a private Worker resolved
   // relative to import.meta.url; it is shipped without a public package subpath.
   '@deepseek-ai/dsh-plugin-market': ['lib/worker.cjs'],
+  // FORGE Code Graph resolves its standalone parse worker and offline Tree-sitter
+  // WASM grammars relative to import.meta.url / process.resourcesPath.
+  '@deepseek-ai/dsh-forge-code-graph': ['lib/worker.cjs', 'grammars/*.wasm'],
   // The argv-prefix runner entry ships beside the lib as its own bundle;
   // sandbox-local resolves it through the package's ./runner export. tsdown
   // also shares its generated FFI code through a hashed runtime chunk.

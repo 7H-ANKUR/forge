@@ -1,0 +1,5 @@
+{
+  "en": {
+    "package.description": "Isolated per-project SQLite storage for FORGE structural code intelligence."
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "en": {
+    "package.description": "FORGE local AST code graph, incremental indexer, recursive-CTE queries, and agent navigation tools."
+  }
+}
