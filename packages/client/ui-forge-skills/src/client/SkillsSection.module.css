@@ -92,8 +92,8 @@
 
 .filterChipActive {
   color: var(--dsw-alias-label-primary);
-  border-color: rgba(249, 115, 22, 0.55);
-  background: rgba(249, 115, 22, 0.12);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);
 }
 
 .list {
@@ -112,7 +112,7 @@
 }
 
 .cardWrapSelected {
-  border-color: rgba(249, 115, 22, 0.45);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent);
 }
 
 .cardWrapDisabled {
@@ -159,9 +159,9 @@
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 4px;
-  color: #fb923c;
-  background: rgba(249, 115, 22, 0.12);
-  border: 0.5px solid rgba(249, 115, 22, 0.35);
+  color: var(--dsw-alias-toast-action);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent);
 }
 
 .categoryTag {
@@ -191,21 +191,21 @@
 }
 
 .stateSelected {
-  color: #fdba74;
-  background: rgba(249, 115, 22, 0.14);
-  border: 0.5px solid rgba(249, 115, 22, 0.45);
+  color: var(--dsw-alias-toast-action);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent);
 }
 
 .stateAutoSelected {
   color: var(--dsw-alias-label-primary);
-  background: rgba(148, 163, 184, 0.16);
+  background: var(--dsw-alias-bg-module-platform);
   border: 0.5px solid var(--dsw-alias-border-l2);
 }
 
 .stateActiveTask {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  border: 0.5px solid rgba(16, 185, 129, 0.4);
+  color: var(--dsw-alias-state-success-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent);
 }
 
 .cardDesc {
@@ -246,20 +246,20 @@
 
 button.skillSwitch {
   border: 1px solid var(--dsw-alias-border-l2);
-  background: rgba(148, 163, 184, 0.25);
+  background: var(--dsw-alias-state-idle-primary);
 }
 
 button.skillSwitch[aria-checked='true'] {
-  background: #ea580c;
-  border-color: #f97316;
+  background: var(--dsw-alias-state-business-primary);
+  border-color: var(--dsw-alias-state-business-primary);
 }
 
 button.skillSwitch[aria-checked='true'] > span {
-  background: #ffffff;
+  background: var(--dsw-alias-switch-thumb);
 }
 
 button.skillSwitch[aria-checked='false'] > span {
-  background: #cbd5e1;
+  background: var(--dsw-alias-label-secondary);
 }
 
 .detailsDrawer {
@@ -343,7 +343,7 @@ button.skillSwitch[aria-checked='false'] > span {
   margin: 0;
   font-size: 12px;
   line-height: 18px;
-  color: #fdba74;
+  color: var(--dsw-alias-state-success-primary);
 }
 
 .showMoreWrap {

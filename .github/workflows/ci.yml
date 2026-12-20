@@ -56,3 +56,10 @@ jobs:
           packages/credentials/credentials-local/tests/os-keyring.spec.ts
           packages/client/ui-theme/tests/color-tokens.client.spec.ts
           packages/client/ui-settings-models/tests/readiness.client.spec.ts
+          packages/storage/forge-memory-store/tests/memory-store.spec.ts
+          packages/context/forge-code-graph/tests/scanner.spec.ts
+          packages/context/forge-code-graph/tests/ast-extraction.spec.ts
+          packages/context/forge-code-graph/tests/resolver.spec.ts
+          packages/context/forge-code-graph/tests/incremental-worker.spec.ts
+          packages/context/forge-code-graph/tests/query-engine.spec.ts
+          packages/context/forge-code-graph/tests/agent-integration.spec.ts
