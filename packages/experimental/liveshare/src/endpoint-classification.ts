@@ -255,6 +255,25 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'subagents/interruptByUser': 'owner-only', // owner subagents
   'subagents/prompt': 'owner-only', // owner subagents
   'subagents/selectModelByUser': 'owner-only', // owner selects a subagent model
+  'forgeSkills/addSessionSkill': 'owner-only', // owner skill session override
+  'forgeSkills/approveSuggested': 'owner-only', // owner skill approval
+  'forgeSkills/clearProjectMode': 'owner-only', // owner clears project routing mode override
+  'forgeSkills/get': 'owner-only', // owner skill vault inspection
+  'forgeSkills/getMode': 'owner-only', // owner skill routing mode
+  'forgeSkills/installSkill': 'owner-only', // owner skill installation
+  'forgeSkills/list': 'owner-only', // owner skill vault listing
+  'forgeSkills/loadResource': 'owner-only', // owner skill resource inspection
+  'forgeSkills/overview': 'owner-only', // owner skill vault overview
+  'forgeSkills/reload': 'owner-only', // owner skill index reload
+  'forgeSkills/reloadSkill': 'owner-only', // owner single-skill refresh
+  'forgeSkills/removeSkill': 'owner-only', // owner skill vault removal
+  'forgeSkills/removeSessionSkill': 'owner-only', // owner skill session removal
+  'forgeSkills/search': 'owner-only', // owner skill search
+  'forgeSkills/sessionState': 'owner-only', // owner skill session state
+  'forgeSkills/setEnabled': 'owner-only', // owner skill toggle
+  'forgeSkills/setMode': 'owner-only', // owner skill routing mode update
+  'forgeSkills/setTrust': 'owner-only', // owner skill trust update
+  'forgeSkills/syncAntigravity': 'owner-only', // owner skill catalog sync
 
   // Owner share management stays on the owner's own page; a `share-viewer` Peer is refused first.
   'liveshareShares/audit': 'owner-only',

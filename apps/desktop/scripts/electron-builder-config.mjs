@@ -2,7 +2,7 @@ import { readInstallerLocales, renderInstallerStrings } from './installer-locale
 import { officePackageDirectories } from '../../../scripts/libreoffice-packages.mjs'
 import { sharedTextureAddonNames, verifySharedTextureAddons } from './verify-shared-texture.mjs'
 import { X509Certificate } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -174,6 +174,19 @@ export function createElectronBuilderConfig(
       { from: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)), to: 'icon.png' },
       // Windows tray bitmaps; macOS keeps the Dock and ships no menu bar icon.
       ...(packagesWindows ? [{ from: fileURLToPath(new URL('../resources/tray-windows.ico', import.meta.url)), to: 'tray.ico' }] : []),
+      ...(() => {
+        const exeName = resolvedPlatform === 'win32' ? 'forge-skills-engine.exe' : 'forge-skills-engine'
+        const skillsBin = fileURLToPath(new URL(`../../../native/forge-skills-engine/target/release/${exeName}`, import.meta.url))
+        const builtinSkillsDir = fileURLToPath(new URL('../../../skills', import.meta.url))
+        const extra = []
+        if (resolvedPlatform === hostPlatform && existsSync(skillsBin)) {
+          extra.push({ from: skillsBin, to: `bin/${exeName}` })
+        }
+        if (existsSync(builtinSkillsDir)) {
+          extra.push({ from: builtinSkillsDir, to: 'skills' })
+        }
+        return extra
+      })(),
     ],
     mac: {
       icon: fileURLToPath(new URL('../resources/icon-macos.png', import.meta.url)),

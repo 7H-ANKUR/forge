@@ -195,7 +195,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       expect(response).toEqual({
         jsonrpc: '2.0',
         id: 'init-1',
-        result: { serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } },
+        result: { serverInfo: { name: 'forge-sdk-runtime', version: '0.0.1' } },
       })
       expect(harness.exits()).toEqual([])
     } finally {
@@ -248,7 +248,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       const response = await harness.waitForFrame(frame => frame.id === 'init-delayed', 'initialize response after Loader settlement')
       expect(response).toMatchObject({
         id: 'init-delayed',
-        result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } },
+        result: { serverInfo: { name: 'forge-sdk-runtime' } },
       })
       expect(harness.ctx.llm.listProviders()).toContainEqual({ id: 'delayed-private', name: 'delayed-private' })
     } finally {
@@ -280,7 +280,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
       expect(signals[0]!.aborted).toBe(false)
       settled.resolve([])
       await expect(harness.waitForFrame(frame => frame.id === 'init-mcp', 'initialize response after MCP startup'))
-        .resolves.toMatchObject({ result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } } })
+        .resolves.toMatchObject({ result: { serverInfo: { name: 'forge-sdk-runtime' } } })
       expect(harness.ctx.logger.buffer.filter(message => message.type === 'warn')).toEqual([])
     } finally {
       settled.resolve([])
@@ -305,7 +305,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
     try {
       harness.send({ jsonrpc: '2.0', id: 'init-budget', method: 'initialize', params: { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' } })
       await expect(harness.waitForFrame(frame => frame.id === 'init-budget', 'initialize response after the MCP budget'))
-        .resolves.toMatchObject({ result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } } })
+        .resolves.toMatchObject({ result: { serverInfo: { name: 'forge-sdk-runtime' } } })
       expect(harness.ctx.logger.buffer.filter(message => message.type === 'warn').map(message => String(message.args[0])))
         .toEqual(['sdk-jsonrpc-server: initialize continues after 20 ms while MCP servers are still connecting: slow'])
     } finally {
@@ -541,7 +541,7 @@ describe('dsh-sdk-jsonrpc-server plugin apply', () => {
           + 'retry after it reloads, or add the working-directory plugin to the profile',
       }
       const initialized = await request('init', 'initialize', { cwd: storageDir, provider: 'deepseek-official', model: 'apply-model' })
-      expect(initialized.result).toEqual({ serverInfo: { name: 'deepseek-harness-sdk-runtime', version: '0.0.1' } })
+      expect(initialized.result).toEqual({ serverInfo: { name: 'forge-sdk-runtime', version: '0.0.1' } })
       expect((await request('absent', 'session/working-directory/get', { sessionId: 'directory' })).error).toEqual(unavailable)
 
       const provider = await harness.ctx.plugin(FixtureWorkingDirectory)

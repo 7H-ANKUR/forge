@@ -1,0 +1,7 @@
+{
+  "commands": {
+    "skills": {
+      "description": "Inspect, search, activate, and configure FORGE Agent Skills"
+    }
+  }
+}

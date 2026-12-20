@@ -31,6 +31,11 @@ jobs:
         with:
           node-version: '24'
           cache: 'pnpm'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and test Rust Skills Engine
+        run: |
+          cargo test --manifest-path native/forge-skills-engine/Cargo.toml
+          cargo build --release --manifest-path native/forge-skills-engine/Cargo.toml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Typecheck
@@ -44,6 +49,10 @@ jobs:
           pnpm exec vitest run
           apps/cli/tests/provider.spec.ts
           apps/cli/tests/args.spec.ts
+          apps/cli/tests/skills-cli.spec.ts
+          packages/skill/forge-skills/tests/forge-skills.spec.ts
+          packages/skill/command-skills/tests/command-skills.spec.ts
+          packages/client/ui-forge-skills/tests/skills-section.client.spec.tsx
           packages/credentials/credentials-local/tests/os-keyring.spec.ts
           packages/client/ui-theme/tests/color-tokens.client.spec.ts
           packages/client/ui-settings-models/tests/readiness.client.spec.ts

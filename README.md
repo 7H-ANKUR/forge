@@ -39,7 +39,7 @@ pnpm forge web
 
 `pnpm forge web` starts the local Web UI on `http://127.0.0.1:3080` and opens it in your browser. Pass `--no-open` to keep it headless.
 
-### Manage AI providers from the CLI
+### Manage AI providers and Agent Skills from the CLI
 
 ```sh
 pnpm forge provider list
@@ -47,6 +47,11 @@ pnpm forge provider add openai
 pnpm forge provider add ollama --base-url http://127.0.0.1:11434/v1
 pnpm forge provider test openai
 pnpm forge provider set-default openai gpt-4o
+
+pnpm forge skills status
+pnpm forge skills sync
+pnpm forge skills search "nextjs app router"
+pnpm forge skills mode auto
 ```
 
 ### Build and package the Desktop app
@@ -66,6 +71,7 @@ pnpm run forge:package:mac        # Build macOS arm64 DMG
 - [FORGE upstream audit](docs/forge-upstream-audit.md)
 - [FORGE implementation map](docs/implementation-map.md)
 - [FORGE roadmap](docs/forge-roadmap.md)
+- [Agent Skills Engine architecture](docs/forge-skills-engine.md) and [Gate G1 evaluation](docs/skills-engine-evaluation.md)
 - [Onboarding & rebrand migration](docs/forge-onboarding-migration.md)
 - [Upstream architecture documentation](docs/architecture.md) and [development guide](docs/development.md)
 

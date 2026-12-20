@@ -7,7 +7,7 @@ export const CUA_FIRST_USE_QUESTION_ID = 'cua-first-use'
 /** Fixed acknowledgement option label for the first-use notice. */
 export const CUA_FIRST_USE_ACK = 'Got it'
 
-const LEAD = 'DeepSeek Harness can now operate desktop apps for you.'
+const LEAD = 'FORGE can now operate desktop apps for you.'
 const REST = 'You will be asked to approve any app before the agent accesses it, actions run in the background whenever possible without taking over your mouse or keyboard unless you allow it, and pressing Stop in the conversation stops all operations. In Plugins → Computer use, you can turn this feature on or off and configure app permissions and preferences.'
 
 /** Host-owned first-use notice payload; ordinary model questions cannot supply `detail`. */

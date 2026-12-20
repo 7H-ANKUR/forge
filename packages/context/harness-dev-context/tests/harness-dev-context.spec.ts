@@ -145,8 +145,8 @@ describe('harness-dev-context', () => {
       .map(entry => entry.text)).toEqual([SOURCE_PROMPT, WEB_PROMPT])
     expect(renderPrompt(assembly)).not.toContain('127.0.0.1')
     expect(renderContextSnapshot(assembly).split('\n\n').slice(1)).toEqual([
-      expect.stringMatching(/^Current DeepSeek Harness implementation checkout: ".+"\.$/u),
-      'Current DeepSeek Harness Web GUI URL: "http://127.0.0.1:4567".',
+      expect.stringMatching(/^Current FORGE implementation checkout: ".+"\.$/u),
+      'Current FORGE Web GUI URL: "http://127.0.0.1:4567".',
     ])
 
     await fiber.dispose()
@@ -198,8 +198,8 @@ describe('harness-dev-context', () => {
       expect(systemPrompts(resumed.session)).toEqual(logged)
       expect(requestSystemPrompts(h.adapter.requests.at(-1))).toEqual(logged)
       expect(latestRuntimeContext(resumed.session))
-        .toContain(`Current DeepSeek Harness Web GUI URL: "http://127.0.0.1:${String(port)}".`)
-      expect(latestRuntimeContext(resumed.session)).toContain('Current DeepSeek Harness implementation checkout: "')
+        .toContain(`Current FORGE Web GUI URL: "http://127.0.0.1:${String(port)}".`)
+      expect(latestRuntimeContext(resumed.session)).toContain('Current FORGE implementation checkout: "')
       session = resumed.session
     }
   })
@@ -296,13 +296,13 @@ describe('harness-dev-context', () => {
     expect(logged[0]).toContain(SOURCE_PROMPT)
     expect(logged[0]).toContain(WEB_PROMPT)
     expect(logged[0]).not.toContain('127.0.0.1')
-    expect(latestRuntimeContext(agent.session)).toContain('Current DeepSeek Harness Web GUI URL: "http://127.0.0.1:4567".')
+    expect(latestRuntimeContext(agent.session)).toContain('Current FORGE Web GUI URL: "http://127.0.0.1:4567".')
 
     h.listener.port = 4568
     const resumed = await h.resume(agent.session, 'fresh-on-4568')
     await send(resumed, 'second')
     expect(systemPrompts(resumed.session)).toEqual(logged)
-    expect(latestRuntimeContext(resumed.session)).toContain('Current DeepSeek Harness Web GUI URL: "http://127.0.0.1:4568".')
+    expect(latestRuntimeContext(resumed.session)).toContain('Current FORGE Web GUI URL: "http://127.0.0.1:4568".')
   })
 })
 

@@ -458,6 +458,8 @@
     { "path": "./apps/plugin-market-generator" },
     { "path": "./packages/shared-texture/shared-texture/tsconfig.host.json" },
     { "path": "./apps/desktop-host" },
+    { "path": "./packages/skill/forge-skills" },
+    { "path": "./packages/skill/command-skills" },
     { "path": "./apps/desktop/tsconfig.host.json" }
   ]
 }

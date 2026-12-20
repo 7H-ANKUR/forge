@@ -54,6 +54,13 @@ interface ProviderInvocation {
   args: string[]
 }
 
+/** Manage FORGE Agent Skills Vault, routing mode, and external catalogs. */
+interface SkillsInvocation {
+  mode: 'skills'
+  /** Arguments following `skills`, verbatim. */
+  args: string[]
+}
+
 /**
  * {@link parseDshArgs} has already printed help, the version, or usage
  * diagnostics. The caller sets `process.exitCode` and returns so Node drains
@@ -71,6 +78,7 @@ export type DshInvocation =
   | DumpConfigSchemaInvocation
   | PluginInvocation
   | ProviderInvocation
+  | SkillsInvocation
   | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
@@ -227,8 +235,20 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
       })
   }
 
+  if (first === 'skills') {
+    const skills = program.command('skills').description('manage FORGE Agent Skills Vault, discovery, routing mode, and trust')
+    skills
+      .helpOption(false)
+      .passThroughOptions()
+      .allowUnknownOption()
+      .argument('[args...]', 'skills subcommand and options (list, search, info, mode, install, sync, enable, disable, trust)')
+      .action((args: string[]) => {
+        resolved = { mode: 'skills', args }
+      })
+  }
+
   try {
-    const expanded = first !== undefined && !first.startsWith('-') && first !== 'plugin' && first !== 'provider'
+    const expanded = first !== undefined && !first.startsWith('-') && first !== 'plugin' && first !== 'provider' && first !== 'skills'
       ? ['--profile', ...argv]
       : argv
     program.parse(expanded, { from: 'user' })

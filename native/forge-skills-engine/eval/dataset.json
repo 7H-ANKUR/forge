@@ -1,0 +1,2485 @@
+[
+  {
+    "id": "nextjs-1",
+    "domain": "nextjs",
+    "query": "Build a responsive dashboard using Next.js App Router and server components",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-2",
+    "domain": "nextjs",
+    "query": "Implement parallel routes and streaming SSR loading states in Next.js 14",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-3",
+    "domain": "nextjs",
+    "query": "Create Next.js App Router dynamic route handlers with metadata generation",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-4",
+    "domain": "nextjs",
+    "query": "Fix hydration mismatch in Next.js client component",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-5",
+    "domain": "nextjs",
+    "query": "Add middleware authentication redirects to Next.js App Router",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-6",
+    "domain": "nextjs",
+    "query": "Optimize React Server Components data fetching in Next.js",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-7",
+    "domain": "nextjs",
+    "query": "Configure incremental static regeneration ISR in Next.js route",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-8",
+    "domain": "nextjs",
+    "query": "Build nested layouts in Next.js app directory",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-9",
+    "domain": "nextjs",
+    "query": "Add Next.js server actions with form validation",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-10",
+    "domain": "nextjs",
+    "query": "Debug Next.js dynamic route params promise error",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-11",
+    "domain": "nextjs",
+    "query": "Implement error boundaries and not-found pages in Next.js App Router",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "nextjs-12",
+    "domain": "nextjs",
+    "query": "Split server and client components cleanly in Next.js",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-13",
+    "domain": "react",
+    "query": "Refactor legacy React class components to modern functional hooks",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-14",
+    "domain": "react",
+    "query": "Fix stale closure bug in React useEffect hook",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-15",
+    "domain": "react",
+    "query": "Design global client state management in React with Zustand or Redux Toolkit",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-16",
+    "domain": "react",
+    "query": "Optimize expensive React component re-renders with memoization and transitions",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-17",
+    "domain": "react",
+    "query": "Build reusable accessible modal dialog component in React",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-18",
+    "domain": "react",
+    "query": "Migrate React app to React 19 concurrent hooks",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-19",
+    "domain": "react",
+    "query": "Manage optimistic updates cleanly in React state",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-20",
+    "domain": "react",
+    "query": "Split context providers to prevent unnecessary React tree re-renders",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-21",
+    "domain": "react",
+    "query": "Build virtualized table component in React with keyboard navigation",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-22",
+    "domain": "react",
+    "query": "Upgrade custom React hooks with TypeScript generics",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-23",
+    "domain": "react",
+    "query": "Diagnose infinite render loop in React state management",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "react-24",
+    "domain": "react",
+    "query": "Design compound component pattern in React TypeScript",
+    "expected_any_of": [
+      "react-modernization",
+      "react-state-management",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-25",
+    "domain": "tailwind-css",
+    "query": "Build a responsive sidebar and card grid using Tailwind CSS breakpoints",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-26",
+    "domain": "tailwind-css",
+    "query": "Create dark mode color tokens and Tailwind CSS design system theme",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-27",
+    "domain": "tailwind-css",
+    "query": "Fix horizontal overflow in responsive mobile CSS grid layout",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-28",
+    "domain": "tailwind-css",
+    "query": "Build accessible keyboard-friendly dropdown styles in Tailwind CSS",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-29",
+    "domain": "tailwind-css",
+    "query": "Standardize button and input spacing tokens in Tailwind design system",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-30",
+    "domain": "tailwind-css",
+    "query": "Convert fixed pixel layouts to responsive CSS container queries",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-31",
+    "domain": "tailwind-css",
+    "query": "Implement fluid typography scale with Tailwind CSS",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-32",
+    "domain": "tailwind-css",
+    "query": "Style responsive pricing table layout with CSS Grid and Tailwind",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-33",
+    "domain": "tailwind-css",
+    "query": "Fix sticky header z-index overlap in responsive web layout",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "tailwind-css-34",
+    "domain": "tailwind-css",
+    "query": "Audit Tailwind utility classes and extract reusable component variants",
+    "expected_any_of": [
+      "tailwind-design-system",
+      "responsive-design",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "accessibility-35",
+    "domain": "accessibility",
+    "query": "Run WCAG accessibility audit on checkout form and fix contrast barriers",
+    "expected_any_of": [
+      "accessibility-compliance-accessibility-audit",
+      "screen-reader-testing",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "accessibility-36",
+    "domain": "accessibility",
+    "query": "Test ARIA live regions and focus trap compatibility for screen readers",
+    "expected_any_of": [
+      "accessibility-compliance-accessibility-audit",
+      "screen-reader-testing",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "accessibility-37",
+    "domain": "accessibility",
+    "query": "Fix missing keyboard tab order and ARIA labels in custom combobox",
+    "expected_any_of": [
+      "accessibility-compliance-accessibility-audit",
+      "screen-reader-testing",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "accessibility-38",
+    "domain": "accessibility",
+    "query": "Verify WCAG 2.1 AA compliance for modals and navigation menus",
+    "expected_any_of": [
+      "accessibility-compliance-accessibility-audit",
+      "screen-reader-testing",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "accessibility-39",
+    "domain": "accessibility",
+    "query": "Improve NVDA and VoiceOver announcements for toast notifications",
+    "expected_any_of": [
+      "accessibility-compliance-accessibility-audit",
+      "screen-reader-testing",
+      "frontend-developer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-40",
+    "domain": "api-security",
+    "query": "Review this API for security vulnerabilities and broken access control",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-41",
+    "domain": "api-security",
+    "query": "Check REST endpoints for SQL injection, SSRF, and authentication bypass",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-42",
+    "domain": "api-security",
+    "query": "Implement secure JWT rotation and RBAC authorization on backend APIs",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-43",
+    "domain": "api-security",
+    "query": "Audit Express and FastAPI backend input validation for OWASP Top 10 risks",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-44",
+    "domain": "api-security",
+    "query": "Design OAuth2 PKCE authentication flow and secure session cookies",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-45",
+    "domain": "api-security",
+    "query": "Harden API rate limiting, CORS headers, and webhook signature verification",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-46",
+    "domain": "api-security",
+    "query": "Review password hashing and MFA token validation in auth service",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-47",
+    "domain": "api-security",
+    "query": "Fix insecure direct object reference IDOR vulnerability in user endpoint",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-48",
+    "domain": "api-security",
+    "query": "Audit API keys and credential handling against secret exposure",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-49",
+    "domain": "api-security",
+    "query": "Threat model multi-tenant API isolation and tenant authorization checks",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-50",
+    "domain": "api-security",
+    "query": "Secure file upload endpoint against path traversal and mime spoofing",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-security-51",
+    "domain": "api-security",
+    "query": "Review GraphQL resolver authorization to prevent unauthorized mutations",
+    "expected_any_of": [
+      "backend-security-coder",
+      "security-auditor",
+      "auth-implementation-patterns",
+      "api-security-best-practices"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "frontend-security-52",
+    "domain": "frontend-security",
+    "query": "Scan React markdown renderer for XSS sanitization vulnerabilities",
+    "expected_any_of": [
+      "frontend-security-coder",
+      "frontend-mobile-security-xss-scan"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "frontend-security-53",
+    "domain": "frontend-security",
+    "query": "Review dangerouslySetInnerHTML usage and enforce CSP headers in browser app",
+    "expected_any_of": [
+      "frontend-security-coder",
+      "frontend-mobile-security-xss-scan"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "frontend-security-54",
+    "domain": "frontend-security",
+    "query": "Prevent prototype pollution and DOM XSS in client template rendering",
+    "expected_any_of": [
+      "frontend-security-coder",
+      "frontend-mobile-security-xss-scan"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "frontend-security-55",
+    "domain": "frontend-security",
+    "query": "Audit localStorage token storage and mitigate CSRF in SPA frontend",
+    "expected_any_of": [
+      "frontend-security-coder",
+      "frontend-mobile-security-xss-scan"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-56",
+    "domain": "python",
+    "query": "Optimize this Python data processing pipeline to eliminate memory bottlenecks",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-57",
+    "domain": "python",
+    "query": "Profile slow Python ETL script using cProfile and vectorization",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-58",
+    "domain": "python",
+    "query": "Refactor synchronous requests loop to asyncio TaskGroup in Python",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-59",
+    "domain": "python",
+    "query": "Build high-throughput FastAPI endpoints with Pydantic v2 and async SQLAlchemy",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-60",
+    "domain": "python",
+    "query": "Fix event loop blocking inside Python async FastAPI worker",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-61",
+    "domain": "python",
+    "query": "Reduce memory footprint of large Python dataframe transformations",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-62",
+    "domain": "python",
+    "query": "Add strict mypy type annotations and ruff lint rules to Python package",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-63",
+    "domain": "python",
+    "query": "Debug asyncio semaphore deadlock and connection pool exhaustion in Python",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-64",
+    "domain": "python",
+    "query": "Speed up JSON parsing and batch inserts in Python ingestion job",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-65",
+    "domain": "python",
+    "query": "Design concurrent Python worker pool with bounded backpressure",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-66",
+    "domain": "python",
+    "query": "Configure pyproject.toml packaging and editable install layout in Python",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "python-67",
+    "domain": "python",
+    "query": "Optimize Python regex compilation and generator streaming on large logs",
+    "expected_any_of": [
+      "python-performance-optimization",
+      "python-pro",
+      "async-python-patterns",
+      "fastapi-pro",
+      "python-packaging"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-68",
+    "domain": "sql-database",
+    "query": "Optimize slow PostgreSQL join query using EXPLAIN ANALYZE and composite indexes",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-69",
+    "domain": "sql-database",
+    "query": "Write zero-downtime SQL database migration adding non-null column and index",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-70",
+    "domain": "sql-database",
+    "query": "Fix N+1 query bottleneck and design covering indexes in PostgreSQL",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-71",
+    "domain": "sql-database",
+    "query": "Normalize relational schema and foreign keys for multi-tenant billing database",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-72",
+    "domain": "sql-database",
+    "query": "Tune PostgreSQL vacuum, connection pooling, and query planner statistics",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-73",
+    "domain": "sql-database",
+    "query": "Write idempotent rollback-safe SQL migration script for production table split",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-74",
+    "domain": "sql-database",
+    "query": "Rewrite correlated SQL subquery into window function for faster reporting",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-75",
+    "domain": "sql-database",
+    "query": "Optimize full-text SQLite FTS5 or PostgreSQL GIN index query latency",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-76",
+    "domain": "sql-database",
+    "query": "Prevent lock contention during large PostgreSQL ALTER TABLE migration",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "sql-database-77",
+    "domain": "sql-database",
+    "query": "Design partitioned time-series table schema in PostgreSQL",
+    "expected_any_of": [
+      "sql-optimization-patterns",
+      "sql-pro",
+      "postgresql",
+      "database-migrations-sql-migrations",
+      "database-architect",
+      "database-optimizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-78",
+    "domain": "rust",
+    "query": "Optimize Rust hot loop allocations and replace Mutex with lock-free channels",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-79",
+    "domain": "rust",
+    "query": "Fix lifetime and Send/Sync compiler errors across Tokio async tasks in Rust",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-80",
+    "domain": "rust",
+    "query": "Design ergonomic Result error enums and zero-copy parsing in Rust crate",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-81",
+    "domain": "rust",
+    "query": "Structure multi-crate Cargo workspace with shared traits and feature flags",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-82",
+    "domain": "rust",
+    "query": "Implement graceful shutdown with Tokio CancellationToken in Rust daemon",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-83",
+    "domain": "rust",
+    "query": "Eliminate unnecessary .clone() calls and benchmark Rust parser throughput",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-84",
+    "domain": "rust",
+    "query": "Build safe FFI boundary and deterministic resource Drop in Rust",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-85",
+    "domain": "rust",
+    "query": "Debug Tokio async select starvation in Rust network service",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-86",
+    "domain": "rust",
+    "query": "Write idiomatic serde custom deserializers in Rust",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "rust-87",
+    "domain": "rust",
+    "query": "Profile CPU hotspots in Rust binary and optimize string hashing",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "systems-programming-rust-project"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-88",
+    "domain": "testing",
+    "query": "Write Vitest unit tests covering edge cases and error branches in TypeScript parser",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-89",
+    "domain": "testing",
+    "query": "Follow TDD red-green-refactor cycle to build retry policy module",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-90",
+    "domain": "testing",
+    "query": "Create isolated integration tests across SQLite persistence and HTTP server",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-91",
+    "domain": "testing",
+    "query": "Write Playwright end-to-end tests checking login flow and error states",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-92",
+    "domain": "testing",
+    "query": "Add pytest parametrized unit tests and fixtures for Python API client",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-93",
+    "domain": "testing",
+    "query": "Fix flaky async integration test caused by shared tempdir and fixed port",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-94",
+    "domain": "testing",
+    "query": "Mock external webhook provider cleanly in Vitest unit tests",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-95",
+    "domain": "testing",
+    "query": "Increase branch test coverage on validation and boundary checks",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-96",
+    "domain": "testing",
+    "query": "Write contract tests verifying IPC serialization between Electron and host",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-97",
+    "domain": "testing",
+    "query": "Build fast hermetic integration suite for database migrations",
+    "expected_any_of": [
+      "unit-testing-test-generate",
+      "javascript-testing-patterns",
+      "python-testing-patterns",
+      "tdd-workflows-tdd-refactor",
+      "e2e-testing-patterns",
+      "forge-integration-testing",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "debugging-98",
+    "domain": "debugging",
+    "query": "Investigate intermittent crash and perform root cause analysis from stack trace",
+    "expected_any_of": [
+      "debugger",
+      "debugging-strategies",
+      "error-debugging-error-analysis",
+      "debugging-toolkit-smart-debug",
+      "incident-response-smart-fix",
+      "error-debugging-multi-agent-review"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "debugging-99",
+    "domain": "debugging",
+    "query": "Debug flaky race condition reproducing only under parallel CI load",
+    "expected_any_of": [
+      "debugger",
+      "debugging-strategies",
+      "error-debugging-error-analysis",
+      "debugging-toolkit-smart-debug",
+      "incident-response-smart-fix",
+      "error-debugging-multi-agent-review"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "debugging-100",
+    "domain": "debugging",
+    "query": "Trace memory leak across long-running background daemon process",
+    "expected_any_of": [
+      "debugger",
+      "debugging-strategies",
+      "error-debugging-error-analysis",
+      "debugging-toolkit-smart-debug",
+      "incident-response-smart-fix",
+      "error-debugging-multi-agent-review"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "debugging-101",
+    "domain": "debugging",
+    "query": "Diagnose why authentication refresh fails intermittently after reconnect",
+    "expected_any_of": [
+      "debugger",
+      "debugging-strategies",
+      "error-debugging-error-analysis",
+      "debugging-toolkit-smart-debug",
+      "incident-response-smart-fix",
+      "error-debugging-multi-agent-review"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "debugging-102",
+    "domain": "debugging",
+    "query": "Isolate regression commit causing startup timeout on Windows",
+    "expected_any_of": [
+      "debugger",
+      "debugging-strategies",
+      "error-debugging-error-analysis",
+      "debugging-toolkit-smart-debug",
+      "incident-response-smart-fix",
+      "error-debugging-multi-agent-review"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "debugging-103",
+    "domain": "debugging",
+    "query": "Use systematic binary search and structured logging to debug state corruption",
+    "expected_any_of": [
+      "debugger",
+      "debugging-strategies",
+      "error-debugging-error-analysis",
+      "debugging-toolkit-smart-debug",
+      "incident-response-smart-fix",
+      "error-debugging-multi-agent-review"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "refactoring-review-104",
+    "domain": "refactoring-review",
+    "query": "Refactor duplicated validation logic into small cohesive helpers without changing behavior",
+    "expected_any_of": [
+      "code-refactoring-refactor-clean",
+      "code-review-excellence",
+      "code-refactoring-tech-debt",
+      "comprehensive-review-pr-enhance",
+      "legacy-modernizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "refactoring-review-105",
+    "domain": "refactoring-review",
+    "query": "Perform thorough code review of pull request for correctness, maintainability, and edge cases",
+    "expected_any_of": [
+      "code-refactoring-refactor-clean",
+      "code-review-excellence",
+      "code-refactoring-tech-debt",
+      "comprehensive-review-pr-enhance",
+      "legacy-modernizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "refactoring-review-106",
+    "domain": "refactoring-review",
+    "query": "Clean up dead exports and simplify deeply nested conditional branches",
+    "expected_any_of": [
+      "code-refactoring-refactor-clean",
+      "code-review-excellence",
+      "code-refactoring-tech-debt",
+      "comprehensive-review-pr-enhance",
+      "legacy-modernizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "refactoring-review-107",
+    "domain": "refactoring-review",
+    "query": "Review modular architecture changes and identify hidden coupling or regressions",
+    "expected_any_of": [
+      "code-refactoring-refactor-clean",
+      "code-review-excellence",
+      "code-refactoring-tech-debt",
+      "comprehensive-review-pr-enhance",
+      "legacy-modernizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "refactoring-review-108",
+    "domain": "refactoring-review",
+    "query": "Pay down technical debt in monolithic handler file safely",
+    "expected_any_of": [
+      "code-refactoring-refactor-clean",
+      "code-review-excellence",
+      "code-refactoring-tech-debt",
+      "comprehensive-review-pr-enhance",
+      "legacy-modernizer"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "docs-109",
+    "domain": "docs",
+    "query": "Write clear architecture documentation and OpenAPI spec for REST endpoints",
+    "expected_any_of": [
+      "docs-architect",
+      "documentation-generation-doc-generate",
+      "api-documenter",
+      "openapi-spec-generation",
+      "architecture-decision-records"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "docs-110",
+    "domain": "docs",
+    "query": "Generate developer onboarding README and module API documentation",
+    "expected_any_of": [
+      "docs-architect",
+      "documentation-generation-doc-generate",
+      "api-documenter",
+      "openapi-spec-generation",
+      "architecture-decision-records"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "docs-111",
+    "domain": "docs",
+    "query": "Document SQLite database schema, CLI commands, and troubleshooting steps",
+    "expected_any_of": [
+      "docs-architect",
+      "documentation-generation-doc-generate",
+      "api-documenter",
+      "openapi-spec-generation",
+      "architecture-decision-records"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "docs-112",
+    "domain": "docs",
+    "query": "Create OpenAPI 3.1 schema definitions and request examples for v2 endpoints",
+    "expected_any_of": [
+      "docs-architect",
+      "documentation-generation-doc-generate",
+      "api-documenter",
+      "openapi-spec-generation",
+      "architecture-decision-records"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "docs-113",
+    "domain": "docs",
+    "query": "Write Architecture Decision Record ADR explaining runtime boundary choices",
+    "expected_any_of": [
+      "docs-architect",
+      "documentation-generation-doc-generate",
+      "api-documenter",
+      "openapi-spec-generation",
+      "architecture-decision-records"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-114",
+    "domain": "devops-git-explore",
+    "query": "Write multi-stage Dockerfile and Docker Compose stack with non-root user and healthcheck",
+    "expected_any_of": [
+      "forge-docker-containerization",
+      "git-advanced-workflows",
+      "git-pr-workflows-git-workflow",
+      "forge-codebase-exploration",
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-115",
+    "domain": "devops-git-explore",
+    "query": "Optimize Dockerfile layer caching and minimize Node production container image size",
+    "expected_any_of": [
+      "forge-docker-containerization",
+      "git-advanced-workflows",
+      "git-pr-workflows-git-workflow",
+      "forge-codebase-exploration",
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-116",
+    "domain": "devops-git-explore",
+    "query": "Clean up interactive Git rebase commits and resolve merge conflicts safely",
+    "expected_any_of": [
+      "forge-docker-containerization",
+      "git-advanced-workflows",
+      "git-pr-workflows-git-workflow",
+      "forge-codebase-exploration",
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-117",
+    "domain": "devops-git-explore",
+    "query": "Explore unfamiliar monorepo codebase to map entrypoints and plugin registration",
+    "expected_any_of": [
+      "forge-docker-containerization",
+      "git-advanced-workflows",
+      "git-pr-workflows-git-workflow",
+      "forge-codebase-exploration",
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-118",
+    "domain": "devops-git-explore",
+    "query": "Fix pnpm workspace TypeScript project references and ESM package exports",
+    "expected_any_of": [
+      "forge-docker-containerization",
+      "git-advanced-workflows",
+      "git-pr-workflows-git-workflow",
+      "forge-codebase-exploration",
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "multi-skill-119",
+    "domain": "multi-skill",
+    "query": "Build a secure Next.js dashboard with Tailwind CSS and audited API endpoints",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "tailwind-design-system",
+      "python-performance-optimization",
+      "sql-optimization-patterns",
+      "backend-security-coder"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "multi-skill-120",
+    "domain": "multi-skill",
+    "query": "Optimize Python FastAPI endpoint and slow PostgreSQL database query latency",
+    "expected_any_of": [
+      "nextjs-app-router-patterns",
+      "tailwind-design-system",
+      "python-performance-optimization",
+      "sql-optimization-patterns",
+      "backend-security-coder"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "multi-skill-121",
+    "domain": "multi-skill",
+    "query": "Refactor React TypeScript component and add comprehensive Vitest unit tests",
+    "expected_any_of": [
+      "react-modernization",
+      "javascript-testing-patterns",
+      "code-refactoring-refactor-clean"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "multi-skill-122",
+    "domain": "multi-skill",
+    "query": "Create Dockerized Rust microservice with async Tokio worker and integration tests",
+    "expected_any_of": [
+      "rust-pro",
+      "rust-async-patterns",
+      "forge-docker-containerization",
+      "forge-integration-testing"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "multi-skill-123",
+    "domain": "multi-skill",
+    "query": "Review SQL migration and Python ETL script performance before production deploy",
+    "expected_any_of": [
+      "database-migrations-sql-migrations",
+      "python-performance-optimization",
+      "python-pro"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-124",
+    "domain": "no-skill-chitchat",
+    "query": "hello",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-125",
+    "domain": "no-skill-chitchat",
+    "query": "hi there, how are you?",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-126",
+    "domain": "no-skill-chitchat",
+    "query": "thanks, that looks good!",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-127",
+    "domain": "no-skill-chitchat",
+    "query": "ok",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-128",
+    "domain": "no-skill-chitchat",
+    "query": "what is 2 + 2?",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-129",
+    "domain": "no-skill-chitchat",
+    "query": "good morning",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-130",
+    "domain": "no-skill-chitchat",
+    "query": "sure, go ahead",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-131",
+    "domain": "no-skill-chitchat",
+    "query": "yes please",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-132",
+    "domain": "no-skill-chitchat",
+    "query": "got it, thank you",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-133",
+    "domain": "no-skill-chitchat",
+    "query": "cool",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "mode-and-override-134",
+    "domain": "mode-and-override",
+    "query": "Build a responsive dashboard using Next.js and Tailwind CSS",
+    "expected_any_of": [
+      "forge-docker-containerization"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [
+      "forge-docker-containerization"
+    ],
+    "excluded_skills": [],
+    "approved_skills": [],
+    "mode_override": "off"
+  },
+  {
+    "id": "mode-off-empty-135",
+    "domain": "mode-off-empty",
+    "query": "Optimize this Python data processing pipeline",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": [],
+    "mode_override": "off"
+  },
+  {
+    "id": "mode-off-empty-136",
+    "domain": "mode-off-empty",
+    "query": "Review this API for security vulnerabilities",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": [],
+    "mode_override": "off"
+  },
+  {
+    "id": "mode-suggest-137",
+    "domain": "mode-suggest",
+    "query": "Optimize this Python data processing pipeline with cProfile",
+    "expected_any_of": [
+      "python-performance-optimization"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": [],
+    "mode_override": "suggest"
+  },
+  {
+    "id": "exclusion-auto-138",
+    "domain": "exclusion-auto",
+    "query": "Write multi-stage Dockerfile with non-root container",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [
+      "forge-docker-containerization"
+    ],
+    "approved_skills": []
+  },
+  {
+    "id": "extra-edge-139",
+    "domain": "extra-edge",
+    "query": "Design GraphQL schema federation and resolver batching with DataLoader",
+    "expected_any_of": [
+      "git-advanced-workflows",
+      "architect-review",
+      "graphql-architect",
+      "kubernetes-architect",
+      "forge-codebase-exploration"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "extra-edge-140",
+    "domain": "extra-edge",
+    "query": "Review Kubernetes deployment manifests for resource limits and rolling updates",
+    "expected_any_of": [
+      "git-advanced-workflows",
+      "architect-review",
+      "graphql-architect",
+      "kubernetes-architect",
+      "forge-codebase-exploration",
+      "k8s-manifest-generator"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "extra-edge-141",
+    "domain": "extra-edge",
+    "query": "Recover lost commit using git reflog and split branch cleanly",
+    "expected_any_of": [
+      "git-advanced-workflows",
+      "architect-review",
+      "graphql-architect",
+      "kubernetes-architect",
+      "forge-codebase-exploration"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "extra-edge-142",
+    "domain": "extra-edge",
+    "query": "Evaluate overall backend architecture scalability and service boundaries",
+    "expected_any_of": [
+      "git-advanced-workflows",
+      "architect-review",
+      "graphql-architect",
+      "kubernetes-architect",
+      "forge-codebase-exploration"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "extra-edge-143",
+    "domain": "extra-edge",
+    "query": "Map call paths through Cordis plugin loader in this workspace",
+    "expected_any_of": [
+      "git-advanced-workflows",
+      "architect-review",
+      "graphql-architect",
+      "kubernetes-architect",
+      "forge-codebase-exploration"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-design-144",
+    "domain": "api-design",
+    "query": "Design REST pagination cursor versioning and error envelope guidelines",
+    "expected_any_of": [
+      "api-design-principles",
+      "graphql-architect",
+      "openapi-spec-generation"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-design-145",
+    "domain": "api-design",
+    "query": "Version HTTP API cleanly without breaking mobile SDK clients",
+    "expected_any_of": [
+      "api-design-principles",
+      "graphql-architect",
+      "openapi-spec-generation"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "api-design-146",
+    "domain": "api-design",
+    "query": "Model RESTful resource relationships and idempotency keys",
+    "expected_any_of": [
+      "api-design-principles",
+      "graphql-architect",
+      "openapi-spec-generation"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-147",
+    "domain": "devops-git-explore",
+    "query": "Containerize Python FastAPI worker with multi-stage Dockerfile and non-root user",
+    "expected_any_of": [
+      "forge-docker-containerization"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-148",
+    "domain": "devops-git-explore",
+    "query": "Debug slow Docker build cache invalidation on pnpm install step",
+    "expected_any_of": [
+      "forge-docker-containerization"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-149",
+    "domain": "devops-git-explore",
+    "query": "Set up docker-compose local Postgres and Redis dev services with healthcheck",
+    "expected_any_of": [
+      "forge-docker-containerization"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-150",
+    "domain": "devops-git-explore",
+    "query": "Resolve pnpm workspace cyclic dependency and tsconfig project reference build error",
+    "expected_any_of": [
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-151",
+    "domain": "devops-git-explore",
+    "query": "Fix Windows vs Linux path normalization bug in TypeScript CLI package",
+    "expected_any_of": [
+      "forge-typescript-monorepo"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-152",
+    "domain": "devops-git-explore",
+    "query": "Explore repository packages and locate where Electron IPC auth tokens are verified",
+    "expected_any_of": [
+      "forge-codebase-exploration"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "devops-git-explore-153",
+    "domain": "devops-git-explore",
+    "query": "Understand workspace architecture and trace command execution lifecycle",
+    "expected_any_of": [
+      "forge-codebase-exploration"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-154",
+    "domain": "testing",
+    "query": "Test SQLite FTS5 incremental re-indexing end-to-end with temp workspace fixtures",
+    "expected_any_of": [
+      "forge-integration-testing",
+      "javascript-testing-patterns",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "testing-155",
+    "domain": "testing",
+    "query": "Verify JSON-RPC worker restart behavior on crash in integration tests",
+    "expected_any_of": [
+      "forge-integration-testing",
+      "javascript-testing-patterns",
+      "tdd-workflows-tdd-cycle"
+    ],
+    "expect_none": false,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-156",
+    "domain": "no-skill-chitchat",
+    "query": "please proceed",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-157",
+    "domain": "no-skill-chitchat",
+    "query": "sounds great, thanks",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-158",
+    "domain": "no-skill-chitchat",
+    "query": "can you summarize what changed?",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-159",
+    "domain": "no-skill-chitchat",
+    "query": "what time is it?",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-160",
+    "domain": "no-skill-chitchat",
+    "query": "nevermind, skip that",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  },
+  {
+    "id": "no-skill-chitchat-161",
+    "domain": "no-skill-chitchat",
+    "query": "continue",
+    "expected_any_of": [],
+    "expect_none": true,
+    "active_files": [],
+    "manual_skills": [],
+    "excluded_skills": [],
+    "approved_skills": []
+  }
+]

@@ -51,6 +51,9 @@ jobs:
         with:
           node-version: '24'
           cache: 'pnpm'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Rust Skills Engine
+        run: cargo build --release --manifest-path native/forge-skills-engine/Cargo.toml
       - name: Install Linux packaging tools
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y zip

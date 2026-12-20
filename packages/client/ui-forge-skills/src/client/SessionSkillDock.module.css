@@ -1,0 +1,161 @@
+.root {
+  box-sizing: border-box;
+  flex: none;
+  overflow: hidden;
+  margin: 0 auto;
+  width: calc(
+    100% -
+    var(--dsh-composer-side-clearance, 0px) -
+    var(--dsh-composer-side-clearance, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px)
+  );
+  max-width: calc(
+    var(--dsh-composer-card-max-width, 760px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px)
+  );
+  border-radius: var(--dsw-radius-lg, 8px);
+  border: 0.5px solid rgba(249, 115, 22, 0.35);
+  background: var(--dsw-specific-menu, var(--dsw-alias-settings-card-fill));
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  box-shadow: var(--dsw-elevation-panel);
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.labelGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f97316;
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.subtitle {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.notice {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: #fdba74;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.manualChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.14);
+  border: 0.5px solid rgba(249, 115, 22, 0.45);
+}
+
+.autoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-module-platform);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.chipTag {
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.chipTagActive {
+  font-size: 10px;
+  line-height: 14px;
+  color: #34d399;
+}
+
+.removeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.removeBtn:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.suggestionActionBtn {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  border: 0.5px solid rgba(249, 115, 22, 0.45);
+  background: rgba(249, 115, 22, 0.16);
+  color: #fdba74;
+}
+
+.suggestionDismissBtn {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+}

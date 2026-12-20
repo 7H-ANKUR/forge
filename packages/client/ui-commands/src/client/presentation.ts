@@ -18,7 +18,7 @@ export type MenuSection = 'add' | 'commands'
 /** Row names per section, highest usage first; rows outside both lists close the Commands section in catalog order. */
 const SECTION_ROWS: Readonly<Record<MenuSection, readonly string[]>> = {
   add: ['file', 'goal', 'plan', 'feedback'],
-  commands: ['compact', 'permission', 'model', 'export'],
+  commands: ['skills', 'compact', 'permission', 'model', 'export'],
 }
 
 /** The dictionary keys and glyph of one built-in Host command's client face. */

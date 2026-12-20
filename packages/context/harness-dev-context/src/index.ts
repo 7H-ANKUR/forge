@@ -168,7 +168,7 @@ export async function apply(ctx: Context): Promise<void> {
     interpolate: false,
     text: (context) => {
       if (!onThisMachine(context)) return ''
-      return `Current DeepSeek Harness implementation checkout: ${JSON.stringify(SOURCE_ROOT)}.`
+      return `Current FORGE implementation checkout: ${JSON.stringify(SOURCE_ROOT)}.`
     },
   })
   ctx.systemPrompt.section({
@@ -184,7 +184,7 @@ export async function apply(ctx: Context): Promise<void> {
     interpolate: false,
     text: (context) => {
       if (!onThisMachine(context)) return ''
-      return `Current DeepSeek Harness Web GUI URL: ${JSON.stringify(ctx.webApp.getAdvertisedUrl())}.`
+      return `Current FORGE Web GUI URL: ${JSON.stringify(ctx.webApp.getAdvertisedUrl())}.`
     },
   })
 }

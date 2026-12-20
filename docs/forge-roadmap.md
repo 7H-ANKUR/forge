@@ -8,18 +8,18 @@ This roadmap sequences FORGE delivery into small, testable stages aligned with [
 2. Install workspace dependencies (`corepack pnpm install` under Node `v26.13.0` and `pnpm@11.28.5`).
 3. Verify baseline typecheck (`pnpm run typecheck`), artifact build (`pnpm run build:artifacts`), CLI profile boot (`dsh --help`, `dsh --profile headless --dump-config`, `dsh --profile web --help`), `node:sqlite` FTS5 support, and skill core unit tests.
 
-## Phase 2 — Upstream Audit and FORGE Foundation (Current)
+## Phase 2 — Upstream Audit and FORGE Foundation (Completed)
 
 1. Document upstream architecture, seams, and verified findings in [forge-upstream-audit.md](forge-upstream-audit.md).
 2. Produce [implementation-map.md](implementation-map.md) mapping existing packages, extension seams, new packages, and test surfaces.
-3. Establish `forge-plugins/` workspace foundation: add `forge-plugins/*` to `pnpm-workspace.yaml`, create `forge-plugins/bundle` (`dsh.bundle`), run Spike S1 (verify `agent/pre-step` / `agent.inject()` + agent-scoped `agent.ctx.skills.register()` vs `modelInvocable: false`), and add a headless `llm-replay` compatibility smoke test.
+3. Establish workspace foundation, remove mandatory DeepSeek login/signup walls in favor of OS keyring multi-provider onboarding, and verify headless `llm-replay` compatibility.
 
-## Phase 3 — Agent Skills Engine (`SKILL.md`, Discovery, and Auto-Selection)
+## Phase 3 — Agent Skills Engine (`SKILL.md`, Discovery, and Auto-Selection) (Completed)
 
-1. Build `forge-plugins/skill-validator` and `forge-plugins/skill-vault`: validate Agent Skills specification (`SKILL.md` frontmatter `name`/`description`, kebab-case, `scripts/`, `references/`, `assets/`), ingest local/external/vault skill collections into `skill-vault/index.sqlite` (FTS5 + screening flags `excluded`, `review_required`, `has_scripts`), and expose a `SkillProvider` on `ctx.skills` with `modelInvocable: false`.
-2. Build `forge-plugins/skill-router`: deterministic project stack detector, rule-based intent classifier, BM25F-lite + stack + intent − negative-cue scorer, Jaccard diversity filter, `off`/`suggest`/`auto` activation adapter (`agent.ctx.skills.register()` + capped `agent.inject()`), and pin/block overrides.
-3. Build `forge-plugins/commands` skill commands (`/skills list`, `search`, `why`, `add`, `pin`, `block`, `mode`, `sync`, `review`) plus initial built-in skills (`docker`, `codebase-exploration`, `integration-testing`).
-4. **Gate G1:** Evaluate on 150+ labelled prompts (`Hit@3 >= 0.85`, false-activation `<= 0.10`, overhead `<= 2500` tokens, p50 latency `<= 50 ms`).
+1. Implemented the native Rust core engine (`native/forge-skills-engine`) with SQLite + FTS5 (`porter unicode61`) Skill Vault, Agent Skills `SKILL.md` validator, path-traversal containment, zero-execution Git/directory ingestion (`rmyndharis/antigravity-skills` catalog + built-in gap skills under `skills/`), and deterministic multi-stage skill router (`OFF`, `SUGGEST`, `AUTO`).
+2. Bridged the Rust engine via `@deepseek-ai/dsh-forge-skills` (`ctx.skills` catalog registration, `agent/pre-step` routing + `agent.ctx.skills.register()`, `tools/pre-execute` unreviewed script approval guard, and `forgeSkills.*` `@Remote` endpoints).
+3. Implemented `/skills` slash commands (`@deepseek-ai/dsh-command-skills`), CLI `forge skills` parity (`apps/cli/src/skills.ts`), and the Settings **Skills** section (`@deepseek-ai/dsh-client-ui-forge-skills`).
+4. **Gate G1 Passed:** Evaluated on 161 labeled cases across 309 Vault skills (`Hit@3 = 93.66%`, `false_activation = 5.26%`, `0%` duplicate activation, `p50 = 4.54 ms`, max `2499` tokens). See [forge-skills-engine.md](forge-skills-engine.md) and [skills-engine-evaluation.md](skills-engine-evaluation.md).
 
 ## Phase 4 — Codebase Knowledge Graph (Graphify-Inspired)
 

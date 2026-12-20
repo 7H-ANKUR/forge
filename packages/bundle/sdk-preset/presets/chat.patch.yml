@@ -12,7 +12,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: 该助手为DeepSeek，由深度求索公司创造。
+              prefix: You are a helpful AI assistant powered by FORGE.
               complete: true
               includeRuntimeContext: false
           - id: optional-working-directory-context

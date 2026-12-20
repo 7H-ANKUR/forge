@@ -126,6 +126,9 @@
     },
     {
       "path": "../../web/web"
+    },
+    {
+      "path": "../../skill/forge-skills"
     }
   ]
 }

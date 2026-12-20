@@ -39,6 +39,8 @@ import workspaceRemote from '@deepseek-ai/dsh-api-workspace-controller/remote'
 import terminalRemote from '@deepseek-ai/dsh-api-terminal-controller/remote'
 import workspaceFilesRemote from '@deepseek-ai/dsh-api-workspace-files/remote'
 import webRemote from '@deepseek-ai/dsh-web/remote'
+import forgeSkillsRemote from '@deepseek-ai/dsh-forge-skills/remote'
+export type {} from '@deepseek-ai/dsh-forge-skills/remote'
 import type { ClientRemote } from '@deepseek-ai/dsh-api-gateway/client'
 
 export type { ClientRemote } from '@deepseek-ai/dsh-api-gateway/client'
@@ -179,6 +181,19 @@ export type {
 export type { FileReferenceCandidate } from '@deepseek-ai/dsh-file-reference/types'
 export type { SessionReferenceMentionCandidate } from '@deepseek-ai/dsh-session-reference/types'
 
+export type {
+  ForgeSkillsOverview,
+  RankedSkillCandidate,
+  SessionSkillState,
+  SkillIngestReport,
+  SkillRouteResponse,
+  SkillRoutingMode,
+  SkillSearchResult,
+  SkillTrustLevel,
+  VaultSkillDetail,
+  VaultSkillSummary,
+} from '@deepseek-ai/dsh-forge-skills/types'
+
 // The Remote failure vocabulary, re-exported so business packages keep naming
 // this assembly alone. Types only: a value export would make spec imports load
 // this module's owner /remote artifacts; specs take RemoteError from
@@ -216,7 +231,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       fileUploadsRemote, fileReferencesRemote, sessionReferencesRemote,
       permissionPresetsRemote, subagentsRemote, sessionRemote, sessionStatusRemote, jobRemote,
       workspaceRemote, workspaceFilesRemote, terminalRemote,
-      officeKitRemote, userQuestionsRemote, webRemote, actionCardsRemote, pluginRecommendationsRemote,
+      officeKitRemote, userQuestionsRemote, webRemote, actionCardsRemote, pluginRecommendationsRemote, forgeSkillsRemote,
     ]) {
       disposers.push(await ctx.remote.$mount(contribution))
     }

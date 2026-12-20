@@ -12,7 +12,7 @@ it('distinguishes Windows Node, WSL Linux Node, and ordinary Linux', () => {
   expect(() => windowsHost({ platform: 'linux', env: {}, osRelease: '6.8.0-generic' })).toThrow('ordinary Linux')
 })
 
-function fixture(output = '{"architecture":"arm64","cache":"C:\\\\Users\\\\test user\\\\AppData\\\\Local\\\\DeepSeekHarness\\\\cua"}', exitCode = 0, translated = '/mnt/c/Users/test user/AppData/Local/DeepSeekHarness/cua\n') {
+function fixture(output = '{"architecture":"arm64","cache":"C:\\\\Users\\\\test user\\\\AppData\\\\Local\\\\FORGE\\\\cua"}', exitCode = 0, translated = '/mnt/c/Users/test user/AppData/Local/FORGE/cua\n') {
   const terminate = vi.fn(), waitForExit = vi.fn(async () => true)
   const collectedOutput = { available: true }
   const spawn = vi.fn((spec: SubprocessSpawnSpec): SubprocessHandle => {
@@ -29,8 +29,8 @@ function fixture(output = '{"architecture":"arm64","cache":"C:\\\\Users\\\\test 
 
 it('uses the Windows architecture and translates the cache without shell interpolation', async () => {
   const f = fixture()
-  expect(await prepareWsl(f.spec)).toEqual({ architecture: 'arm64', cacheDirectory: '/mnt/c/Users/test user/AppData/Local/DeepSeekHarness/cua' })
-  expect(f.spawn.mock.calls[1]![0].argv).toEqual(['wslpath', '-u', 'C:\\Users\\test user\\AppData\\Local\\DeepSeekHarness\\cua'])
+  expect(await prepareWsl(f.spec)).toEqual({ architecture: 'arm64', cacheDirectory: '/mnt/c/Users/test user/AppData/Local/FORGE/cua' })
+  expect(f.spawn.mock.calls[1]![0].argv).toEqual(['wslpath', '-u', 'C:\\Users\\test user\\AppData\\Local\\FORGE\\cua'])
   expect(f.waitForExit).toHaveBeenCalledTimes(2)
 })
 

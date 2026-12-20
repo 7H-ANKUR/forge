@@ -335,6 +335,12 @@
     - id: tool-skill
       name: '@deepseek-ai/dsh-tool-skill'
 
+    - id: forge-skills
+      name: '@deepseek-ai/dsh-forge-skills'
+
+    - id: command-skills
+      name: '@deepseek-ai/dsh-command-skills'
+
     # CLI app plugins register their entry skill and its pinned upstream files
     # with this Service, which downloads nothing until one registers.
     - id: upstream-skills

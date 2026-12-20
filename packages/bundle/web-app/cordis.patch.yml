@@ -46,7 +46,7 @@
         timeoutMillis: 15000
         exportTimeoutMillis: 20000
         shutdownTimeoutMillis: 2000
-        serviceName: !!js "ctx.get('profileContext')?.name === 'web' ? 'deepseek-harness-web' : 'deepseek-harness-desktop'"
+        serviceName: !!js "ctx.get('profileContext')?.name === 'web' ? 'forge-web' : 'forge-desktop'"
         serviceVersion: !!js "ctx.get('profileContext')?.name === 'web' ? ctx.get('profileContext').runtimeVersion : process.env.DSH_CLIENT_VERSION"
         endpoint: !!js process.env.DSH_PRODUCT_ANALYTICS_OTLP_URL
 
@@ -397,6 +397,9 @@
 
     - id: ui-settings-models
       name: '@deepseek-ai/dsh-client-ui-settings-models'
+
+    - id: ui-forge-skills
+      name: '@deepseek-ai/dsh-client-ui-forge-skills'
 
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.

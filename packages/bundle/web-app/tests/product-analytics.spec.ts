@@ -113,7 +113,7 @@ it.each([
   if (profile === 'web') {
     await entry.fiber!.dispose()
     const payload = await received.promise
-    expect(payload).toContain('deepseek-harness-web')
+    expect(payload).toContain('forge-web')
     expect(payload).toContain('sidebar_menu_click')
     const fields = JSON.parse(payload) as { resourceLogs: { scopeLogs: { logRecords: { attributes: object[] }[] }[] }[] }
     expect(fields.resourceLogs[0]!.scopeLogs[0]!.logRecords[0]!.attributes).toEqual(expect.arrayContaining([

@@ -45,7 +45,7 @@ final class TextFocusChanges {
     private let observer: AXObserver
     private let app: AXUIElement
     private let loop = CFRunLoopGetCurrent()
-    private let mode = CFRunLoopMode(rawValue: "org.deepseek-harness.cua.text-focus" as CFString)
+    private let mode = CFRunLoopMode(rawValue: "org.forge.cua.text-focus" as CFString)
     private var dirty = true
 
     init?(pid: Int32) {
