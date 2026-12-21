@@ -24,6 +24,11 @@
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
 }
+:global(html:not([data-platform='darwin']) body[data-ds-dark-theme]) .root {
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--forge-accent-primary) 14%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, var(--forge-bg-surface) 0%, var(--forge-bg-elevated) 42%, var(--forge-bg-base) 100%);
+}
 
 /* macOS desktop: the AppFrame column owns the translucent sidebar tint; an
    opaque fill here would sit on top of it and block the window vibrancy. */
