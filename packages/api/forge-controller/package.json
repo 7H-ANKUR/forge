@@ -1,0 +1,92 @@
+{
+  "name": "@deepseek-ai/dsh-api-forge-controller",
+  "description": "FORGE Phase 7.1 Unified Typert @Remote API and shared runtime coordinator across Skills, Code Graph, Project Memory, Model Router, Usage Engine, MCP Manager, indexing jobs, and project configuration",
+  "version": "0.3.0-rc.4",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/7H-ANKUR/forge.git",
+    "directory": "packages/api/forge-controller"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types/types.d.ts",
+      "default": "./lib/types/types.js"
+    },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/schemastery": "workspace:~",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "workspace:~",
+    "@deepseek-ai/dsh-forge-code-graph": "workspace:*",
+    "@deepseek-ai/dsh-forge-mcp-templates": "workspace:*",
+    "@deepseek-ai/dsh-forge-memory": "workspace:*",
+    "@deepseek-ai/dsh-forge-memory-store": "workspace:*",
+    "@deepseek-ai/dsh-forge-model-router": "workspace:*",
+    "@deepseek-ai/dsh-forge-skills": "workspace:*",
+    "@deepseek-ai/dsh-forge-usage": "workspace:*",
+    "@deepseek-ai/dsh-mcp-manager": "workspace:*",
+    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-forge-code-graph": { "optional": true },
+    "@deepseek-ai/dsh-forge-mcp-templates": { "optional": true },
+    "@deepseek-ai/dsh-forge-memory": { "optional": true },
+    "@deepseek-ai/dsh-forge-memory-store": { "optional": true },
+    "@deepseek-ai/dsh-forge-model-router": { "optional": true },
+    "@deepseek-ai/dsh-forge-skills": { "optional": true },
+    "@deepseek-ai/dsh-forge-usage": { "optional": true },
+    "@deepseek-ai/dsh-mcp-manager": { "optional": true }
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "workspace:~",
+    "@deepseek-ai/dsh-brand": "workspace:*",
+    "@deepseek-ai/dsh-forge-code-graph": "workspace:*",
+    "@deepseek-ai/dsh-forge-mcp-templates": "workspace:*",
+    "@deepseek-ai/dsh-forge-memory": "workspace:*",
+    "@deepseek-ai/dsh-forge-memory-store": "workspace:*",
+    "@deepseek-ai/dsh-forge-model-router": "workspace:*",
+    "@deepseek-ai/dsh-forge-skills": "workspace:*",
+    "@deepseek-ai/dsh-forge-usage": "workspace:*",
+    "@deepseek-ai/dsh-llm": "workspace:*",
+    "@deepseek-ai/dsh-mcp-manager": "workspace:*",
+    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+  }
+}

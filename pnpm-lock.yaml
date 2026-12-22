@@ -384,6 +384,9 @@ importers:
       '@deepseek-ai/dsh-agent-tool-presentation':
         specifier: workspace:*
         version: link:../../packages/core/agent-tool-presentation
+      '@deepseek-ai/dsh-api-forge-controller':
+        specifier: workspace:*
+        version: link:../../packages/api/forge-controller
       '@deepseek-ai/dsh-app-boot':
         specifier: workspace:*
         version: link:../../packages/boot/app-boot
@@ -468,9 +471,24 @@ importers:
       '@deepseek-ai/dsh-experimental-voice-input-bundle':
         specifier: workspace:*
         version: link:../../packages/experimental/voice-input-bundle
+      '@deepseek-ai/dsh-forge-code-graph':
+        specifier: workspace:*
+        version: link:../../packages/context/forge-code-graph
+      '@deepseek-ai/dsh-forge-mcp-templates':
+        specifier: workspace:*
+        version: link:../../packages/mcp/forge-mcp-templates
+      '@deepseek-ai/dsh-forge-memory':
+        specifier: workspace:*
+        version: link:../../packages/context/forge-memory
+      '@deepseek-ai/dsh-forge-memory-store':
+        specifier: workspace:*
+        version: link:../../packages/storage/forge-memory-store
       '@deepseek-ai/dsh-forge-skills':
         specifier: workspace:*
         version: link:../../packages/skill/forge-skills
+      '@deepseek-ai/dsh-forge-usage':
+        specifier: workspace:*
+        version: link:../../packages/llm/forge-usage
       '@deepseek-ai/dsh-fs-local':
         specifier: workspace:*
         version: link:../../packages/fs/fs-local
@@ -1772,6 +1790,52 @@ importers:
         specifier: workspace:*
         version: link:../../interaction/user-approval
 
+  packages/api/forge-controller:
+    dependencies:
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@deepseek-ai/dsh-forge-code-graph':
+        specifier: workspace:*
+        version: link:../../context/forge-code-graph
+      '@deepseek-ai/dsh-forge-mcp-templates':
+        specifier: workspace:*
+        version: link:../../mcp/forge-mcp-templates
+      '@deepseek-ai/dsh-forge-memory':
+        specifier: workspace:*
+        version: link:../../context/forge-memory
+      '@deepseek-ai/dsh-forge-memory-store':
+        specifier: workspace:*
+        version: link:../../storage/forge-memory-store
+      '@deepseek-ai/dsh-forge-model-router':
+        specifier: workspace:*
+        version: link:../../llm/forge-model-router
+      '@deepseek-ai/dsh-forge-skills':
+        specifier: workspace:*
+        version: link:../../skill/forge-skills
+      '@deepseek-ai/dsh-forge-usage':
+        specifier: workspace:*
+        version: link:../../llm/forge-usage
+      '@deepseek-ai/dsh-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@deepseek-ai/dsh-mcp-manager':
+        specifier: workspace:*
+        version: link:../../mcp/mcp-manager
+      '@deepseek-ai/dsh-typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+
   packages/api/gateway:
     dependencies:
       '@deepseek-ai/dsh-deque':
@@ -3060,12 +3124,24 @@ importers:
       '@deepseek-ai/dsh-forge-code-graph':
         specifier: workspace:*
         version: link:../../context/forge-code-graph
+      '@deepseek-ai/dsh-forge-memory':
+        specifier: workspace:*
+        version: link:../../context/forge-memory
       '@deepseek-ai/dsh-forge-memory-store':
         specifier: workspace:*
         version: link:../../storage/forge-memory-store
+      '@deepseek-ai/dsh-forge-model-router':
+        specifier: workspace:*
+        version: link:../../llm/forge-model-router
       '@deepseek-ai/dsh-forge-skills':
         specifier: workspace:*
         version: link:../../skill/forge-skills
+      '@deepseek-ai/dsh-forge-usage':
+        specifier: workspace:*
+        version: link:../../llm/forge-usage
+      '@deepseek-ai/dsh-forge-workflows':
+        specifier: workspace:*
+        version: link:../../interaction/forge-workflows
       '@deepseek-ai/dsh-fs-local':
         specifier: workspace:*
         version: link:../../fs/fs-local
@@ -3719,6 +3795,9 @@ importers:
       '@deepseek-ai/dsh-agent-tool-presentation':
         specifier: workspace:*
         version: link:../../core/agent-tool-presentation
+      '@deepseek-ai/dsh-api-forge-controller':
+        specifier: workspace:*
+        version: link:../../api/forge-controller
       '@deepseek-ai/dsh-api-job-controller':
         specifier: workspace:*
         version: link:../../api/job-controller
@@ -3845,6 +3924,9 @@ importers:
       '@deepseek-ai/dsh-client-ui-file-drag':
         specifier: workspace:*
         version: link:../../client/ui-file-drag
+      '@deepseek-ai/dsh-client-ui-forge-panels':
+        specifier: workspace:*
+        version: link:../../client/ui-forge-panels
       '@deepseek-ai/dsh-client-ui-forge-skills':
         specifier: workspace:*
         version: link:../../client/ui-forge-skills
@@ -4034,6 +4116,9 @@ importers:
       '@deepseek-ai/dsh-file-reference-local':
         specifier: workspace:*
         version: link:../../context/file-reference-local
+      '@deepseek-ai/dsh-forge-mcp-templates':
+        specifier: workspace:*
+        version: link:../../mcp/forge-mcp-templates
       '@deepseek-ai/dsh-forge-skills':
         specifier: workspace:*
         version: link:../../skill/forge-skills
@@ -5996,6 +6081,36 @@ importers:
       '@deepseek-ai/dsh-util-file-drag':
         specifier: workspace:*
         version: link:../../util/file-drag
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+
+  packages/client/ui-forge-panels:
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@deepseek-ai/dsh-client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@deepseek-ai/dsh-client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@deepseek-ai/dsh-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@deepseek-ai/dsh-client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@deepseek-ai/dsh-client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@deepseek-ai/dsh-client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -10469,6 +10584,70 @@ importers:
       '@deepseek-ai/dsh-skill':
         specifier: workspace:*
         version: link:../../skill/skill
+      '@deepseek-ai/dsh-system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@deepseek-ai/dsh-tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@deepseek-ai/dsh-tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@deepseek-ai/dsh-working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+
+  packages/context/forge-memory:
+    dependencies:
+      '@deepseek-ai/dsh-error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@deepseek-ai/dsh-agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@deepseek-ai/dsh-agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@deepseek-ai/dsh-commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@deepseek-ai/dsh-forge-code-graph':
+        specifier: workspace:*
+        version: link:../forge-code-graph
+      '@deepseek-ai/dsh-forge-memory-store':
+        specifier: workspace:*
+        version: link:../../storage/forge-memory-store
+      '@deepseek-ai/dsh-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@deepseek-ai/dsh-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@deepseek-ai/dsh-session-data-persisted':
+        specifier: workspace:*
+        version: link:../../session/session-data-persisted
+      '@deepseek-ai/dsh-session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@deepseek-ai/dsh-session-store':
+        specifier: workspace:*
+        version: link:../../core/session-store
       '@deepseek-ai/dsh-system-prompt':
         specifier: workspace:*
         version: link:../../core/system-prompt
@@ -18069,6 +18248,28 @@ importers:
         specifier: workspace:*
         version: link:../../typert/protocol
 
+  packages/interaction/forge-workflows:
+    dependencies:
+      '@deepseek-ai/dsh-error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@deepseek-ai/dsh-commands':
+        specifier: workspace:*
+        version: link:../commands
+      '@deepseek-ai/dsh-home-paths':
+        specifier: workspace:*
+        version: link:../../util/home-paths
+
   packages/interaction/permission-presets:
     dependencies:
       '@deepseek-ai/dsh-brand':
@@ -18380,6 +18581,104 @@ importers:
       '@deepseek-ai/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+
+  packages/llm/forge-model-router:
+    dependencies:
+      '@deepseek-ai/dsh-error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@deepseek-ai/dsh-agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@deepseek-ai/dsh-agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@deepseek-ai/dsh-llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@deepseek-ai/dsh-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@deepseek-ai/dsh-session-data-persisted':
+        specifier: workspace:*
+        version: link:../../session/session-data-persisted
+      '@deepseek-ai/dsh-session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@deepseek-ai/dsh-session-store':
+        specifier: workspace:*
+        version: link:../../core/session-store
+      '@deepseek-ai/dsh-system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@deepseek-ai/dsh-tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@deepseek-ai/dsh-tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+
+  packages/llm/forge-usage:
+    dependencies:
+      '@deepseek-ai/dsh-error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@deepseek-ai/dsh-commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@deepseek-ai/dsh-home-paths':
+        specifier: workspace:*
+        version: link:../../util/home-paths
+      '@deepseek-ai/dsh-llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@deepseek-ai/dsh-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@deepseek-ai/dsh-session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@deepseek-ai/dsh-system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@deepseek-ai/dsh-tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@deepseek-ai/dsh-tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/llm/llm:
     dependencies:
@@ -18987,6 +19286,55 @@ importers:
       '@deepseek-ai/dsh-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/mcp/forge-mcp-templates:
+    dependencies:
+      '@deepseek-ai/dsh-error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@deepseek-ai/dsh-timeout':
+        specifier: workspace:*
+        version: link:../../util/timeout
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@deepseek-ai/dsh-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@deepseek-ai/dsh-agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@deepseek-ai/dsh-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@deepseek-ai/dsh-credentials':
+        specifier: workspace:*
+        version: link:../../credentials/credentials
+      '@deepseek-ai/dsh-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@deepseek-ai/dsh-mcp-client':
+        specifier: workspace:*
+        version: link:../mcp-client
+      '@deepseek-ai/dsh-mcp-manager':
+        specifier: workspace:*
+        version: link:../mcp-manager
+      '@deepseek-ai/dsh-session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@deepseek-ai/dsh-system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@deepseek-ai/dsh-tool-registry-native':
+        specifier: workspace:*
+        version: link:../../core/tool-registry-native
+      '@deepseek-ai/dsh-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/mcp/mcp-account:
     dependencies:

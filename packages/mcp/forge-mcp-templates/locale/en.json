@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "FORGE MCP Templates & Management",
+    "description": "Curated MCP server templates, per-project presets, scoped credential references, secret redaction, permission gating, health checks, and lifecycle management over ctx.mcpManager."
+  }
+}

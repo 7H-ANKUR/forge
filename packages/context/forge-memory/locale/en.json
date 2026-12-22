@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "FORGE Project Memory",
+    "description": "Persistent evidence-backed project memory tools, bounded pre-step retrieval, approval gates, and deterministic turn episodes."
+  }
+}

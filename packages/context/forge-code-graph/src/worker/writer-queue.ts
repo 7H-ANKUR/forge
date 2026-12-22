@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { Worker } from 'node:worker_threads'
+import { Worker, type WorkerOptions } from 'node:worker_threads'
 import {
   type GraphCommitBatch,
   type GraphCommitBatchResult,
@@ -31,18 +31,43 @@ export interface WorkerPoolOptions {
   grammarsDir?: string | undefined
 }
 
-function resolveWorkerEntryPath(): string {
-  for (const candidate of [
-    new URL('./worker.cjs', import.meta.url),
-    new URL('../worker.cjs', import.meta.url),
-    new URL('./parse-worker.js', import.meta.url),
-    new URL('./parse-worker.ts', import.meta.url),
-    new URL('../src/worker/parse-worker.ts', import.meta.url),
-  ]) {
-    const p = fileURLToPath(candidate)
-    if (existsSync(p)) return p
+export interface WorkerSpawnSpec {
+  readonly entry: URL
+  readonly options: WorkerOptions
+}
+
+/**
+ * Resolve worker entry deterministically for source vs built execution.
+ * - Source runtime (`*.ts`): always bootstrap live `./parse-worker.ts` via `tsx/esm/api` + `tsx/cjs/api`
+ *   so tests never silently execute stale compiled `lib/worker.cjs` artifacts.
+ * - Built runtime (`*.js`): spawn the adjacent bundled `./worker.cjs` (or `../worker.cjs` from `lib/types/worker/`).
+ */
+export function resolveWorkerSpawnSpec(moduleUrl: string = import.meta.url): WorkerSpawnSpec {
+  if (!moduleUrl.endsWith('.ts')) {
+    for (const candidate of [
+      new URL('./worker.cjs', moduleUrl),
+      new URL('../worker.cjs', moduleUrl),
+      new URL('./parse-worker.js', moduleUrl),
+    ]) {
+      if (existsSync(fileURLToPath(candidate))) {
+        return { entry: candidate, options: { execArgv: [] } }
+      }
+    }
+    return { entry: new URL('./worker.cjs', moduleUrl), options: { execArgv: [] } }
   }
-  return fileURLToPath(new URL('./parse-worker.ts', import.meta.url))
+
+  const tsEntry = new URL('./parse-worker.ts', moduleUrl).href
+  const bootstrap = [
+    `import { register as registerEsm } from ${JSON.stringify(import.meta.resolve('tsx/esm/api'))}`,
+    `import { register as registerCjs } from ${JSON.stringify(import.meta.resolve('tsx/cjs/api'))}`,
+    'registerCjs()',
+    'registerEsm()',
+    `await import(${JSON.stringify(tsEntry)})`,
+  ].join('\n')
+  return {
+    entry: new URL(`data:text/javascript,${encodeURIComponent(bootstrap)}`),
+    options: { execArgv: [] },
+  }
 }
 
 interface ActiveWorker {
@@ -125,9 +150,7 @@ export class ParseWorkerPool {
         }
         const onExit = (code: number) => {
           cleanup()
-          if (code !== 0) {
-            reject(new ForgeCodeGraphError('WORKER_FAILED', `Parse worker exited unexpectedly with code ${code}`))
-          }
+          reject(new ForgeCodeGraphError('WORKER_FAILED', `Parse worker exited before responding (code ${code})`))
         }
         const onAbort = () => {
           cleanup()
@@ -195,9 +218,10 @@ export class ParseWorkerPool {
 
   private ensurePoolSize(desired: number): void {
     if (this.pool.length >= desired) return
-    const entryPath = resolveWorkerEntryPath()
+    const spawnSpec = resolveWorkerSpawnSpec()
     while (this.pool.length < desired) {
-      const worker = new Worker(entryPath, {
+      const worker = new Worker(spawnSpec.entry, {
+        ...spawnSpec.options,
         workerData: { grammarsDir: this.grammarsDir },
       })
       worker.unref()
@@ -262,5 +286,20 @@ export class SerializedGraphWriter {
       }
     }
     return Array.from(dependents)
+  }
+
+  /** Find files with unresolved local imports so newly added/renamed files can re-resolve them. */
+  findUnresolvedLocalImporterPaths(): string[] {
+    const rows = this.store.db
+      .prepare(
+        `SELECT DISTINCT sf.relative_path AS dep_path
+         FROM relationships r
+         JOIN graph_nodes tn ON tn.id = r.target_node_id AND tn.node_kind = 'external_module'
+         JOIN external_modules em ON em.id = tn.ref_id
+         JOIN files sf ON sf.id = r.source_file_id
+         WHERE r.project_id = ? AND r.relationship_type = 'IMPORTS' AND em.ecosystem = 'unresolved-local';`,
+      )
+      .all(this.store.identity.projectId) as Array<{ dep_path: string }>
+    return rows.map(r => r.dep_path)
   }
 }

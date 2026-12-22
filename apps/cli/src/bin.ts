@@ -65,6 +65,31 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
       process.exitCode = await runSkillsCli(invocation.args)
       break
     }
+    case 'status': {
+      const { runStatusCli } = await import('./forge.ts')
+      process.exitCode = await runStatusCli(invocation.args)
+      break
+    }
+    case 'memory': {
+      const { runMemoryCli } = await import('./forge.ts')
+      process.exitCode = await runMemoryCli(invocation.args)
+      break
+    }
+    case 'index': {
+      const { runIndexCli } = await import('./forge.ts')
+      process.exitCode = await runIndexCli(invocation.args)
+      break
+    }
+    case 'usage': {
+      const { runUsageCli } = await import('./forge.ts')
+      process.exitCode = await runUsageCli(invocation.args)
+      break
+    }
+    case 'mcp': {
+      const { runMcpCli } = await import('./forge.ts')
+      process.exitCode = await runMcpCli(invocation.args)
+      break
+    }
     case 'dump-config': {
       const { runDumpConfig } = await import('./dump-config.ts')
       runDumpConfig(

@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "FORGE Unified API Controller",
+    "description": "Typert @Remote API and shared runtime coordinator across Skills, Code Graph, Project Memory, Model Router, Usage Engine, MCP Manager, indexing jobs, and project configuration."
+  }
+}

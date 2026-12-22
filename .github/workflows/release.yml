@@ -77,6 +77,32 @@ jobs:
       - name: Package FORGE Desktop (Linux)
         if: matrix.target == 'linux-x64'
         run: pnpm run forge:package:linux
+      - name: Verify bundled Tree-sitter WASM grammars
+        shell: bash
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const target = process.argv[1];
+            const dir = target === 'win-x64'
+              ? 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/resources/grammars'
+              : 'apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/linux-unpacked/resources/grammars';
+            const required = [
+              'tree-sitter.wasm',
+              'tree-sitter-typescript.wasm',
+              'tree-sitter-tsx.wasm',
+              'tree-sitter-javascript.wasm',
+              'tree-sitter-python.wasm',
+            ];
+            for (const f of required) {
+              const p = path.join(dir, f);
+              if (!fs.existsSync(p)) {
+                console.error('Missing bundled grammar:', p);
+                process.exit(1);
+              }
+            }
+            console.log('Verified all 5 bundled grammars in', dir);
+          " "${{ matrix.target }}"
       - name: Upload target artifacts
         uses: actions/upload-artifact@v4
         with:

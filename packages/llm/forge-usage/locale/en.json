@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "FORGE Usage & INR Budgets",
+    "description": "Token metering, configurable model pricing, INR exchange-rate conversion, retry deduplication, and daily/task/project spending alerts."
+  }
+}

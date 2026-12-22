@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
 import {
@@ -311,5 +311,189 @@ describe('forge-code-graph tools and agent/pre-step coexistence', () => {
       )
       expect(step2GraphMsgs).toHaveLength(0)
     }
+  })
+
+  it('preserves pre-existing skill-invocation and forge-skills-notice messages entering Code Graph on agent/pre-step', async () => {
+    const base = makeTempDir('forge-cg-prestep-coexist-')
+    const repo = join(base, 'repo')
+    const storageBaseDir = join(base, 'storage')
+    buildSampleProject(repo)
+
+    const ctx = new Context()
+    contextsToDispose.push(ctx)
+    provideWorkingDirectoryFixture(ctx, repo)
+    await ctx.plugin(MemorySessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
+    await ctx.plugin(AgentRegistry)
+    await ctx.plugin(ForgeMemoryStoreService, { storageBaseDir })
+
+    // Register Code Graph FIRST so a later-registered Skills listener unwinds first in Cordis waterfall
+    // and Code Graph genuinely receives skill-invocation & forge-skills-notice in decision.messages.
+    await ctx.plugin(ForgeCodeGraphService, { workerConcurrency: 0, maxPreStepChars: 2200 })
+    await ctx.forgeCodeGraph.indexProject(repo)
+
+    ctx.on('agent/pre-step', async (_payload, next) => {
+      const decision = await next()
+      if (decision.kind !== 'enter') return decision
+      return {
+        ...decision,
+        messages: [
+          ...decision.messages,
+          {
+            role: 'user' as const,
+            id: brandString('skill-inv-1') as never,
+            createdAt: 2,
+            source: { kind: 'skill-invocation' as const, name: 'ts-security', form: 'instructions' as const },
+            content: [{ type: 'text' as const, text: 'Skill body: inspect loginEndpoint secret token check' }],
+          },
+          {
+            role: 'user' as const,
+            id: brandString('skill-notice-1') as never,
+            createdAt: 3,
+            source: {
+              kind: 'forge-skills-notice' as const,
+              mode: 'auto' as const,
+              applied: ['ts-security'],
+              suggested: [],
+            },
+            content: [{ type: 'text' as const, text: '<system-reminder>Applied skills: ts-security</system-reminder>' }],
+          },
+        ],
+      }
+    })
+
+    const agent = await createAgentFixture(ctx, repo, 'prestep-sibling')
+
+    const initialMessages = [
+      {
+        role: 'user' as const,
+        id: brandString('u-sibling-1') as never,
+        createdAt: 1,
+        source: { kind: 'user' as const },
+        content: [{ type: 'text' as const, text: 'Audit verifyAuthToken' }],
+      },
+    ]
+
+    const decision = await agentEvents(ctx, agent).waterfall(
+      'agent/pre-step',
+      {
+        modelSelection: { provider: 'mock', model: 'mock' },
+        messages: initialMessages,
+        turn: 1,
+        step: 1,
+        signal: new AbortController().signal,
+      },
+      () => Promise.resolve({ kind: 'enter' as const, messages: initialMessages, startsRequestSeries: true }),
+    )
+
+    expect(decision.kind).toBe('enter')
+    if (decision.kind !== 'enter') return
+    expect(decision.startsRequestSeries).toBe(true)
+    const kinds = decision.messages.map(m => (m.source as { kind?: unknown } | undefined)?.kind)
+    // Verify Skills messages entered Code Graph before Code Graph appended its own context at the tail
+    expect(kinds).toEqual(['user', 'skill-invocation', 'forge-skills-notice', 'forge-code-graph-context'])
+    const graphText = decision.messages
+      .filter(m => (m.source as { kind?: unknown } | undefined)?.kind === 'forge-code-graph-context')
+      .flatMap(m => m.content)
+      .map(c => (c.type === 'text' ? c.text : ''))
+      .join('\n')
+    expect(graphText).toContain('verifyAuthToken')
+    // Code Graph must ignore Skills body terms (loginEndpoint only appeared inside skill-invocation)
+    expect(graphText).not.toContain('loginEndpoint')
+    expect(graphText).not.toContain('Skill body:')
+    expect(graphText.length).toBeLessThanOrEqual(2200)
+  })
+
+  it('matches production plugin registration order in cordis.patch.yml (forge-skills before forge-code-graph)', async () => {
+    const patchPath = resolve(import.meta.dirname, '../../../bundle/base/cordis.patch.yml')
+    const patchText = readFileSync(patchPath, 'utf8')
+    const skillsIdx = patchText.indexOf("name: '@deepseek-ai/dsh-forge-skills'")
+    const graphIdx = patchText.indexOf("name: '@deepseek-ai/dsh-forge-code-graph'")
+    expect(skillsIdx).toBeGreaterThan(-1)
+    expect(graphIdx).toBeGreaterThan(-1)
+    expect(skillsIdx).toBeLessThan(graphIdx)
+
+    const base = makeTempDir('forge-cg-prod-order-')
+    const repo = join(base, 'repo')
+    const storageBaseDir = join(base, 'storage')
+    buildSampleProject(repo)
+
+    const ctx = new Context()
+    contextsToDispose.push(ctx)
+    provideWorkingDirectoryFixture(ctx, repo)
+    await ctx.plugin(MemorySessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
+    await ctx.plugin(SystemPrompt)
+    await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
+    await ctx.plugin(AgentRegistry)
+    await ctx.plugin(ForgeMemoryStoreService, { storageBaseDir })
+
+    // Mirror production order: Skills listener registered BEFORE ForgeCodeGraphService
+    let skillsObservedGraphContext = false
+    ctx.on('agent/pre-step', async (_payload, next) => {
+      const decision = await next()
+      if (decision.kind !== 'enter') return decision
+      skillsObservedGraphContext = decision.messages.some(
+        m => (m.source as { kind?: unknown } | undefined)?.kind === 'forge-code-graph-context',
+      )
+      return {
+        ...decision,
+        messages: [
+          ...decision.messages,
+          {
+            role: 'user' as const,
+            id: brandString('skill-prod-notice-1') as never,
+            createdAt: 2,
+            source: {
+              kind: 'forge-skills-notice' as const,
+              mode: 'auto' as const,
+              applied: ['ts-security'],
+              suggested: [],
+            },
+            content: [{ type: 'text' as const, text: '<system-reminder>Applied skills: ts-security</system-reminder>' }],
+          },
+        ],
+      }
+    })
+
+    await ctx.plugin(ForgeCodeGraphService, { workerConcurrency: 0, maxPreStepChars: 2200 })
+    await ctx.forgeCodeGraph.indexProject(repo)
+    const agent = await createAgentFixture(ctx, repo, 'prod-order')
+
+    const initialMessages = [
+      {
+        role: 'user' as const,
+        id: brandString('u-prod-1') as never,
+        createdAt: 1,
+        source: { kind: 'user' as const },
+        content: [{ type: 'text' as const, text: 'Audit verifyAuthToken' }],
+      },
+    ]
+
+    const decision = await agentEvents(ctx, agent).waterfall(
+      'agent/pre-step',
+      {
+        modelSelection: { provider: 'mock', model: 'mock' },
+        messages: initialMessages,
+        turn: 1,
+        step: 1,
+        signal: new AbortController().signal,
+      },
+      () => Promise.resolve({ kind: 'enter' as const, messages: initialMessages, startsRequestSeries: true }),
+    )
+
+    expect(decision.kind).toBe('enter')
+    if (decision.kind !== 'enter') return
+    expect(skillsObservedGraphContext).toBe(true)
+    expect(decision.startsRequestSeries).toBe(true)
+    expect(decision.messages.map(m => (m.source as { kind?: unknown } | undefined)?.kind)).toEqual([
+      'user',
+      'forge-code-graph-context',
+      'forge-skills-notice',
+    ])
   })
 })

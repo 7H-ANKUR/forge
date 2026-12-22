@@ -5,7 +5,7 @@
 
 import { createHash } from 'node:crypto'
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
-import { extname, join, resolve } from 'node:path'
+import { basename, extname, join, relative, resolve } from 'node:path'
 import { IgnoreMatcher } from './ignore-rules.ts'
 import { isSensitiveFilePath } from './secrets.ts'
 
@@ -143,26 +143,44 @@ export function scanWorkspaceFiles(rootDir: string, options?: ScanWorkspaceOptio
 
       let isDir = lstat.isDirectory()
       let effectiveAbs = entryAbs
+      let effectiveSize = lstat.size
+      let symlinkTargetRel: string | null = null
       if (lstat.isSymbolicLink()) {
         let resolvedLink: string
+        let targetStat: ReturnType<typeof lstatSync>
         try {
           resolvedLink = realpathSync.native(entryAbs)
+          if (!isWithinRoot(canonicalRoot, resolvedLink)) {
+            skippedSymlinkEscape += 1
+            continue
+          }
+          targetStat = lstatSync(resolvedLink)
         } catch {
-          // Broken symlink cannot resolve inside repository; skip it.
+          // Broken or vanished symlink cannot resolve safely inside repository; skip it.
           skippedSymlinkEscape += 1
           continue
         }
-        if (!isWithinRoot(canonicalRoot, resolvedLink)) {
-          skippedSymlinkEscape += 1
-          continue
-        }
-        const targetStat = lstatSync(resolvedLink)
         isDir = targetStat.isDirectory()
         effectiveAbs = resolvedLink
+        effectiveSize = targetStat.size
+        symlinkTargetRel = relative(canonicalRoot, resolvedLink).replace(/\\/g, '/')
       }
 
       if (ignore.isIgnored(entryRel, entry.name, isDir)) {
         continue
+      }
+      if (symlinkTargetRel !== null && symlinkTargetRel !== '') {
+        const targetSegments = symlinkTargetRel.split('/')
+        let targetAcc = ''
+        for (let i = 0; i < targetSegments.length - 1; i += 1) {
+          const seg = targetSegments[i]
+          if (!seg) continue
+          targetAcc = targetAcc ? `${targetAcc}/${seg}` : seg
+          ignore.loadDirectoryIgnore(join(canonicalRoot, targetAcc), targetAcc)
+        }
+        if (ignore.isIgnored(symlinkTargetRel, basename(symlinkTargetRel), isDir)) {
+          continue
+        }
       }
 
       if (isDir) {
@@ -170,7 +188,7 @@ export function scanWorkspaceFiles(rootDir: string, options?: ScanWorkspaceOptio
         continue
       }
 
-      if (isSensitiveFilePath(entryRel)) {
+      if (isSensitiveFilePath(entryRel) || (symlinkTargetRel !== null && isSensitiveFilePath(symlinkTargetRel))) {
         skippedSensitive += 1
         continue
       }
@@ -181,7 +199,7 @@ export function scanWorkspaceFiles(rootDir: string, options?: ScanWorkspaceOptio
         continue
       }
 
-      if (lstat.size > maxBytes) {
+      if (effectiveSize > maxBytes) {
         skippedOversized += 1
         continue
       }

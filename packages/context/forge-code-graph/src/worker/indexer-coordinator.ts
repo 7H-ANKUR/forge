@@ -142,8 +142,13 @@ export class CodeGraphIndexer {
       })
       filesScanned = scan.files.length
 
-      const storedFiles = options?.forceFullReindex ? [] : this.store.listFiles()
+      const actualStoredFiles = this.store.listFiles()
+      const storedFiles = options?.forceFullReindex ? [] : actualStoredFiles
       const diff = computeIncrementalDiff(scan.files, storedFiles)
+      const scannedPathSet = new Set(scan.files.map(f => f.relativePath))
+      const forceDeletedPaths = options?.forceFullReindex
+        ? actualStoredFiles.filter(f => !scannedPathSet.has(f.relativePath)).map(f => f.relativePath)
+        : []
 
       if (
         !options?.forceFullReindex
@@ -184,8 +189,11 @@ export class CodeGraphIndexer {
       for (const mod of diff.modified) affectedOldPaths.add(mod.relativePath)
       for (const ren of diff.renames) affectedOldPaths.add(ren.rename.oldRelativePath)
       const dependentPaths = new Set(writer.findDependentFilePaths(affectedOldPaths))
-      // Include test files when implementation files were added or renamed so test associations refresh
+      // Include test files and unresolved-local importers when implementation files were added or renamed
       if (diff.added.length > 0 || diff.renames.length > 0) {
+        for (const unresolvedPath of writer.findUnresolvedLocalImporterPaths()) {
+          dependentPaths.add(unresolvedPath)
+        }
         for (const file of scan.files) {
           if (/(?:test|spec)/i.test(file.relativePath)) {
             dependentPaths.add(file.relativePath)
@@ -225,6 +233,8 @@ export class CodeGraphIndexer {
         if (item.ok && item.ast) {
           astByPath.set(item.relativePath, item.ast)
           if (item.ast.hasParseErrors) filesWithParseErrors += 1
+        } else if (!item.ok) {
+          filesWithParseErrors += 1
         }
       }
 
@@ -284,9 +294,10 @@ export class CodeGraphIndexer {
       }
 
       // First commit deletions & in-place renames so surrogate IDs stay intact before file/symbol upserts
-      if (diff.deletedPaths.length > 0 || diff.renames.length > 0) {
+      const pathsToDelete = options?.forceFullReindex ? forceDeletedPaths : diff.deletedPaths
+      if (pathsToDelete.length > 0 || diff.renames.length > 0) {
         const structuralRes = await writer.commitBatch({
-          deletedPaths: options?.forceFullReindex ? [] : diff.deletedPaths,
+          deletedPaths: pathsToDelete,
           renames: options?.forceFullReindex ? [] : diff.renames.map(r => r.rename),
         })
         filesRemoved += structuralRes.filesDeleted
@@ -353,7 +364,7 @@ export class CodeGraphIndexer {
         filesAdded: diff.added.length,
         filesModified: diff.modified.length,
         filesRenamed: diff.renames.length,
-        filesDeleted: diff.deletedPaths.length,
+        filesDeleted: pathsToDelete.length,
         filesSkippedUnchanged: Math.max(0, diff.unchanged.length - dependentPaths.size),
         filesWithParseErrors,
         symbolsWritten,

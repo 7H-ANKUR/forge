@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "FORGE Model Router",
+    "description": "Capability-aware multi-model task routing, provider health tracking, overrides, and non-degrading fallbacks."
+  }
+}

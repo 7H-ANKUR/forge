@@ -13,6 +13,11 @@ export type ForgeMemoryStoreErrorCode =
   | 'SCHEMA_VERSION_UNSUPPORTED'
   | 'STORE_CLOSED'
   | 'WRITE_FAILED'
+  | 'INVALID_MEMORY_INPUT'
+  | 'UNVERIFIED_MEMORY_SOURCE'
+  | 'SECRET_DETECTED'
+  | 'CROSS_PROJECT_REFERENCE'
+  | 'MEMORY_NOT_FOUND'
 
 /** Typed error for isolated project SQLite storage operations. */
 export class ForgeMemoryStoreError extends HarnessError {

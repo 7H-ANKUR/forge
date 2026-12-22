@@ -40,6 +40,7 @@ import {
 } from './worker/indexer-coordinator.ts'
 
 export { ForgeCodeGraphError, type ForgeCodeGraphErrorCode } from './error.ts'
+export { GraphQueryEngine } from './query/graph-queries.ts'
 export type {
   ArchitectureSummary,
   DependencyCycle,
@@ -51,10 +52,11 @@ export type {
   ImpactQueryResult,
   ModuleBoundarySummary,
 } from './query/types.ts'
-export type {
-  IndexWorkspaceOptions,
-  IndexWorkspaceSummary,
-  WatchWorkspaceOptions,
+export {
+  CodeGraphIndexer,
+  type IndexWorkspaceOptions,
+  type IndexWorkspaceSummary,
+  type WatchWorkspaceOptions,
 } from './worker/indexer-coordinator.ts'
 
 declare module '@deepseek-ai/cordis' {

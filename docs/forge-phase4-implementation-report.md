@@ -1,33 +1,90 @@
 # FORGE Phase 4 — Codebase Intelligence Engine Implementation Report
 
-**Status**: Implemented and verified (`4.1`–`4.9` complete on `main`)
+**Status**: **INCOMPLETE** (implementation and remediation fixes applied; pending security, Rust coexistence, Electron runtime, and Linux verification blockers)
 **Target Branch**: `main`
+**Verification Environment**: Windows x64 (`win32 x64`), Node `v24.15.0`, pnpm `11.28.5` (workspace installed with `--ignore-scripts`)
 
-## Milestone Checklist
+> [!IMPORTANT]
+> Phase 4 is **not** complete. Core packages build and pass unit, query, incremental, tool, Gate G2A, S3 (`node-standalone`, `electron-run-as-node`, `electron-main-process`), S9, isolated Electron grammar worker resolution, and Windows directory junction security checks on Windows x64 (`win32 x64`). However, real Phase 3 `ForgeSkillsPlugin` coexistence (`spawn forge-skills-engine.exe ENOENT`), OS file-symlink execution on unprivileged Windows (`EPERM`, now explicitly reported as `skipped` in `scanner.spec.ts`), `tsc -b apps/desktop` (missing upstream Typert `/remote` codegen), packaged Desktop app launch (`resources/runtime/.../node.exe`), and Linux testing remain **BLOCKED** or **NOT TESTED**.
 
-- [x] **4.1** Architecture, S3 (WASM + Electron `node:sqlite`), and S9 (50k-line benchmark)
-- [x] **4.2** Project SQLite storage (`packages/storage/forge-memory-store`)
-- [x] **4.3** Secure file scanner & safe rename diff
-- [x] **4.4** Tree-sitter WASM extraction (TypeScript, TSX, JavaScript, Python)
-- [x] **4.5** Deterministic symbol resolver (`EXTRACTED` vs `INFERRED`)
-- [x] **4.6** Incremental worker indexer & serialized SQLite writer
-- [x] **4.7** Recursive-CTE graph query engine (`find`, `deps`, `impact`, `path`, `boundaries`, `cycles`)
-- [x] **4.8** Agent integration (`graph_find`, `graph_deps`, `graph_impact`, `agent/pre-step` coexisting with Skills Engine, bundled in `@deepseek-ai/dsh-base`, WASM grammars packaged into desktop resources)
-- [x] **4.9** Gate G2A verification & evaluation report ([code-graph-evaluation.md](code-graph-evaluation.md))
+## Milestone Status
 
-## Architecture Decisions & Resolved Design Points
+- [~] **4.1** Architecture, S3 (WASM + `node:sqlite`), and S9 (50k-line benchmark) — S3 `node-standalone`, `electron-run-as-node`, `electron-main-process` (`Electron 44.11.5`, `Node v24.22.3`, no `--no-sandbox`), and S9 **PASS**; packaged `resources/runtime/.../node.exe` **NOT TESTED**
+- [x] **4.2** Project SQLite storage (`packages/storage/forge-memory-store`) — verified via `memory-store.spec.ts` (`5/5` PASS) and `tsc -b`
+- [~] **4.3** Secure file scanner & safe rename diff — `.gitignore` (including ancestor rules), nested sibling `.gitignore` via in-repo symlinks/junctions, binary, oversized, credential path, in-source redaction, rename logic, and **Windows directory junction escape/cycle/`.env`/nested-ignore exclusion** **PASS**; real OS file-symlink checks **SKIPPED/BLOCKED** (`EPERM` even outside sandbox on unprivileged Windows; `scanner.spec.ts` now explicitly calls `testCtx.skip(...)` on `EPERM` and rethrows other errors)
+- [x] **4.4** Tree-sitter WASM extraction (TypeScript, TSX, JavaScript, Python) — verified via `ast-extraction.spec.ts` (`4/4` PASS) and `verify-s3-runtime.mjs` (`node-standalone`)
+- [x] **4.5** Deterministic symbol resolver (`EXTRACTED` vs `INFERRED`) — verified via `resolver.spec.ts` (`1/1` PASS)
+- [~] **4.6** Incremental worker indexer & serialized SQLite writer — verified via `incremental-worker.spec.ts` (including premature `code === 0` `onExit` rejection regression test) and `query-engine.spec.ts` using live `src/worker/parse-worker.ts` bootstrap
+- [x] **4.7** Recursive-CTE graph query engine (`find`, `deps`, `impact`, `path`, `boundaries`, `cycles`) — verified via `query-engine.spec.ts` (`1/1` PASS)
+- [~] **4.8** Agent integration (`graph_find`, `graph_deps`, `graph_impact`, `agent/pre-step`, bundle registration, desktop grammar packaging) — graph tools, simulated sibling waterfall tests (both directions), `cordis.patch.yml` ordering check, and isolated `FORGE_CODE_GRAPH_GRAMMARS_DIR` `lib/worker.cjs` check (`workerData.grammarsDir: undefined`) **PASS**; real `ForgeSkillsPlugin` coexistence **FAIL/BLOCKED** (`ENOENT` on `forge-skills-engine.exe`); live packaged Electron launch **NOT TESTED**
+- [~] **4.9** Gate G2A verification & evaluation report ([code-graph-evaluation.md](code-graph-evaluation.md)) — Gate G2A script **PASS** (exit `0`) on three real FORGE packages with `lib/` excluded via ancestor `.gitignore`
 
-1. **Typed Graph Nodes (`graph_nodes` + `external_modules`)**: `files`, `symbols`, and `external_modules` register canonical rows in `graph_nodes(node_kind CHECK ('file'|'symbol'|'external_module'), ref_id, label, file_id)` so file imports and third-party packages (`express`, `zod`, `fastapi`, etc.) never pollute the `symbols` table.
-2. **Stable Surrogate IDs & Strict Rename Matching**: `files.id` (`file:<uuid>`) and `symbols.id` (`sym:<uuid>`) preserve identity across 1-to-1 unique-hash (`>= 64` byte, matching language) renames while updating `files.relative_path` in place and rejecting duplicate-hash rename ambiguities.
-3. **Electron & Node `node:sqlite` + Offline WASM Verification**: Verified across Node `v26.13.0`, Electron `44.11.5` (`ELECTRON_RUN_AS_NODE=1` and GUI `app.whenReady()`), and packaged `resources/runtime/.../node.exe` (`v24.22.3`). Offline grammars (`tree-sitter.wasm`, `tree-sitter-typescript.wasm`, `tree-sitter-tsx.wasm`, `tree-sitter-javascript.wasm`, `tree-sitter-python.wasm`) ship under `packages/context/forge-code-graph/grammars/` and `resources/grammars/` in desktop builds.
-4. **Worker Pool + Serialized SQLite Writer**: `ParseWorkerPool` executes file reads and `web-tree-sitter` extraction in background `node:worker_threads` (`lib/worker.cjs` in production builds), while `ProjectMemoryStore.enqueueWrite()` serializes every SQLite write transaction (`BEGIN IMMEDIATE ... COMMIT`) and allows concurrent WAL reads.
-5. **In-Source Secret Protection**: Alongside path-level exclusion (`.env*`, `*.pem`, `*.key`, `credentials.json`) and `realpath` symlink escape prevention, `redactSourceSecrets()` scrubs secret literals (`sk-*`, `AIza*`, `ghp_*`, PEM blocks, DB URI userinfo, secret assignments) prior to DB persistence, CTE queries, `graph_find` tool output, and `<forge_code_context>` injection.
-6. **Phase 3 Skills Engine Coexistence**: `@deepseek-ai/dsh-forge-code-graph` subscribes independently to `agent/pre-step`, chains via `await next()`, preserves `decision.startsRequestSeries`, attaches a distinct `forge-code-graph-context` user message capped at `2200` chars (~600 tokens), and deduplicates identical step context.
+## Actual Architecture (Verified Against Source)
 
-## Verification & Quality Gates
+1. **Per-Project SQLite Store (`@deepseek-ai/dsh-forge-memory-store`)**:
+   - Default storage path: `$DSH_HOME/forge-memory/projects/<sha256>/memory.sqlite` (overridable via `storageBaseDir`).
+   - Identity hash: `sha256(canonicalRoot + '\n' + (normalizedRemote ?? ''))` with credentials stripped from Git remote URLs.
+   - SQLite pragmas: `journal_mode = WAL` (default, configurable), `foreign_keys = ON`, `synchronous = NORMAL`, `busy_timeout = 5000`, `PRAGMA application_id = 0x464D454D` (`"FMEM"`).
+   - Migration table: `schema_migrations` (`FORGE_MEMORY_SCHEMA_VERSION = 1`).
+   - Tables: `projects`, `files`, `symbols`, `external_modules`, `graph_nodes` (`CHECK (node_kind IN ('file', 'symbol', 'external_module'))`), `relationships` (`CHECK (edge_origin IN ('EXTRACTED', 'INFERRED'))`, `CHECK (resolution_status IN ('exact', 'heuristic', 'unresolved', 'ambiguous'))`, `confidence REAL NOT NULL`), `index_jobs`, `index_versions`.
+   - All writes serialize through `ProjectMemoryStore.enqueueWrite()` (`BEGIN IMMEDIATE ... COMMIT` / `ROLLBACK`), while `openReadOnlyReader()` allows concurrent WAL reads.
+   - *(Note: `docs/forge-code-graph-architecture.md` still contains older design-draft values such as `0x464F4747`/`FOGG`, `$DSH_HOME/projects`, `schema_version`, and `confidence = null`. That file was left unmodified in this documentation scope.)*
 
-- **TypeScript (`tsc --noEmit`)**: Zero errors on `packages/storage/forge-memory-store/tsconfig.json` and `packages/context/forge-code-graph/tsconfig.json`.
-- **Linter (`oxlint`)**: Zero warnings and zero errors across all 35 source files in `forge-memory-store` and `forge-code-graph`.
-- **Workspace Constraints (`check-workspace-constraints.ts`)**: Passed (package exports, bundle registration, `README.md` group listings, `tsconfig.base.json` paths, `packageFileExtras`).
-- **Vitest Phase 4 Suite**: 7 test files / 19 tests passing (`memory-store.spec.ts`, `scanner.spec.ts`, `ast-extraction.spec.ts`, `resolver.spec.ts`, `incremental-worker.spec.ts`, `query-engine.spec.ts`, `agent-integration.spec.ts`).
-- **Gate G2A Real-Repo Run (`gate-g2a.mjs`)**: Indexed `forge-skills`, `forge-code-graph`, and `forge-memory-store` (`78` files, `1,060` symbols, `919` relationships, `0` leaked secrets); detailed numbers recorded in [code-graph-evaluation.md](code-graph-evaluation.md).
+2. **Code Graph Engine (`@deepseek-ai/dsh-forge-code-graph`)**:
+   - Offline WASM grammars under `packages/context/forge-code-graph/grammars/`: `tree-sitter.wasm` (`205,488` bytes), `tree-sitter-typescript.wasm` (`2,342,690` bytes), `tree-sitter-tsx.wasm` (`2,411,272` bytes), `tree-sitter-javascript.wasm` (`647,334` bytes), `tree-sitter-python.wasm` (`476,105` bytes).
+   - `IgnoreMatcher` respects default ignored directories (`node_modules`, `dist`, `build`, `out`, `coverage`, `.next`, `target`, etc. — **not** `lib`), ancestor `.gitignore` files and `.git/info/exclude` up to the enclosing `.git` root, and nested `.gitignore` precedence.
+   - `redactSourceSecrets()` scrubs secret literals (`sk-*`, `AIza*`, `ghp_*`, `github_pat_*`, `xox*`, `AKIA*`, `ASIA*`, `Bearer`, PEM blocks, URI userinfo credentials, and secret-named assignments) across extracted signatures/evidence, queries, tools, and `<forge_code_context>`.
+   - `resolveWorkerSpawnSpec()` cleanly separates source and built execution: source mode (`*.ts`) bootstraps live `./parse-worker.ts` via `tsx/esm/api` + `tsx/cjs/api` (never executes stale `lib/worker.cjs`); built mode (`!moduleUrl.endsWith('.ts')`) spawns adjacent `./worker.cjs` (or `../worker.cjs` from `lib/types/worker/`).
+   - Bundled in `packages/bundle/base/package.json` and `packages/bundle/base/cordis.patch.yml` (`- id:` lines `338`/`341`/`344`; `name:` lines `339`/`342`/`345` for `forge-skills`, `forge-memory-store`, `forge-code-graph`).
+   - `apps/desktop/scripts/electron-builder-config.mjs` copies `packages/context/forge-code-graph/grammars` to `resources/grammars`.
+   - `scripts/check-workspace-constraints.ts` lists `'@deepseek-ai/dsh-forge-code-graph': ['lib/worker.cjs', 'grammars/*.wasm']`.
+
+## Defects Found & Fixed During Verification and Remediation
+
+1. **In-repo symlink sensitive/gitignored/oversized bypass** (`packages/context/forge-code-graph/src/scanner/file-walker.ts`): Symlinks resolving inside `canonicalRoot` now check `isSensitiveFilePath(symlinkTargetRel)` and `ignore.isIgnored(symlinkTargetRel, basename(symlinkTargetRel), isDir)` in addition to `entryRel`, wrap `lstatSync(resolvedLink)` inside the symlink `try` block, and check `effectiveSize = targetStat.size` instead of `lstat.size` before reading. *(In-repo junction `.gitignore` exclusion verified via `scripts/verify-junctions.mjs`; OS file-symlink test coverage remains blocked by Windows `EPERM`.)*
+2. **Packaged Electron grammar env propagation gap** (`apps/desktop/src/main.ts`): When `app.isPackaged`, `resources/grammars` exists, and no override is set in `hostEnvironment`, `DesktopHostProcess` now receives `FORGE_CODE_GRAPH_GRAMMARS_DIR: join(process.resourcesPath, 'grammars')`. *(Live packaged Electron verification remains blocked by missing `electron.exe`.)*
+3. **Worker premature-exit hang** (`packages/context/forge-code-graph/src/worker/writer-queue.ts`): `onExit` now rejects pending worker requests with `WORKER_FAILED` even when `code === 0` if no response was posted.
+4. **Deterministic source/build worker resolution** (`packages/context/forge-code-graph/src/worker/writer-queue.ts`): Replaced stale `../../lib/worker.cjs` preference with `resolveWorkerSpawnSpec()`, matching `plugin-market` / `session-persistence-sqlite` conventions.
+5. **Ancestor `.gitignore` loading** (`packages/context/forge-code-graph/src/scanner/ignore-rules.ts`): Walks upward to the enclosing `.git` root (bounded so scanning at repo root never ascends outside the repo) to load `.git/info/exclude` and ancestor `.gitignore` files while preserving nested precedence and keeping `lib` out of `DEFAULT_IGNORED_DIRS`.
+6. **`forceFullReindex` stale-row leak & `filesDeleted` mismatch** (`packages/context/forge-code-graph/src/worker/indexer-coordinator.ts`): `forceFullReindex: true` now deletes rows missing from disk and reports `filesDeleted: pathsToDelete.length` matching `filesRemoved`.
+7. **Unresolved-local import re-resolution** (`packages/context/forge-code-graph/src/worker/indexer-coordinator.ts`, `writer-queue.ts`): When files are added or renamed, `findUnresolvedLocalImporterPaths()` adds files with `unresolved-local` `IMPORTS` edges to `dependentPaths` so imports matching newly created or renamed targets resolve to exact edges (unrelated broken imports remain `unresolved-local`).
+8. **Silent worker item failure accounting** (`packages/context/forge-code-graph/src/worker/indexer-coordinator.ts`): Worker results returning `!item.ok` now increment `filesWithParseErrors`.
+9. **Waterfall coexistence test ordering** (`packages/context/forge-code-graph/tests/agent-integration.spec.ts`): Fixed simulated sibling test so Code Graph genuinely receives `['user', 'skill-invocation', 'forge-skills-notice']` in `decision.messages`, and added a separate test asserting `cordis.patch.yml` production registration order (`forge-skills` before `forge-code-graph`).
+10. **Deprecated matcher cleanup** (`packages/context/forge-code-graph/tests/incremental-worker.spec.ts:147`): Replaced `toThrowError` with `toThrow`.
+11. **Reproducible Windows junction script & CI workflow verification** (`packages/context/forge-code-graph/scripts/verify-junctions.mjs`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`): Added checked-in `verify-junctions.mjs` (escape rejection, loop termination, `.env` exclusion, root & nested `.gitignore` target exclusion, safe cleanup), added Node S3 + Gate G2A + Windows junction + Electron `ELECTRON_RUN_AS_NODE=1` S3 steps to `ci.yml`, and added a 5-grammar `resources/grammars` existence assertion to `release.yml`. *(CI changes are YAML-validated locally, not yet executed on GitHub Actions because no commit/push was performed.)*
+12. **Nested-sibling `.gitignore` bypass on in-repo symlinks/junctions** (`packages/context/forge-code-graph/src/scanner/file-walker.ts`): Before checking `ignore.isIgnored(symlinkTargetRel, ...)`, parent segments of `symlinkTargetRel` now load their `.gitignore` files via idempotent `ignore.loadDirectoryIgnore(...)` so alphabetical traversal order (e.g., `aaa/alias -> zzz/nested-ignored/`) cannot bypass nested `.gitignore` rules. Verified via real Windows directory junction in `scripts/verify-junctions.mjs` (`leakedNestedIgnoredTarget: false`).
+13. **Honest `EPERM` handling in file-symlink tests** (`packages/context/forge-code-graph/tests/scanner.spec.ts`): Replaced silent catch-all blocks on lines `81`–`83` and `111`–`113` with explicit `code === 'EPERM'` checks that rethrow unexpected errors and call `testCtx.skip(...)` so unprivileged Windows runs report `4 passed | 2 skipped (6)` instead of misleadingly reporting `6/6` passed. Also added a nested-sibling `.gitignore` symlink assertion for hosts where file symlinks are supported.
+
+## Verification Commands & Exact Results
+
+| Check | Exact Command | Status | Result |
+|---|---|---|---|
+| Whitespace / patch check | `git diff --check` | **PASS** | Exit `0` |
+| Lint (modified Phase 4 TS files) | `.\node_modules\.bin\oxlint.cmd packages/context/forge-code-graph/src/scanner/file-walker.ts packages/context/forge-code-graph/src/scanner/ignore-rules.ts packages/context/forge-code-graph/src/worker/indexer-coordinator.ts packages/context/forge-code-graph/src/worker/writer-queue.ts packages/context/forge-code-graph/tests/scanner.spec.ts packages/context/forge-code-graph/tests/incremental-worker.spec.ts packages/context/forge-code-graph/tests/agent-integration.spec.ts packages/context/forge-code-graph/scripts/verify-junctions.mjs` | **PASS** | Exit `0` (`0` warnings, `0` errors across `7` linted files; `apps/desktop/src/main.ts:1677` has a pre-existing unrelated error) |
+| TypeScript build | `.\node_modules\.bin\tsc.cmd -b packages/storage/forge-memory-store packages/context/forge-code-graph` | **PASS** | Exit `0` |
+| `tsdown` bundle | `.\node_modules\.bin\tsdown.cmd --config-loader native --config packages/context/forge-code-graph/tsdown.config.ts` | **PASS** | Exit `0` (`lib/worker.cjs` `43.12 kB`, `lib/index.js` `142.40 kB`) |
+| Workspace constraints | `.\node_modules\.bin\tsx.cmd scripts/check-workspace-constraints.ts` | **PASS** | Exit `0` |
+| CI workflow YAML syntax | `js-yaml` parse of `.github/workflows/ci.yml` and `.github/workflows/release.yml` | **PASS** | Exit `0` (`['verify']`, `['package', 'release']`) |
+| Focused Vitest suites (Phase 4 solo) | `.\node_modules\.bin\vitest.cmd run packages/storage/forge-memory-store/tests packages/context/forge-code-graph/tests` | **FAIL** (1 blocked test) | Exit `1`: `6/7` files passed, `25/26` tests passed prior to `EPERM` skip fix (`8.14s`); `1` failed: real `ForgeSkillsPlugin` test (`spawn forge-skills-engine.exe ENOENT`). |
+| Updated `scanner.spec.ts` (post-fix) | `.\node_modules\.bin\vitest.cmd run packages/context/forge-code-graph/tests/scanner.spec.ts` | **PASS** (2 skipped) | Exit `0`: `4 passed \| 2 skipped (6)` (`108 ms`; both file-symlink tests explicitly skipped on Windows `EPERM`) |
+| Gate G2A (post-fix) | `.\node_modules\.bin\tsx.cmd packages/context/forge-code-graph/scripts/gate-g2a.mjs` | **PASS** | Exit `0` (`forge-skills`: `5` files / `104` syms / `105` rels; `forge-code-graph`: `39` files / `286` syms / `468` rels; `forge-memory-store`: `8` files / `92` syms / `122` rels; `0` cycles; `0` leaked secrets) |
+| S3 (`node-standalone`) | `node packages/context/forge-code-graph/scripts/verify-s3-runtime.mjs` | **PASS** | Exit `0` (`253.78 ms`) |
+| S3 (`electron-run-as-node`) | `$env:ELECTRON_RUN_AS_NODE='1'; electron.exe packages/context/forge-code-graph/scripts/verify-s3-runtime.mjs` | **PASS** | Exit `0` (`Electron 44.11.5`, `Node v24.22.3`, `184.45 ms`) |
+| S3 (`electron-main-process`) | Unset `ELECTRON_RUN_AS_NODE`; `electron.exe verify-s3-runtime.mjs --out ...` (no `--no-sandbox`, `BypassSandbox: true`) | **PASS** | Exit `0` (`Electron 44.11.5`, `Node v24.22.3`, `216.43 ms`) |
+| Isolated `FORGE_CODE_GRAPH_GRAMMARS_DIR` worker check (Electron) | `ELECTRON_RUN_AS_NODE=1` probe spawning `lib/worker.cjs` with `workerData: { grammarsDir: undefined }` and temp `FORGE_CODE_GRAPH_GRAMMARS_DIR` | **PASS** | Exit `0` (`ok: true`, symbol `checkGrammarResolution`, `resourcesPath` reported) |
+| Windows directory junction verification (post-fix) | `node packages/context/forge-code-graph/scripts/verify-junctions.mjs` (`BypassSandbox: true`) | **PASS** | Exit `0` (`skippedSymlinkEscape: 1`, `skippedSensitive: 1`, `leakedOutsideFile: false`, `leakedEnvFile: false`, `leakedIgnoredTarget: false`, `leakedNestedIgnoredTarget: false`, `cycleTerminated: true`, `outsideTargetStillExists: true`) |
+| Desktop TypeScript build | `.\node_modules\.bin\tsc.cmd -b apps/desktop` | **FAIL** | Exit `2`: `0` errors inside `apps/desktop/`; upstream referenced `packages/api/*` and `packages/client/*` missing generated Typert `/remote` declarations |
+| S9 50k-line benchmark | `node packages/context/forge-code-graph/scripts/bench-s9.mjs` | **PASS** | Exit `0` (`1171.33 ms` cold total, `42,618` LOC/sec, warm `240.14 ms`, inc-5 `45.58 ms`, query `p50=0.048 ms`/`p95=0.073 ms`, RSS `205.03 MB`, heap `13.27 MB`, DB `7,155,712` bytes) |
+| Isolated `FORGE_CODE_GRAPH_GRAMMARS_DIR` worker check (Node) | Inline Node script spawning `lib/worker.cjs` with copied temp `grammars/` (prior run in session) | **PASS** | Exit `0` (`ok: true`, symbol `hello`; `lib/worker.cjs` unchanged at `43.12 kB`) |
+| Real OS file-symlink tests | `scanner.spec.ts` (`symlinkSync(..., 'file')`) | **SKIPPED / BLOCKED** | `EPERM` even outside sandbox on unprivileged Windows (no Developer Mode / symlink privilege) |
+| Packaged `resources/runtime/.../node.exe` & full Desktop packaging | `package:win:x64:dir` / live packaged Desktop app | **NOT TESTED** | Full packaging not approved/run; native addons absent under `--ignore-scripts` |
+| Real Phase 3 `ForgeSkillsPlugin` coexistence | `agent-integration.spec.ts` test 2 | **BLOCKED** | `native/forge-skills-engine/target/release/forge-skills-engine.exe` absent; no Rust or MSVC Build Tools installed on Windows (existing `.github/workflows/ci.yml` already builds Rust and runs `agent-integration.spec.ts`) |
+| Linux compatibility (WSL 2 `Ubuntu 24.04.3 LTS`) | `wsl -d Ubuntu` toolchain inspection | **NOT TESTED** | Ubuntu runs (`6.6.87.2-microsoft-standard-WSL2`) with `python3` `3.12.3` and `git` `2.43.0`, but `node`, `pnpm`, `corepack`, `rustc`, `cargo`, `rustup`, `gcc`, `g++` are missing; Docker daemon stopped |
+
+## Remaining Blockers to Close Phase 4
+
+1. **GitHub Actions CI execution pending** (changes prepared in `.github/workflows/ci.yml` and `.github/workflows/release.yml`, YAML-validated locally, **not yet pushed/executed**): required to pass real `ForgeSkillsPlugin` coexistence (`agent-integration.spec.ts`), Linux compatibility (`ubuntu-latest`), Linux OS file-symlink execution, full `typecheck`/`build:artifacts`, Windows junction CI step, and Windows Electron `ELECTRON_RUN_AS_NODE=1` S3 check.
+2. **Real OS file symlinks on local Windows**: `EPERM` even outside sandbox (requires Windows Developer Mode or Linux CI).
+3. **Packaged Desktop runtime**: `release.yml` now verifies all 5 `.wasm` files under `resources/grammars/`, but full `package:win:x64:dir` and live packaged `resources/runtime/.../node.exe` launch have not been executed locally or in CI.
+4. **Full `tsc -b apps/desktop`**: Requires workspace `pnpm run build:artifacts` / Typert codegen (run in CI).
+5. **Pre-existing unrelated lint error**: `apps/desktop/src/main.ts:1677` (`no-unnecessary-condition`, untouched).
