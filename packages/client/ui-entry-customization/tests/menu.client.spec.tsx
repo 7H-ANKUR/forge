@@ -219,9 +219,9 @@ describe('More menu registrations', () => {
   })
 
   it.each([
-    ['en', 'sidebar.panellist.actions', 'Create a DSH plugin with a left sidebar entry.'],
-    ['en', 'conversation.session.header.views.actions', 'Create a DSH conversation view plugin.'],
-    ['en', 'sidebar.right.tab.guide.actions', 'Create a DSH plugin with a right sidebar entry.'],
+    ['en', 'sidebar.panellist.actions', 'Create a FORGE plugin with a left sidebar entry.'],
+    ['en', 'conversation.session.header.views.actions', 'Create a FORGE conversation view plugin.'],
+    ['en', 'sidebar.right.tab.guide.actions', 'Create a FORGE plugin with a right sidebar entry.'],
     ['zh', 'sidebar.panellist.actions', '创建一个带左侧栏入口的 DSH 插件。'],
     ['zh', 'conversation.session.header.views.actions', '创建一个 DSH 会话视图插件。'],
     ['zh', 'sidebar.right.tab.guide.actions', '创建一个带右侧栏入口的 DSH 插件。'],

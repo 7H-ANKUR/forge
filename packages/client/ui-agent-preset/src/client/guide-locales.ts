@@ -78,7 +78,7 @@ export const guideEn = {
   ].join('\n\n'),
   guideCordisUsage: [
     '### Add a UI',
-    '> Create a DSH plugin that adds a project notes entry to the sidebar. Let me browse the Markdown files in this workspace and preview a selected note. Install it and verify that the page opens.',
+    '> Create a FORGE plugin that adds a project notes entry to the sidebar. Let me browse the Markdown files in this workspace and preview a selected note. Install it and verify that the page opens.',
     'Expected output: an installed plugin with a working entry and preview page, plus any remaining activation steps.',
     '### Add a tool',
     '> Create a plugin with a tool that reads this project’s test report and summarizes the failed tests. Register it and verify it with a sample report.',

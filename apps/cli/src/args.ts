@@ -118,6 +118,8 @@ Examples:
   forge tui --patch ./extra.yml             boot a custom profile with one extra overlay
   forge tui --resume <session>              arguments after the launcher flags reach the app
   forge plugin --profile tui add <pkg>      install a plugin into the tui profile
+  forge skills status                       show FORGE skills vault and routing status
+  forge skills list                         list installed skills
 `
 
 /**
