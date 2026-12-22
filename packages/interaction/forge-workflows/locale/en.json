@@ -1,0 +1,6 @@
+{
+  "plugin": {
+    "name": "FORGE Native Agent Workflows",
+    "description": "Reusable bounded workflow primitives and native /goal, /grill-me, /browser, /schedule, /plan, /swarm, /btw, and /automation commands."
+  }
+}

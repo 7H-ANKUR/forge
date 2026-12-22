@@ -63,3 +63,22 @@ jobs:
           packages/context/forge-code-graph/tests/incremental-worker.spec.ts
           packages/context/forge-code-graph/tests/query-engine.spec.ts
           packages/context/forge-code-graph/tests/agent-integration.spec.ts
+      - name: Run Phase 4 S3 runtime check (Node) and Gate G2A
+        timeout-minutes: 5
+        run: |
+          node packages/context/forge-code-graph/scripts/verify-s3-runtime.mjs
+          pnpm exec tsx packages/context/forge-code-graph/scripts/gate-g2a.mjs
+      - name: Verify Windows directory junction containment
+        if: matrix.os == 'windows-latest'
+        timeout-minutes: 2
+        shell: pwsh
+        run: node packages/context/forge-code-graph/scripts/verify-junctions.mjs
+      - name: Verify Phase 4 S3 runtime under Electron (node mode)
+        if: matrix.os == 'windows-latest'
+        timeout-minutes: 5
+        shell: bash
+        env:
+          ELECTRON_RUN_AS_NODE: '1'
+        run: |
+          node apps/desktop/node_modules/electron/install.js
+          ./apps/desktop/node_modules/electron/dist/electron.exe packages/context/forge-code-graph/scripts/verify-s3-runtime.mjs

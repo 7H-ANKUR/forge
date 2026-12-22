@@ -60,6 +60,24 @@
       "path": "../../packages/skill/forge-skills"
     },
     {
+      "path": "../../packages/storage/forge-memory-store"
+    },
+    {
+      "path": "../../packages/context/forge-code-graph"
+    },
+    {
+      "path": "../../packages/context/forge-memory"
+    },
+    {
+      "path": "../../packages/llm/forge-usage"
+    },
+    {
+      "path": "../../packages/mcp/forge-mcp-templates"
+    },
+    {
+      "path": "../../packages/api/forge-controller"
+    },
+    {
       "path": "../../packages/mcp/mcp-client"
     },
     {

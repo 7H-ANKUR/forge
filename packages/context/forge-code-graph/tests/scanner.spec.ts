@@ -62,7 +62,7 @@ describe('forge-code-graph scanner & secret protection', () => {
     expect(result.skippedSensitive).toBe(4)
   })
 
-  it('rejects symlinks escaping the repository root', () => {
+  it('rejects symlinks escaping the repository root', (testCtx) => {
     const base = makeTempDir('forge-sym-')
     const repo = join(base, 'repo')
     const outside = join(base, 'outside')
@@ -71,22 +71,50 @@ describe('forge-code-graph scanner & secret protection', () => {
     writeFileSync(join(repo, 'src', 'ok.ts'), 'export const ok = true\n')
     writeFileSync(join(outside, 'leak.ts'), 'export const leak = true\n')
 
-    const tryCreateEscapeSymlink = (): boolean => {
-      symlinkSync(join(outside, 'leak.ts'), join(repo, 'src', 'escape-link.ts'), 'file')
-      return true
-    }
-    let createdSymlink = false
     try {
-      createdSymlink = tryCreateEscapeSymlink()
-    } catch (_symlinkDenied: unknown) {
-      // On unprivileged Windows setups without Developer Mode, symlink creation may return EPERM.
+      symlinkSync(join(outside, 'leak.ts'), join(repo, 'src', 'escape-link.ts'), 'file')
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException | null)?.code === 'EPERM') {
+        testCtx.skip('Windows file symlinks require Developer Mode or elevated privilege (EPERM)')
+        return
+      }
+      throw error
     }
 
     const result = scanWorkspaceFiles(repo)
     expect(result.files.map(f => f.relativePath)).toEqual(['src/ok.ts'])
-    if (createdSymlink) {
-      expect(result.skippedSymlinkEscape).toBe(1)
+    expect(result.skippedSymlinkEscape).toBe(1)
+  })
+
+  it('rejects in-repo symlinks targeting sensitive, gitignored, or oversized files', (testCtx) => {
+    const repo = makeTempDir('forge-sym-sensitive-')
+    mkdirSync(join(repo, 'src'), { recursive: true })
+    mkdirSync(join(repo, 'zzz'), { recursive: true })
+    writeFileSync(join(repo, '.gitignore'), 'ignored-target.ts\n')
+    writeFileSync(join(repo, 'zzz', '.gitignore'), 'nested-ignored.ts\n')
+    writeFileSync(join(repo, 'src', 'ok.ts'), 'export const ok = true\n')
+    writeFileSync(join(repo, '.env'), 'OPENAI_API_KEY=sk-1234567890abcdef\n')
+    writeFileSync(join(repo, 'src', 'ignored-target.ts'), 'export const hidden = true\n')
+    writeFileSync(join(repo, 'zzz', 'nested-ignored.ts'), 'export const nestedHidden = true\n')
+    writeFileSync(join(repo, 'src', 'big.ts'), 'export const a = 1;\n'.repeat(100))
+
+    try {
+      symlinkSync(join(repo, '.env'), join(repo, 'src', 'env-alias.ts'), 'file')
+      symlinkSync(join(repo, 'src', 'ignored-target.ts'), join(repo, 'src', 'ignored-alias.ts'), 'file')
+      symlinkSync(join(repo, 'zzz', 'nested-ignored.ts'), join(repo, 'src', 'nested-ignored-alias.ts'), 'file')
+      symlinkSync(join(repo, 'src', 'big.ts'), join(repo, 'src', 'big-alias.ts'), 'file')
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException | null)?.code === 'EPERM') {
+        testCtx.skip('Windows file symlinks require Developer Mode or elevated privilege (EPERM)')
+        return
+      }
+      throw error
     }
+
+    const result = scanWorkspaceFiles(repo, { maxFileSizeBytes: 256 })
+    expect(result.files.map(f => f.relativePath)).toEqual(['src/ok.ts'])
+    expect(result.skippedSensitive).toBe(2)
+    expect(result.skippedOversized).toBe(2)
   })
 
   it('scrubs in-source API keys, tokens, DB credentials, and PEM blocks while preserving normal signatures', () => {
@@ -194,5 +222,37 @@ describe('forge-code-graph scanner & secret protection', () => {
     expect(diff.renames[0]?.rename.newRelativePath).toBe('src/new-unique.ts')
     expect(diff.added.map(f => f.relativePath)).toEqual(['src/c/index.ts', 'src/d/index.ts'])
     expect(diff.deletedPaths).toEqual(['src/a/index.ts', 'src/b/index.ts'])
+  })
+
+  it('respects ancestor .gitignore and .git/info/exclude up to git root while preserving nested precedence and standalone lib/', () => {
+    const repoRoot = makeTempDir('forge-ancestor-ignore-')
+    const pkgDir = join(repoRoot, 'packages', 'sample')
+    mkdirSync(join(repoRoot, '.git', 'info'), { recursive: true })
+    mkdirSync(join(pkgDir, 'src'), { recursive: true })
+    mkdirSync(join(pkgDir, 'lib'), { recursive: true })
+
+    // Repo root ignores lib/, *.generated.ts, and .git/info/exclude ignores excluded.ts
+    writeFileSync(join(repoRoot, '.gitignore'), 'lib/\n*.generated.ts\n')
+    writeFileSync(join(repoRoot, '.git', 'info', 'exclude'), 'excluded.ts\n')
+
+    // Nested package .gitignore re-includes one generated file and adds a local ignore
+    writeFileSync(join(pkgDir, '.gitignore'), '!keep.generated.ts\nlocal-skip.ts\n')
+
+    writeFileSync(join(pkgDir, 'src', 'main.ts'), 'export const main = 1\n')
+    writeFileSync(join(pkgDir, 'src', 'skip.generated.ts'), 'export const skip = 1\n')
+    writeFileSync(join(pkgDir, 'src', 'keep.generated.ts'), 'export const keep = 1\n')
+    writeFileSync(join(pkgDir, 'src', 'excluded.ts'), 'export const excl = 1\n')
+    writeFileSync(join(pkgDir, 'src', 'local-skip.ts'), 'export const local = 1\n')
+    writeFileSync(join(pkgDir, 'lib', 'compiled.js'), 'export const compiled = 1\n')
+
+    const nestedResult = scanWorkspaceFiles(pkgDir)
+    expect(nestedResult.files.map(f => f.relativePath)).toEqual(['src/keep.generated.ts', 'src/main.ts'])
+
+    // Standalone repo without ancestor .gitignore must still index authored source under lib/
+    const standalone = makeTempDir('forge-standalone-lib-')
+    mkdirSync(join(standalone, 'lib'), { recursive: true })
+    writeFileSync(join(standalone, 'lib', 'authored.ts'), 'export const authored = 1\n')
+    const standaloneResult = scanWorkspaceFiles(standalone)
+    expect(standaloneResult.files.map(f => f.relativePath)).toEqual(['lib/authored.ts'])
   })
 })

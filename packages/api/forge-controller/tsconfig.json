@@ -1,0 +1,27 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    { "path": "../../../vendor/cosmokit" },
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../../vendor/schemastery" },
+    { "path": "../../util/brand" },
+    { "path": "../../util/error" },
+    { "path": "../../llm/llm" },
+    { "path": "../../typert/protocol" },
+    { "path": "../../storage/forge-memory-store" },
+    { "path": "../../context/forge-code-graph" },
+    { "path": "../../context/forge-memory" },
+    { "path": "../../llm/forge-model-router" },
+    { "path": "../../llm/forge-usage" },
+    { "path": "../../mcp/mcp-manager" },
+    { "path": "../../mcp/forge-mcp-templates" },
+    { "path": "../../skill/forge-skills" }
+  ]
+}

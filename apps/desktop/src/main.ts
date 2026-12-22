@@ -7,6 +7,7 @@ import { DesktopUpdateSettings, type DesktopUpdateConfigVersion } from './update
 import { isDesktopUpdateChannel } from './settings-file.ts'
 import type { ProductEventMap, ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/types'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
+import { existsSync } from 'node:fs'
 import { access, readFile, writeFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { adoptMovedAppImage, installLinuxAppImageEntry } from './linux-appimage-entry.ts'
@@ -573,9 +574,19 @@ async function main(): Promise<void> {
     () => locale.id === 'zh-CN' ? 'zh_CN' : 'en_US', process.platform === 'win32' || process.platform === 'linux' ? process.platform : 'darwin',
     owner => isMandatory() || updateOverlays.input(owner).blocked)
   const backend = new DesktopBackendController((onFailure) => {
+    const packagedGrammarsDir = app.isPackaged ? join(process.resourcesPath, 'grammars') : undefined
+    const hostEnv: NodeJS.ProcessEnv = {
+      ...hostEnvironment,
+      DSH_CLIENT_VERSION: desktopClientVersion(),
+      ...(packagedGrammarsDir !== undefined
+        && hostEnvironment.FORGE_CODE_GRAPH_GRAMMARS_DIR === undefined
+        && existsSync(packagedGrammarsDir)
+        ? { FORGE_CODE_GRAPH_GRAMMARS_DIR: packagedGrammarsDir }
+        : {}),
+    }
     const host = new DesktopHostProcess(resources.node, resources.dsh, activeProject, {
       inspectPort: developmentHostInspectPort(development),
-      environment: { ...hostEnvironment, DSH_CLIENT_VERSION: desktopClientVersion() },
+      environment: hostEnv,
       primaryRuntime,
       packageManager: resources,
       frameReceiverPath: resources.frameReceiverPath,

@@ -172,6 +172,11 @@
       name: '@deepseek-ai/dsh-mcp-manager'
       inject: [credentials]
 
+    # FORGE MCP templates, per-project presets, credential scoping/redaction,
+    # permission gating, and lifecycle controls layered on `ctx.mcpManager`.
+    - id: forge-mcp-templates
+      name: '@deepseek-ai/dsh-forge-mcp-templates'
+
     # MCP connector accounts on the Plugins page; connectors register their
     # OAuth server with `ctx.mcpAccounts`.
     - id: mcp-account
@@ -180,6 +185,12 @@
     # Workspace commands and reconnect-safe projection over Typert Remote.
     - id: workspace-controller
       name: '@deepseek-ai/dsh-api-workspace-controller'
+
+    # Unified FORGE Typert @Remote API and shared runtime coordinator across
+    # Skills, Code Graph, Memory, Model Router, Usage, MCP, indexing jobs, and
+    # project configuration. Strictly reuses mounted Cordis singletons.
+    - id: forge-controller
+      name: '@deepseek-ai/dsh-api-forge-controller'
 
     # Inspection registry plus the process-global Host inspect providers that
     # every preset's `tool-cordis` row reads.
@@ -400,6 +411,11 @@
 
     - id: ui-forge-skills
       name: '@deepseek-ai/dsh-client-ui-forge-skills'
+
+    # Unified FORGE panels: Code Graph Viewer, Memory Inspector, Usage Dashboard,
+    # and MCP Manager reusing existing theme tokens without replacing the app shell.
+    - id: ui-forge-panels
+      name: '@deepseek-ai/dsh-client-ui-forge-panels'
 
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.

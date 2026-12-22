@@ -4,7 +4,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const DEFAULT_IGNORED_DIRS = new Set([
   '.git',
@@ -113,41 +113,85 @@ export function parseIgnoreFile(content: string, baseDir: string): IgnoreRule[] 
   return rules
 }
 
-/** Stateful scoped ignore evaluator supporting nested `.gitignore` files during traversal. */
+interface AncestorIgnoreScope {
+  readonly prefix: string
+  readonly rules: readonly IgnoreRule[]
+}
+
+function findEnclosingGitRoot(startDir: string): string | null {
+  let current = resolve(startDir)
+  while (true) {
+    if (existsSync(join(current, '.git'))) {
+      return current
+    }
+    const parent = dirname(current)
+    if (parent === current) return null
+    current = parent
+  }
+}
+
+function safeReadIgnoreFile(filePath: string, baseDir: string): IgnoreRule[] {
+  if (!existsSync(filePath)) return []
+  try {
+    return parseIgnoreFile(readFileSync(filePath, 'utf8'), baseDir)
+  } catch {
+    // Unreadable ignore files leave remaining rules intact without failing the scan.
+    return []
+  }
+}
+
+/** Stateful scoped ignore evaluator supporting ancestor and nested `.gitignore` files during traversal. */
 export class IgnoreMatcher {
   private readonly extraIgnoredDirs: ReadonlySet<string>
   private readonly rulesByDir = new Map<string, readonly IgnoreRule[]>()
-  private readonly excludeRules: readonly IgnoreRule[]
+  private readonly ancestorScopes: readonly AncestorIgnoreScope[]
+  private readonly excludeScope: AncestorIgnoreScope | null
 
   constructor(rootDir: string, extraIgnoredDirs?: readonly string[]) {
     this.extraIgnoredDirs = new Set(extraIgnoredDirs ?? [])
-    const gitExclude = join(rootDir, '.git', 'info', 'exclude')
-    if (existsSync(gitExclude)) {
-      try {
-        this.excludeRules = parseIgnoreFile(readFileSync(gitExclude, 'utf8'), '')
-      } catch {
-        // Unreadable .git/info/exclude leaves default rules active without failing the scan.
-        this.excludeRules = []
+    const resolvedRoot = resolve(rootDir)
+    const gitRoot = findEnclosingGitRoot(resolvedRoot)
+
+    if (gitRoot) {
+      const rootPrefix = relative(gitRoot, resolvedRoot).replace(/\\/g, '/')
+      const gitExclude = join(gitRoot, '.git', 'info', 'exclude')
+      const excludeRules = safeReadIgnoreFile(gitExclude, '')
+      this.excludeScope = excludeRules.length > 0 ? { prefix: rootPrefix, rules: excludeRules } : null
+
+      const chain: string[] = []
+      const resolvedGitRoot = resolve(gitRoot)
+      if (resolvedRoot !== resolvedGitRoot) {
+        let cursor = dirname(resolvedRoot)
+        while (cursor !== resolvedRoot) {
+          chain.push(cursor)
+          if (cursor === resolvedGitRoot) break
+          const parent = dirname(cursor)
+          if (parent === cursor) break
+          cursor = parent
+        }
+        chain.reverse()
       }
+
+      const scopes: AncestorIgnoreScope[] = []
+      for (const ancestorDir of chain) {
+        const rules = safeReadIgnoreFile(join(ancestorDir, '.gitignore'), '')
+        if (rules.length === 0) continue
+        const prefix = relative(ancestorDir, resolvedRoot).replace(/\\/g, '/')
+        scopes.push({ prefix, rules })
+      }
+      this.ancestorScopes = scopes
     } else {
-      this.excludeRules = []
+      const gitExclude = join(resolvedRoot, '.git', 'info', 'exclude')
+      const excludeRules = safeReadIgnoreFile(gitExclude, '')
+      this.excludeScope = excludeRules.length > 0 ? { prefix: '', rules: excludeRules } : null
+      this.ancestorScopes = []
     }
   }
 
   /** Load `.gitignore` inside `relDir` (use `''` for root) if present. */
   loadDirectoryIgnore(absDir: string, relDir: string): void {
     if (this.rulesByDir.has(relDir)) return
-    const gitignorePath = join(absDir, '.gitignore')
-    if (!existsSync(gitignorePath)) {
-      this.rulesByDir.set(relDir, [])
-      return
-    }
-    try {
-      this.rulesByDir.set(relDir, parseIgnoreFile(readFileSync(gitignorePath, 'utf8'), relDir))
-    } catch {
-      // Unreadable nested .gitignore leaves parent ignore rules intact.
-      this.rulesByDir.set(relDir, [])
-    }
+    this.rulesByDir.set(relDir, safeReadIgnoreFile(join(absDir, '.gitignore'), relDir))
   }
 
   /** Check whether a basename or repository-relative path should be skipped. */
@@ -157,9 +201,21 @@ export class IgnoreMatcher {
     }
 
     let ignored = false
-    for (const rule of this.excludeRules) {
-      if (this.matchesRule(rule, relativePath, isDir)) {
-        ignored = !rule.negated
+    if (this.excludeScope) {
+      const relToGitRoot = this.excludeScope.prefix ? `${this.excludeScope.prefix}/${relativePath}` : relativePath
+      for (const rule of this.excludeScope.rules) {
+        if (this.matchesRule(rule, relToGitRoot, isDir)) {
+          ignored = !rule.negated
+        }
+      }
+    }
+
+    for (const scope of this.ancestorScopes) {
+      const relToAncestor = scope.prefix ? `${scope.prefix}/${relativePath}` : relativePath
+      for (const rule of scope.rules) {
+        if (this.matchesRule(rule, relToAncestor, isDir)) {
+          ignored = !rule.negated
+        }
       }
     }
 

@@ -129,6 +129,115 @@ const MIGRATIONS: readonly MigrationStep[] = [
       CREATE INDEX IF NOT EXISTS idx_index_jobs_project_status ON index_jobs(project_id, status);
     `,
   },
+  {
+    version: 2,
+    description: 'Add evidence-backed persistent project memory tables (memory_entries, memory_evidence, memory_entries_fts) and sync triggers',
+    upSql: `
+      CREATE TABLE IF NOT EXISTS memory_entries (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        category TEXT NOT NULL CHECK (category IN ('semantic', 'decision', 'episodic')),
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        summary TEXT,
+        scope_key TEXT NOT NULL DEFAULT 'project',
+        fingerprint TEXT NOT NULL,
+        confidence REAL NOT NULL CHECK (confidence >= 0.0 AND confidence <= 1.0),
+        validity_status TEXT NOT NULL DEFAULT 'active' CHECK (validity_status IN ('active', 'superseded', 'invalidated', 'expired')),
+        staleness_state TEXT NOT NULL DEFAULT 'fresh' CHECK (staleness_state IN ('fresh', 'stale', 'unknown')),
+        stale_reason TEXT,
+        stale_detected_at INTEGER,
+        verified_at INTEGER,
+        invalidated_at INTEGER,
+        invalidated_reason TEXT,
+        superseded_by_id TEXT REFERENCES memory_entries(id) ON DELETE SET NULL,
+        origin_kind TEXT NOT NULL CHECK (origin_kind IN ('file', 'commit', 'event', 'user')),
+        provenance_json TEXT NOT NULL DEFAULT '{}',
+        tags_json TEXT NOT NULL DEFAULT '[]',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_memory_entries_active_fingerprint
+        ON memory_entries(project_id, fingerprint)
+        WHERE validity_status = 'active';
+      CREATE INDEX IF NOT EXISTS idx_memory_entries_project_cat_valid
+        ON memory_entries(project_id, category, validity_status);
+      CREATE INDEX IF NOT EXISTS idx_memory_entries_project_stale
+        ON memory_entries(project_id, staleness_state, validity_status);
+      CREATE INDEX IF NOT EXISTS idx_memory_entries_project_updated
+        ON memory_entries(project_id, updated_at DESC);
+
+      CREATE TABLE IF NOT EXISTS memory_evidence (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        memory_id TEXT NOT NULL REFERENCES memory_entries(id) ON DELETE CASCADE,
+        source_type TEXT NOT NULL CHECK (source_type IN ('file', 'commit', 'event', 'user')),
+        source_ref TEXT NOT NULL,
+        excerpt TEXT,
+        line_start INTEGER,
+        line_end INTEGER,
+        expected_content_hash TEXT,
+        expected_commit TEXT,
+        observed_at INTEGER NOT NULL,
+        metadata_json TEXT NOT NULL DEFAULT '{}',
+        CHECK (line_start IS NULL OR line_start >= 1),
+        CHECK (line_end IS NULL OR (line_start IS NOT NULL AND line_end >= line_start))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_memory_evidence_project_memory
+        ON memory_evidence(project_id, memory_id);
+      CREATE INDEX IF NOT EXISTS idx_memory_evidence_source
+        ON memory_evidence(project_id, source_type, source_ref);
+
+      CREATE VIRTUAL TABLE IF NOT EXISTS memory_entries_fts USING fts5(
+        memory_id UNINDEXED,
+        project_id UNINDEXED,
+        category UNINDEXED,
+        title,
+        content,
+        summary,
+        tags_text,
+        tokenize = 'porter unicode61'
+      );
+
+      CREATE TRIGGER IF NOT EXISTS trg_memory_entries_fts_ai
+      AFTER INSERT ON memory_entries BEGIN
+        INSERT INTO memory_entries_fts (memory_id, project_id, category, title, content, summary, tags_text)
+        VALUES (
+          new.id,
+          new.project_id,
+          new.category,
+          new.title,
+          new.content,
+          COALESCE(new.summary, ''),
+          new.tags_json
+        );
+      END;
+
+      CREATE TRIGGER IF NOT EXISTS trg_memory_entries_fts_au
+      AFTER UPDATE OF category, title, content, summary, tags_json ON memory_entries BEGIN
+        DELETE FROM memory_entries_fts WHERE memory_id = old.id;
+        INSERT INTO memory_entries_fts (memory_id, project_id, category, title, content, summary, tags_text)
+        VALUES (
+          new.id,
+          new.project_id,
+          new.category,
+          new.title,
+          new.content,
+          COALESCE(new.summary, ''),
+          new.tags_json
+        );
+      END;
+
+      CREATE TRIGGER IF NOT EXISTS trg_memory_entries_fts_ad
+      AFTER DELETE ON memory_entries BEGIN
+        DELETE FROM memory_entries_fts WHERE memory_id = old.id;
+      END;
+
+      UPDATE projects SET schema_version = 2 WHERE schema_version < 2;
+    `,
+  },
 ]
 
 const MAX_SUPPORTED_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 1

@@ -61,6 +61,12 @@ interface SkillsInvocation {
   args: string[]
 }
 
+/** Shared FORGE subcommands delegating to the same runtime services. */
+interface ForgeSubcommandInvocation {
+  mode: 'status' | 'memory' | 'index' | 'usage' | 'mcp'
+  args: string[]
+}
+
 /**
  * {@link parseDshArgs} has already printed help, the version, or usage
  * diagnostics. The caller sets `process.exitCode` and returns so Node drains
@@ -79,6 +85,7 @@ export type DshInvocation =
   | PluginInvocation
   | ProviderInvocation
   | SkillsInvocation
+  | ForgeSubcommandInvocation
   | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
@@ -249,8 +256,33 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
       })
   }
 
+  if (first === 'status' || first === 'memory' || first === 'index' || first === 'usage' || first === 'mcp') {
+    const sub = program.command(first).description(`run FORGE ${first} against the shared runtime`)
+    sub
+      .helpOption(false)
+      .passThroughOptions()
+      .allowUnknownOption()
+      .argument('[args...]', `${first} arguments`)
+      .action((args: string[]) => {
+        resolved = { mode: first, args }
+      })
+  }
+
+  if (first === 'run') {
+    const runCmd = program.command('run').description('run one task via the shared headless runtime')
+    runCmd
+      .helpOption(false)
+      .passThroughOptions()
+      .allowUnknownOption()
+      .argument('[args...]', 'task prompt and flags forwarded to the headless profile')
+      .action((args: string[]) => {
+        resolved = { mode: 'profile', profile: 'headless', patches: [], args }
+      })
+  }
+
   try {
-    const expanded = first !== undefined && !first.startsWith('-') && first !== 'plugin' && first !== 'provider' && first !== 'skills'
+    const reserved = new Set(['plugin', 'provider', 'skills', 'status', 'memory', 'index', 'usage', 'mcp', 'run'])
+    const expanded = first !== undefined && !first.startsWith('-') && !reserved.has(first)
       ? ['--profile', ...argv]
       : argv
     program.parse(expanded, { from: 'user' })

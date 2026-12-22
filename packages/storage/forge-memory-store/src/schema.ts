@@ -14,7 +14,7 @@ import type { MemoryJournalMode } from './types.ts'
 export const FORGE_MEMORY_APPLICATION_ID = 0x464D454D
 
 /** Current schema version for `memory.sqlite`. */
-export const FORGE_MEMORY_SCHEMA_VERSION = 1
+export const FORGE_MEMORY_SCHEMA_VERSION = 2
 
 const DIR_MODE = 0o700
 const FILE_MODE = 0o600
@@ -73,6 +73,7 @@ export function openProjectMemoryDatabase(
   try {
     db.exec('PRAGMA busy_timeout = 5000;')
     db.exec('PRAGMA foreign_keys = ON;')
+    db.exec('PRAGMA recursive_triggers = ON;')
 
     if (!readOnly) {
       if (!isMemory) {

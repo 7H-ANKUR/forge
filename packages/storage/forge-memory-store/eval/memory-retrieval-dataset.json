@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "description": "Labeled evaluation dataset for FORGE Phase 5.2 deterministic hybrid memory retrieval (Precision@5, Hit@5, zero stale/inactive leakage).",
+  "files": [
+    { "path": "src/auth/token.ts", "symbol": "verifySessionToken" },
+    { "path": "src/auth/middleware.ts", "symbol": "requireAuth" },
+    { "path": "src/api/login.ts", "symbol": "handleLogin" },
+    { "path": "src/api/profile.ts", "symbol": "handleProfile" },
+    { "path": "src/db/pool.ts", "symbol": "createDbPool" },
+    { "path": "src/db/migrations.ts", "symbol": "applySchemaMigrations" },
+    { "path": "src/billing/invoice.ts", "symbol": "calculateInvoiceTotal" },
+    { "path": "src/billing/tax.ts", "symbol": "computeGstRate" },
+    { "path": "src/scanner/walker.ts", "symbol": "scanWorkspace" },
+    { "path": "src/scanner/ignore.ts", "symbol": "loadIgnoreRules" },
+    { "path": "src/worker/pool.ts", "symbol": "dispatchParseJob" },
+    { "path": "src/cache/lru.ts", "symbol": "LruCache" }
+  ],
+  "edges": [
+    { "from": "src/api/login.ts", "to": "src/auth/middleware.ts" },
+    { "from": "src/auth/middleware.ts", "to": "src/auth/token.ts" },
+    { "from": "src/api/profile.ts", "to": "src/auth/middleware.ts" },
+    { "from": "src/api/login.ts", "to": "src/db/pool.ts" },
+    { "from": "src/db/pool.ts", "to": "src/db/migrations.ts" },
+    { "from": "src/billing/invoice.ts", "to": "src/billing/tax.ts" },
+    { "from": "src/scanner/walker.ts", "to": "src/scanner/ignore.ts" },
+    { "from": "src/worker/pool.ts", "to": "src/scanner/walker.ts" }
+  ],
+  "memories": [
+    {
+      "key": "auth_token_contract",
+      "category": "semantic",
+      "title": "Session token verification contract",
+      "content": "verifySessionToken checks HMAC signature expiration and returns decoded principal claims.",
+      "scopeKey": "module:auth",
+      "confidence": 0.96,
+      "ageDays": 2,
+      "tags": ["auth", "token", "hmac"],
+      "evidenceFile": "src/auth/token.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "auth_middleware_order",
+      "category": "decision",
+      "title": "Run requireAuth before route handlers",
+      "content": "All protected HTTP routes mount requireAuth middleware which delegates to verifySessionToken.",
+      "scopeKey": "module:auth",
+      "confidence": 0.98,
+      "ageDays": 4,
+      "tags": ["auth", "middleware", "http"],
+      "evidenceFile": "src/auth/middleware.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "login_rate_limit",
+      "category": "decision",
+      "title": "Throttle failed login attempts",
+      "content": "handleLogin enforces exponential backoff after five failed credential attempts per IP.",
+      "scopeKey": "module:api",
+      "confidence": 0.92,
+      "ageDays": 5,
+      "tags": ["login", "rate-limit", "security"],
+      "evidenceFile": "src/api/login.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "profile_projection",
+      "category": "semantic",
+      "title": "Profile endpoint returns sanitized claims",
+      "content": "handleProfile strips internal session secrets before returning account metadata.",
+      "scopeKey": "module:api",
+      "confidence": 0.89,
+      "ageDays": 6,
+      "tags": ["profile", "api", "sanitization"],
+      "evidenceFile": "src/api/profile.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "auth_token_stale",
+      "category": "semantic",
+      "title": "Legacy MD5 session token format",
+      "content": "verifySessionToken used MD5 unsigned tokens for local development.",
+      "scopeKey": "module:auth-legacy",
+      "confidence": 0.9,
+      "ageDays": 1,
+      "tags": ["auth", "token"],
+      "evidenceFile": "src/auth/token.ts",
+      "state": "stale"
+    },
+    {
+      "key": "auth_expired_decision",
+      "category": "decision",
+      "title": "Disable auth middleware in staging",
+      "content": "Bypass requireAuth middleware on staging preview deployments.",
+      "scopeKey": "module:auth-staging",
+      "confidence": 0.95,
+      "ageDays": 1,
+      "tags": ["auth", "middleware", "staging"],
+      "evidenceFile": "src/auth/middleware.ts",
+      "state": "invalidated"
+    },
+    {
+      "key": "db_wal_pool",
+      "category": "decision",
+      "title": "SQLite WAL connection pool policy",
+      "content": "createDbPool configures WAL journal mode, busy_timeout 5000ms, and foreign_keys ON.",
+      "scopeKey": "module:db",
+      "confidence": 0.99,
+      "ageDays": 3,
+      "tags": ["sqlite", "wal", "pool"],
+      "evidenceFile": "src/db/pool.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "db_migrations_tx",
+      "category": "semantic",
+      "title": "Transactional forward migrations",
+      "content": "applySchemaMigrations executes each version step inside BEGIN IMMEDIATE with rollback on failure.",
+      "scopeKey": "module:db",
+      "confidence": 0.94,
+      "ageDays": 7,
+      "tags": ["sqlite", "migrations", "transactions"],
+      "evidenceFile": "src/db/migrations.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "billing_invoice_rounding",
+      "category": "decision",
+      "title": "Round invoice totals to paise",
+      "content": "calculateInvoiceTotal rounds final payable INR currency amounts to two decimal places after tax.",
+      "scopeKey": "module:billing",
+      "confidence": 0.97,
+      "ageDays": 2,
+      "tags": ["billing", "invoice", "inr", "rounding"],
+      "evidenceFile": "src/billing/invoice.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "billing_gst_table",
+      "category": "semantic",
+      "title": "GST tax rate calculation",
+      "content": "computeGstRate resolves slab rates for SaaS subscriptions using customer state codes.",
+      "scopeKey": "module:billing",
+      "confidence": 0.91,
+      "ageDays": 9,
+      "tags": ["billing", "tax", "gst"],
+      "evidenceFile": "src/billing/tax.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "scanner_root_containment",
+      "category": "semantic",
+      "title": "Canonical root containment check",
+      "content": "scanWorkspace resolves realpathSync.native and rejects symlink or junction escapes outside workspace root.",
+      "scopeKey": "module:scanner",
+      "confidence": 0.98,
+      "ageDays": 1,
+      "tags": ["scanner", "symlink", "security"],
+      "evidenceFile": "src/scanner/walker.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "scanner_gitignore_hierarchy",
+      "category": "episodic",
+      "title": "Nested gitignore loading fix",
+      "content": "loadIgnoreRules walks enclosing .git ancestor .gitignore files and preserves nested negation precedence.",
+      "scopeKey": "module:scanner",
+      "confidence": 0.93,
+      "ageDays": 2,
+      "tags": ["scanner", "gitignore", "ignore"],
+      "evidenceFile": "src/scanner/ignore.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "worker_exit_rejection",
+      "category": "episodic",
+      "title": "Reject pending parse jobs on premature exit",
+      "content": "dispatchParseJob rejects pending promises even when worker thread exits cleanly with code zero.",
+      "scopeKey": "module:worker",
+      "confidence": 0.95,
+      "ageDays": 1,
+      "tags": ["worker", "threads", "exit"],
+      "evidenceFile": "src/worker/pool.ts",
+      "state": "fresh"
+    },
+    {
+      "key": "cache_lru_capacity",
+      "category": "semantic",
+      "title": "Bounded LRU cache eviction",
+      "content": "LruCache evicts least recently used entries once capacity exceeds 512 items.",
+      "scopeKey": "module:cache",
+      "confidence": 0.88,
+      "ageDays": 12,
+      "tags": ["cache", "lru", "eviction"],
+      "evidenceFile": "src/cache/lru.ts",
+      "state": "fresh"
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "query": "verifySessionToken HMAC authentication expiration",
+      "seedFiles": ["src/auth/token.ts"],
+      "relevant": ["auth_token_contract", "auth_middleware_order"]
+    },
+    {
+      "id": "q2",
+      "query": "login middleware protection and rate limiting",
+      "seedFiles": ["src/api/login.ts"],
+      "relevant": ["login_rate_limit", "auth_middleware_order", "auth_token_contract"]
+    },
+    {
+      "id": "q3",
+      "query": "SQLite WAL pool busy timeout and transactions",
+      "seedFiles": ["src/db/pool.ts"],
+      "relevant": ["db_wal_pool", "db_migrations_tx"]
+    },
+    {
+      "id": "q4",
+      "query": "invoice rounding GST tax INR currency billing",
+      "seedFiles": ["src/billing/invoice.ts"],
+      "relevant": ["billing_invoice_rounding", "billing_gst_table"]
+    },
+    {
+      "id": "q5",
+      "query": "symlink escape gitignore rules in workspace scanner",
+      "seedFiles": ["src/scanner/walker.ts"],
+      "relevant": ["scanner_root_containment", "scanner_gitignore_hierarchy"]
+    },
+    {
+      "id": "q6",
+      "query": "worker premature exit pending promise rejection",
+      "seedFiles": ["src/worker/pool.ts"],
+      "relevant": ["worker_exit_rejection"]
+    },
+    {
+      "id": "q7",
+      "query": "LRU cache eviction limit capacity",
+      "seedFiles": ["src/cache/lru.ts"],
+      "relevant": ["cache_lru_capacity"]
+    },
+    {
+      "id": "q8",
+      "query": "profile endpoint sanitized session claims",
+      "seedFiles": ["src/api/profile.ts"],
+      "relevant": ["profile_projection", "auth_middleware_order"]
+    },
+    {
+      "id": "q9",
+      "query": "schema migrations BEGIN IMMEDIATE rollback",
+      "seedFiles": ["src/db/migrations.ts"],
+      "relevant": ["db_migrations_tx", "db_wal_pool"]
+    },
+    {
+      "id": "q10",
+      "query": "ancestor gitignore negation precedence",
+      "seedFiles": ["src/scanner/ignore.ts"],
+      "relevant": ["scanner_gitignore_hierarchy", "scanner_root_containment"]
+    }
+  ]
+}

@@ -58,7 +58,7 @@ describe('parseDshArgs', () => {
       .toEqual({ mode: 'profile', profile: 'web', fromDefaultProfile: 'web', patches: [], args: [] })
   })
 
-  it.each(['web', 'headless', 'sdk', 'sdk-minimal', 'acp', 'tui', 'custom', 'run', 'help'])('expands %s without looking up profiles', (profile) => {
+  it.each(['web', 'headless', 'sdk', 'sdk-minimal', 'acp', 'tui', 'custom', 'help'])('expands %s without looking up profiles', (profile) => {
     for (const args of [
       [], ['task', 'words'], ['--help'], ['-h'], ['web'],
       ['--patch', 'a.yml', '--patch', 'b.yml'],
@@ -70,6 +70,15 @@ describe('parseDshArgs', () => {
     ]) {
       expect(parse([profile, ...args])).toEqual(parse(['--profile', profile, ...args]))
     }
+  })
+
+  it('routes leading run to the shared headless runtime', () => {
+    expect(parse(['run', 'explain', 'repo'])).toEqual({
+      mode: 'profile',
+      profile: 'headless',
+      patches: [],
+      args: ['explain', 'repo'],
+    })
   })
 
   it('reserves leading plugin for management and forwards later command names', () => {
