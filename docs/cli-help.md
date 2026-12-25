@@ -25,15 +25,15 @@ Run `pnpm run gen-cli-help` to regenerate; run `pnpm run verify-cli-help` to che
 Invocations: `dsh --help`
 
 ```text
-Usage: dsh [--profile] <name> [options] [app-args...]
-       dsh plugin --profile <name> <pnpm-args...>
+Usage: forge [--profile] <name> [options] [app-args...]
+       forge provider <list|add|test|set-default|remove> [options]
+       forge plugin --profile <name> <pnpm-args...>
 
-dsh: boot a DeepSeek Harness profile — an ordered stack of plugin-bundle patch
-layers under your own overrides.
+forge: boot a FORGE profile or manage local-first AI providers and plugins.
 
 Arguments:
   args                           arguments for the booted profile's app (see:
-                                 dsh --profile <name> --help)
+                                 forge --profile <name> --help)
 
 Options:
   -V, --version                  output the version number
@@ -49,14 +49,16 @@ Options:
                                  or --patch overlays and exit
 
 Examples:
-  dsh web                                   boot the web profile (same as: dsh --profile web)
-  dsh rescue --from-default-profile web
-                                            recreate rescue from the shipped web template, then boot it
-  dsh headless "run the tests"              answer one task, print the result, and exit
-  dsh tui --patch ./extra.yml               boot a custom profile with one extra overlay
-  dsh tui --resume <session>                arguments after the launcher flags reach the app
-  dsh web --help                            the web app's own flags and help
-  dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  forge web                                 boot the web profile (same as: forge --profile web)
+  forge provider list                       list configured AI providers and credentials
+  forge provider add openai --default       connect OpenAI (stored in OS credential storage)
+  forge provider test openai                verify live connectivity to a configured provider
+  forge headless "run the tests"            answer one task, print the result, and exit
+  forge tui --patch ./extra.yml             boot a custom profile with one extra overlay
+  forge tui --resume <session>              arguments after the launcher flags reach the app
+  forge plugin --profile tui add <pkg>      install a plugin into the tui profile
+  forge skills status                       show FORGE skills vault and routing status
+  forge skills list                         list installed skills
 
 ```
 
@@ -66,7 +68,7 @@ Examples:
 Invocations: `dsh plugin --help`
 
 ```text
-Usage: dsh plugin [options] [args...]
+Usage: forge plugin [options] [args...]
 
 manage a profile's plugins by forwarding the remaining arguments to pnpm in the
 profile directory
@@ -107,7 +109,7 @@ Invocations: `dsh cua-mcp --help`, `dsh --profile cua-mcp --help`
 ```text
 Usage: dsh --profile cua-mcp [options]
 
-Serve DeepSeek Harness Computer Use to an MCP client over stdio.
+Serve FORGE Computer Use to an MCP client over stdio.
 
 Options:
   -h, --help  display help for command
@@ -164,7 +166,7 @@ Invocations: `dsh sdk --help`, `dsh --profile sdk --help`
 ```text
 Usage: dsh --profile sdk [options]
 
-Serve DeepSeek Harness SDK clients over stdio JSON-RPC.
+Serve FORGE SDK clients over stdio JSON-RPC.
 
 Options:
   -h, --help  show this help
@@ -182,7 +184,7 @@ Invocations: `dsh sdk-minimal --help`, `dsh --profile sdk-minimal --help`
 ```text
 Usage: dsh --profile sdk-minimal [options]
 
-Serve DeepSeek Harness SDK clients over stdio JSON-RPC.
+Serve FORGE SDK clients over stdio JSON-RPC.
 
 Options:
   -h, --help  show this help
@@ -200,7 +202,7 @@ Invocations: `dsh sdk-preset --help`, `dsh --profile sdk-preset --help`
 ```text
 Usage: dsh --profile sdk-preset [options]
 
-Serve DeepSeek Harness SDK clients over stdio JSON-RPC.
+Serve FORGE SDK clients over stdio JSON-RPC.
 
 Options:
   -h, --help  show this help
@@ -218,7 +220,7 @@ Invocations: `dsh web --help`, `dsh --profile web --help`
 ```text
 Usage: dsh --profile web [options]
 
-Serve the DeepSeek Harness browser UI.
+Serve the FORGE browser UI.
 
 Options:
   --host <host>                  bind address: one concrete IPv4 or IPv6 literal
