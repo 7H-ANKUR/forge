@@ -280,7 +280,14 @@ export async function runSkillsCli(argv: string[]): Promise<number> {
     return typeof process.exitCode === 'number' ? process.exitCode : 0
   } catch (err) {
     if (err instanceof CommanderError) return err.exitCode
-    console.error(`forge skills: ${err instanceof Error ? err.message : String(err)}`)
+    const raw = err instanceof Error ? err.message : String(err)
+    const message = raw.replace(/^forge-skills:\s*/, '')
+    if (message.includes('ENOENT') && message.includes('forge-skills-engine')) {
+      console.error('forge skills: skills engine binary is missing (forge-skills-engine not found on this machine).')
+      console.error('  Install or build the skills engine, then run this command again.')
+    } else {
+      console.error(`forge skills: ${message}`)
+    }
     return 1
   }
 }
