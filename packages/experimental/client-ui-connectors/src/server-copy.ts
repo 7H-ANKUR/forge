@@ -19,7 +19,7 @@ const TEMPLATES = {
       rejected: '{name} 不再接受当前授权，请重新连接。',
       scope: '当前授权缺少 {name} 要求的权限。重新连接时，请确认所需权限。',
     },
-    signOut: { title: '退出 {name} 登录？', body: '将删除 DSH 保存的 {name} 授权，之后对话中无法使用它的工具。' },
+    signOut: { title: '退出 {name} 登录？', body: '将删除 FORGE 保存的 {name} 授权，之后对话中无法使用它的工具。' },
     notice: { connected: '{name} 已连接', signedOut: '已退出 {name} 登录' },
   },
   en: {
@@ -35,7 +35,7 @@ const TEMPLATES = {
       rejected: '{name} no longer accepts the current authorization. Connect again.',
       scope: 'The current authorization lacks permissions {name} requires. Confirm them when you connect again.',
     },
-    signOut: { title: 'Sign out of {name}?', body: 'This deletes the authorization of {name} that DSH saved, so conversations can no longer use its tools.' },
+    signOut: { title: 'Sign out of {name}?', body: 'This deletes the authorization of {name} that FORGE saved, so conversations can no longer use its tools.' },
     notice: { connected: '{name} connected', signedOut: 'Signed out of {name}' },
   },
   ja: {
@@ -51,7 +51,7 @@ const TEMPLATES = {
       rejected: '{name} は現在の認可を受け付けなくなりました。再度接続してください。',
       scope: '現在の認可には、{name} が必要とする権限が不足しています。再度接続するときに、権限を確認してください。',
     },
-    signOut: { title: '{name} からサインアウトしますか？', body: 'DSH が保存した {name} の認可を削除します。以後、会話の中でそのツールは使用できなくなります。' },
+    signOut: { title: '{name} からサインアウトしますか？', body: 'FORGE が保存した {name} の認可を削除します。以後、会話の中でそのツールは使用できなくなります。' },
     notice: { connected: '{name} を接続しました', signedOut: '{name} からサインアウトしました' },
   },
   es: {
@@ -69,7 +69,7 @@ const TEMPLATES = {
     },
     signOut: {
       title: '¿Cerrar sesión en {name}?',
-      body: 'Se eliminará la autorización de {name} que guardó DSH, por lo que las conversaciones ya no podrán usar las herramientas de ese servidor.',
+      body: 'Se eliminará la autorización de {name} que guardó FORGE, por lo que las conversaciones ya no podrán usar las herramientas de ese servidor.',
     },
     notice: { connected: '{name} conectado', signedOut: 'Sesión de {name} cerrada' },
   },
@@ -88,7 +88,7 @@ const TEMPLATES = {
     },
     signOut: {
       title: 'Se déconnecter de {name} ?',
-      body: 'Cela supprime l’autorisation de {name} enregistrée par DSH : les conversations ne pourront plus utiliser ses outils.',
+      body: 'Cela supprime l’autorisation de {name} enregistrée par FORGE : les conversations ne pourront plus utiliser ses outils.',
     },
     notice: { connected: '{name} connecté', signedOut: 'Déconnecté de {name}' },
   },
@@ -107,7 +107,7 @@ const TEMPLATES = {
     },
     signOut: {
       title: 'Von {name} abmelden?',
-      body: 'Dadurch wird die von DSH gespeicherte Autorisierung für {name} gelöscht, sodass Unterhaltungen die Werkzeuge dieses Servers nicht mehr verwenden können.',
+      body: 'Dadurch wird die von FORGE gespeicherte Autorisierung für {name} gelöscht, sodass Unterhaltungen die Werkzeuge dieses Servers nicht mehr verwenden können.',
     },
     notice: { connected: '{name} verbunden', signedOut: 'Von {name} abgemeldet' },
   },
@@ -126,7 +126,7 @@ const TEMPLATES = {
     },
     signOut: {
       title: 'Выйти из {name}?',
-      body: 'Сохранённая DSH авторизация {name} будет удалена, и беседы больше не смогут использовать инструменты этого сервера.',
+      body: 'Сохранённая FORGE авторизация {name} будет удалена, и беседы больше не смогут использовать инструменты этого сервера.',
     },
     notice: { connected: '{name} подключён', signedOut: 'Выполнен выход из {name}' },
   },
@@ -145,7 +145,7 @@ const TEMPLATES = {
     },
     signOut: {
       title: 'Sair de {name}?',
-      body: 'Isso exclui a autorização de {name} salva pelo DSH, e as conversas não poderão mais usar as ferramentas desse servidor.',
+      body: 'Isso exclui a autorização de {name} salva pelo FORGE, e as conversas não poderão mais usar as ferramentas desse servidor.',
     },
     notice: { connected: '{name} conectado', signedOut: 'Você saiu de {name}' },
   },
