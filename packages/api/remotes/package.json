@@ -111,6 +111,8 @@
     "@deepseek-ai/dsh-web": "workspace:*",
     "@deepseek-ai/dsh-action-cards": "workspace:*",
     "@deepseek-ai/dsh-forge-memory": "workspace:*",
+    "@deepseek-ai/dsh-forge-model-hub": "workspace:*",
+    "@deepseek-ai/dsh-forge-mcp-hub": "workspace:*",
     "@deepseek-ai/dsh-forge-skills": "workspace:*",
     "@deepseek-ai/dsh-plugin-recommendations": "workspace:*"
   }

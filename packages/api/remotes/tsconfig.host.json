@@ -103,6 +103,12 @@
     },
     {
       "path": "../../context/forge-memory"
+    },
+    {
+      "path": "../../llm/forge-model-hub"
+    },
+    {
+      "path": "../../mcp/forge-mcp-hub"
     }
   ]
 }

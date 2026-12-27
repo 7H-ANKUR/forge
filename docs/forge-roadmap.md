@@ -35,11 +35,12 @@ This roadmap sequences FORGE delivery into small, testable stages aligned with [
 3. Built `@deepseek-ai/dsh-client-ui-forge-memory` (`packages/client/ui-forge-memory/`): workspace **Memory** panel (`Overview`, `All Memories`, `Decisions`, `Project Knowledge`, `Episodes`, `Settings`), Details drawer with verified/unverified/stale evidence records, Add Memory modal, Forget confirmation dialog, and compact `SessionMemoryDock` in `conversation.input.dock`.
 4. See [forge-phase5-implementation-report.md](forge-phase5-implementation-report.md) for verified APIs, tests, and remaining limitations.
 
-## Phase 6 — Multi-Model Routing, INR Budgets, and MCP Management
+## Phase 6 — Model Orchestration, MCP Hub & Universal Integrations (Completed)
 
-1. Configure and verify `dsh-llm-pi-ai` routes across OpenRouter, Groq, Gemini, Ollama, xAI, and OpenAI-compatible gateways (Spike S6: tool-calling compatibility and free-tier quotas).
-2. Build `forge-plugins/usage` (`usage_log`, user-configurable price table, INR conversion, daily/per-task spend alerts at 80%/100%) and `forge-plugins/model-router` (task-class routing, capability enforcement so fallbacks never drop required tools).
-3. Build `forge-plugins/mcp-templates` over `ctx.mcpManager` for connection templates and per-project MCP presets, and enable `dsh-client-ui-connectors`.
+1. Built `@deepseek-ai/dsh-forge-model-hub` (`packages/llm/forge-model-hub/`): structured catalog for 13 cloud providers and 5 local runtimes (Ollama, LM Studio, vLLM, llama.cpp, custom LAN), live local model discovery (`http.createServer` loopback tested), SQLite persistence (`model_hub_routing`, `model_hub_profiles`, `model_hub_capabilities`, `model_hub_pricing`, `model_hub_usage_log`, `model_hub_budgets`), non-mutating `llm/stream` waterfall router (`manual`, `auto`, `budget`, `performance`, `local_first`, `lockedModel`, `localOnly`, pre-chunk failover), INR cost tracking & budget enforcement (`warn | block_cloud | switch_budget | prefer_local`), `/models` + `/providers` + `/routing` commands, and `remote.forgeModelHub` API.
+2. Built `@deepseek-ai/dsh-forge-mcp-hub` (`packages/mcp/forge-mcp-hub/`): 25-entry curated multi-category catalogue with honest listing states, optional untrusted Official MCP Registry metadata refresh, custom server lifecycle over `ctx.mcpManager` requiring `${credential:REF}` templates and explicit `approvedLocalCommand` for `stdio`, `ctx.tools.guard()` enforcement (disabled tools, project-level server blocks, destructive approval gating), secret-redacted activity logging, `/mcp` slash command, and `remote.forgeMcpHub` API.
+3. Built `@deepseek-ai/dsh-client-ui-forge-model-hub` (**Model Hub**, 6 views) and `@deepseek-ai/dsh-client-ui-forge-mcp-hub` (**MCP Hub**, 5 views) inside the existing FORGE workspace using strict `--dsw-alias-*` tokens.
+4. See [forge-phase6-implementation-report.md](forge-phase6-implementation-report.md) for status distinctions, verification results, and known limitations.
 
 ## Phase 7 — Desktop, Web UI, and CLI Integration
 

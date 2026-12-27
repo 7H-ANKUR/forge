@@ -172,6 +172,9 @@
       name: '@deepseek-ai/dsh-mcp-manager'
       inject: [credentials]
 
+    - id: forge-mcp-hub
+      name: '@deepseek-ai/dsh-forge-mcp-hub'
+
     # MCP connector accounts on the Plugins page; connectors register their
     # OAuth server with `ctx.mcpAccounts`.
     - id: mcp-account
@@ -403,6 +406,12 @@
 
     - id: ui-forge-memory
       name: '@deepseek-ai/dsh-client-ui-forge-memory'
+
+    - id: ui-forge-model-hub
+      name: '@deepseek-ai/dsh-client-ui-forge-model-hub'
+
+    - id: ui-forge-mcp-hub
+      name: '@deepseek-ai/dsh-client-ui-forge-mcp-hub'
 
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.

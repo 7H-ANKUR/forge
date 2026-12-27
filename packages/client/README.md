@@ -87,6 +87,8 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 | [`ui-account-notifications/`](ui-account-notifications/README.md) | Displays server-authored account notifications above the account menu and refreshes localized content | — |
 | [`ui-settings-models/`](ui-settings-models/README.md) | Provides model-provider configuration and DeepSeek onboarding | — |
 | [`ui-forge-memory/`](ui-forge-memory/README.md) | Contributes the sidebar Memory panel and chat memory dock for persistent project memory | `ctx.forgeMemoryNavigation` |
+| [`ui-forge-model-hub/`](ui-forge-model-hub/README.md) | Contributes the sidebar Model Hub panel: providers, local runtime discovery, routing, INR usage & budgets, and profiles | — |
+| [`ui-forge-mcp-hub/`](ui-forge-mcp-hub/README.md) | Contributes the sidebar MCP Hub panel: catalogue, connected servers, custom server wizard, tool permissions, and activity | — |
 | [`ui-settings-shell/`](ui-settings-shell/README.md) | Provides the shell settings page on the Plugins page | — |
 | [`ui-settings-agent-loop/`](ui-settings-agent-loop/README.md) | Provides the agent-loop settings page on the Plugins page | — |
 | [`ui-settings-session-log/`](ui-settings-session-log/README.md) | Controls API Session-log upload in General settings | — |
