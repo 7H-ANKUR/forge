@@ -27,6 +27,28 @@ import { builtinRowFace, sectionRows } from './presentation.ts'
 import { claimToken } from './resolution.ts'
 import type { TokenSegment } from './popup.ts'
 
+const SKILL_COMMAND_PREFIX = '@deepseek-ai/dsh-command-skills/'
+const SKILL_ACRONYMS = new Map<string, string>([
+  ['ai', 'AI'], ['api', 'API'], ['aws', 'AWS'], ['ci', 'CI'], ['cd', 'CD'], ['cli', 'CLI'],
+  ['css', 'CSS'], ['db', 'DB'], ['gcp', 'GCP'], ['graphql', 'GraphQL'], ['html', 'HTML'],
+  ['http', 'HTTP'], ['js', 'JS'], ['json', 'JSON'], ['k8s', 'K8s'], ['llm', 'LLM'],
+  ['mcp', 'MCP'], ['ml', 'ML'], ['nextjs', 'Next.js'], ['nodejs', 'Node.js'], ['pdf', 'PDF'],
+  ['pr', 'PR'], ['rag', 'RAG'], ['rest', 'REST'], ['sdk', 'SDK'], ['sql', 'SQL'],
+  ['ts', 'TS'], ['ui', 'UI'], ['ux', 'UX'], ['yaml', 'YAML'],
+])
+
+function formatSkillCommandLabel(c: CommandDescriptor): string | undefined {
+  if (!c.definitionId?.startsWith(SKILL_COMMAND_PREFIX)) return undefined
+  if (c.name === 'skills' || c.name === 'skill') return undefined
+  const rawTokens = c.name.split('-').filter(Boolean)
+  // Collapse redundant "development" when repeated (e.g. backend-development-feature-development).
+  const tokens = rawTokens.filter((tok, idx) =>
+    !(tok === 'development' && idx > 0 && rawTokens.slice(idx + 1).includes('development')))
+  return tokens
+    .map(tok => SKILL_ACRONYMS.get(tok) ?? (tok.charAt(0).toUpperCase() + tok.slice(1)))
+    .join(' ')
+}
+
 declare module '@deepseek-ai/dsh-api-session-controller/client' {
   interface SessionReferenceSourceMap {
     /** A command-catalog fetch waiting for initial history and its RPC result. */
@@ -218,9 +240,14 @@ export class CommandUiRuntime extends Service implements CommandUiContract {
     const seen = new Set<string>()
     for (const c of list) {
       seen.add(c.name)
+      const builtin = builtinRowFace(c, this.t)
+      const skillLabel = builtin === undefined ? formatSkillCommandLabel(c) : undefined
       rows.push({
         name: c.name,
-        ...(builtinRowFace(c, this.t) ?? { description: c.description }),
+        ...(builtin ?? {
+          ...(skillLabel === undefined ? {} : { label: skillLabel }),
+          description: c.description,
+        }),
         ...(c.input !== undefined ? { hint: c.input.hint } : {}),
       })
     }

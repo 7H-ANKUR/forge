@@ -226,6 +226,17 @@ describe('/skills slash command (@deepseek-ai/dsh-command-skills)', () => {
       )
       expect(disabledExec?.result.kind).toBe('error')
       expect(disabledExec?.result.text).toContain('is disabled')
+
+      // Direct skill descriptions are crisp, word-boundary-safe, and do not repeat the title
+      expect(CommandSkills.summarizeSkillDescription(
+        'Expert backend architect specializing in scalable API design, microservices architecture, and distributed systems.',
+      )).toBe('Scalable API design, microservices architecture, and distributed systems.')
+      expect(CommandSkills.summarizeSkillDescription(
+        'Optimize Bazel builds for large-scale monorepos. Use when configuring remote caching or debugging slow build targets.',
+      )).toBe('Optimize Bazel builds for large-scale monorepos.')
+      expect(CommandSkills.summarizeSkillDescription(
+        'Master of defensive Bash scripting for production automation, CI/CD pipelines, and error handling.',
+      )).toBe('Defensive Bash scripting for production automation, CI/CD pipelines, and error…')
     } finally {
       await ctx.fiber.dispose()
     }
