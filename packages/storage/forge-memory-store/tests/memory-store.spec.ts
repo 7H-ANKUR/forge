@@ -63,10 +63,10 @@ describe('forge-memory-store', () => {
     const fkRow = store.db.prepare('PRAGMA foreign_keys;').get() as { foreign_keys: number }
     const migRow = store.db.prepare('SELECT MAX(version) AS v FROM schema_migrations;').get() as { v: number }
 
-    expect(Number(appIdRow.application_id)).toBe(FORGE_MEMORY_APPLICATION_ID)
+    expect(appIdRow.application_id).toBe(FORGE_MEMORY_APPLICATION_ID)
     expect(journalRow.journal_mode).toBe('wal')
-    expect(Number(fkRow.foreign_keys)).toBe(1)
-    expect(Number(migRow.v)).toBe(FORGE_MEMORY_SCHEMA_VERSION)
+    expect(fkRow.foreign_keys).toBe(1)
+    expect(migRow.v).toBe(FORGE_MEMORY_SCHEMA_VERSION)
     await store.close()
 
     const foreignPath = join(base, 'foreign.sqlite')
@@ -77,7 +77,7 @@ describe('forge-memory-store', () => {
       new ProjectMemoryStore({
         identity: { ...identity, dbPath: foreignPath },
       }),
-    ).toThrowError(ForgeMemoryStoreError)
+    ).toThrow(ForgeMemoryStoreError)
 
     const corruptPath = join(base, 'corrupt.sqlite')
     writeFileSync(corruptPath, 'definitely-not-a-sqlite-database')
@@ -85,7 +85,7 @@ describe('forge-memory-store', () => {
       new ProjectMemoryStore({
         identity: { ...identity, dbPath: corruptPath },
       }),
-    ).toThrowError(ForgeMemoryStoreError)
+    ).toThrow(ForgeMemoryStoreError)
   })
 
   it('persists file, symbol, and external_module graph nodes and preserves surrogate IDs on rename', async () => {
@@ -274,13 +274,13 @@ describe('forge-memory-store', () => {
     const countRow = reader.prepare('SELECT COUNT(*) AS cnt FROM files WHERE project_id = ?;').get(identity.projectId) as {
       cnt: number
     }
-    expect(Number(countRow.cnt)).toBeGreaterThanOrEqual(0)
+    expect(countRow.cnt).toBeGreaterThanOrEqual(0)
 
     await Promise.all(writes)
     const afterCount = reader.prepare('SELECT COUNT(*) AS cnt FROM files WHERE project_id = ?;').get(identity.projectId) as {
       cnt: number
     }
-    expect(Number(afterCount.cnt)).toBe(10)
+    expect(afterCount.cnt).toBe(10)
     expect(store.getStats().symbolCount).toBe(10)
 
     reader.close()
@@ -298,5 +298,87 @@ describe('forge-memory-store', () => {
     const store = await ctx.forgeMemoryStore.openProject(repo, null)
     expect(store.getProject()?.displayName).toBe('repo')
     await fork.dispose()
+  })
+
+  it('migrates schema v2 memory tables with FTS5 sync, deduplication, evidence, activity, and settings', async () => {
+    const base = makeTempDir('forge-mem-v2-')
+    const repo = join(base, 'repo')
+    mkdirSync(repo, { recursive: true })
+    const identity = computeProjectIdentity(repo, { remoteUrl: null, storageBaseDir: base })
+    const store = new ProjectMemoryStore({ identity })
+
+    const saved = await store.upsertMemory({
+      memoryType: 'decision',
+      title: 'Use SQLite for local project storage',
+      content: 'Selected node:sqlite WAL mode for isolated local-first persistence with zero external services.',
+      rationale: 'Local-first operation and minimal dependencies.',
+      alternatives: ['Postgres sidecar'],
+      tradeoffs: ['Requires single-writer serialization'],
+      relatedFiles: ['packages/storage/forge-memory-store/src/schema.ts'],
+      relatedSymbols: ['openProjectMemoryDatabase'],
+      sourceType: 'file',
+      confidence: 0.9,
+      validityStatus: 'valid',
+      contentHash: 'mem_hash_sqlite_1',
+      lastVerifiedAt: Date.now(),
+      evidence: [
+        {
+          sourceType: 'file',
+          reference: 'packages/storage/forge-memory-store/src/schema.ts',
+          lineStart: 1,
+          lineEnd: 25,
+          fileHash: 'abc123',
+          excerpt: 'PRAGMA journal_mode = wal;',
+          verified: true,
+        },
+      ],
+    })
+    expect(saved.deduplicated).toBe(false)
+    expect(saved.detail.evidence).toHaveLength(1)
+
+    // Deduplicate same content hash & type
+    const dup = await store.upsertMemory({
+      memoryType: 'decision',
+      title: 'Use SQLite for local project storage',
+      content: 'Selected node:sqlite WAL mode for isolated local-first persistence with zero external services.',
+      sourceType: 'file',
+      confidence: 0.95,
+      validityStatus: 'valid',
+      contentHash: 'mem_hash_sqlite_1',
+      evidence: [
+        {
+          sourceType: 'commit',
+          reference: 'deadbeef1234',
+          gitCommit: 'deadbeef1234',
+          verified: true,
+        },
+      ],
+    })
+    expect(dup.deduplicated).toBe(true)
+    expect(dup.detail.id).toBe(saved.detail.id)
+    expect(dup.detail.evidence).toHaveLength(2)
+
+    const hits = store.searchMemoriesFts('SQLite local persistence', 10)
+    expect(hits).toHaveLength(1)
+    expect(hits[0]?.memory.id).toBe(saved.detail.id)
+
+    const staled = await store.setMemoryValidity(saved.detail.id, 'stale', 'schema.ts content hash changed')
+    expect(staled?.validityStatus).toBe('stale')
+
+    const settings = await store.updateMemorySettings({ tokenBudget: 900, autoCapture: false })
+    expect(settings.tokenBudget).toBe(900)
+    expect(settings.autoCapture).toBe(false)
+
+    const overview = store.getMemoryOverview()
+    expect(overview.totalCount).toBe(1)
+    expect(overview.decisionCount).toBe(1)
+    expect(overview.staleCount).toBe(1)
+    expect(overview.recentActivity.length).toBeGreaterThanOrEqual(3)
+
+    expect(await store.deleteMemory(saved.detail.id)).toBe(true)
+    expect(store.searchMemoriesFts('SQLite', 10)).toHaveLength(0)
+    expect(store.getMemoryOverview().totalCount).toBe(0)
+
+    await store.close()
   })
 })

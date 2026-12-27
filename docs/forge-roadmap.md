@@ -28,12 +28,12 @@ This roadmap sequences FORGE delivery into small, testable stages aligned with [
 3. Built `@deepseek-ai/dsh-forge-code-graph` (`packages/context/forge-code-graph/`): symlink-safe scanner (`.gitignore`, binary/size caps, sensitive file exclusion, in-source `redactSourceSecrets`), offline TS/TSX/JS/Python WASM AST extractors, deterministic cross-file symbol resolver (`EXTRACTED` vs `INFERRED`), background `node:worker_threads` parser pool, strict unique-hash rename preservation, debounced watcher, crash recovery, and cycle-safe recursive-CTE queries (`find`, `deps`, `impact`, `path`, `boundaries`, `cycles`).
 4. Registered read-only `graph_find`, `graph_deps`, and `graph_impact` tools on `ctx.tools`, wired bounded `<forge_code_context>` injection at `agent/pre-step` coexisting with Phase 3 `forge-skills`, mounted both packages in `@deepseek-ai/dsh-base`, packaged offline `.wasm` grammars into `apps/desktop`, and verified **Gate G2A** ([code-graph-evaluation.md](code-graph-evaluation.md), [forge-phase4-implementation-report.md](forge-phase4-implementation-report.md)).
 
-## Phase 5 — Persistent Project Memory
+## Phase 5 — Persistent Project Memory (Completed)
 
-1. Build `forge-plugins/memory`: evidence-validated `memory_remember` write path (`file`, `commit`, `event`, `user` sources; reject unverified claims; deduplicate), `memory_search` and `memory_forget` tools, and secret-pattern / high-entropy filtering.
-2. Implement hybrid retrieval (FTS5 + depth-2 graph proximity + recency + confidence/validity weighting) under a hard token budget (`1,200` tokens memory + `600` tokens graph) with explicit retrieval trace.
-3. Implement git-diff + content-hash stale-memory detection on project open and `tools/post-execute`, deterministic turn episodes at `agent/turn-stopping`, and `/memory` + `/index` slash commands.
-4. **Gate G2:** Real-repository end-to-end verification (indexing speed, source-backed Q&A, staleness detection on code edit, fail-open resilience).
+1. Extended `@deepseek-ai/dsh-forge-memory-store` to `schema_version = 2` (`memories`, `memories_fts` porter FTS5 + sync triggers, `memory_evidence`, `memory_activity`, `memory_settings`).
+2. Built `@deepseek-ai/dsh-forge-memory` (`packages/context/forge-memory/`): secret filtering, evidence validation (`file` SHA-256 + bounded excerpt, local `git rev-parse`, `event`, `user`), deduplicated `memory_remember`, `memory_search`, `memory_forget` tools, hybrid retrieval (FTS5 + depth-2 Code Graph proximity + recency + confidence + validity multiplier) under configurable token budget (`1200` default) with transparent scoring traces, `tools/post-execute` + project-open staleness detection, deterministic turn episodes at `agent/turn-stopping`, `/memory` + `/index` slash commands, and Typert `@Remote` API (`remote.forgeMemory`).
+3. Built `@deepseek-ai/dsh-client-ui-forge-memory` (`packages/client/ui-forge-memory/`): workspace **Memory** panel (`Overview`, `All Memories`, `Decisions`, `Project Knowledge`, `Episodes`, `Settings`), Details drawer with verified/unverified/stale evidence records, Add Memory modal, Forget confirmation dialog, and compact `SessionMemoryDock` in `conversation.input.dock`.
+4. See [forge-phase5-implementation-report.md](forge-phase5-implementation-report.md) for verified APIs, tests, and remaining limitations.
 
 ## Phase 6 — Multi-Model Routing, INR Budgets, and MCP Management
 
