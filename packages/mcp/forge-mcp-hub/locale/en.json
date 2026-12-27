@@ -1,0 +1,4 @@
+{
+  "name": "FORGE MCP Hub",
+  "description": "Searchable MCP integration catalogue, custom server management over ctx.mcpManager, tool-level permissions, and redacted activity logs."
+}

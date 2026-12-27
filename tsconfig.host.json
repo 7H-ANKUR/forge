@@ -463,6 +463,8 @@
     { "path": "./packages/skill/forge-skills" },
     { "path": "./packages/skill/command-skills" },
     { "path": "./packages/context/forge-memory" },
+    { "path": "./packages/llm/forge-model-hub" },
+    { "path": "./packages/mcp/forge-mcp-hub" },
     { "path": "./apps/desktop/tsconfig.host.json" }
   ]
 }

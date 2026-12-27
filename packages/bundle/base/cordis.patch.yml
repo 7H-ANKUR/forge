@@ -347,6 +347,9 @@
     - id: forge-memory
       name: '@deepseek-ai/dsh-forge-memory'
 
+    - id: forge-model-hub
+      name: '@deepseek-ai/dsh-forge-model-hub'
+
     - id: command-skills
       name: '@deepseek-ai/dsh-command-skills'
 

@@ -101,6 +101,51 @@ function parseMode(token: string | undefined): SkillRoutingMode | null {
   return null
 }
 
+const FILLER_PREFIX_RE = new RegExp(
+  '^(?:'
+  + '(?:expert|senior|specialist)\\b[^.,;:]{0,42}\\b(?:specializing in|focused on|for)'
+  + '|master(?:ing)?(?:\\s+of)?'
+  + '|comprehensive\\s+guide\\s+to'
+  + '|you are (?:an?|the)\\s+[^.,;:]{0,42}\\b(?:specializing in|focused on|helping with)'
+  + ')\\s+',
+  'iu',
+)
+const TRAILING_USE_WHEN_RE = /\.\s+(?:use|invoke|activate|apply|trigger)\s+when\b[\s\S]*$/iu
+
+/**
+ * Produce a concise, plain-English one-line description for the `/` menu without
+ * repeating the skill title or chopping words mid-character.
+ */
+export function summarizeSkillDescription(raw: string, maxLen = 84): string {
+  const normalized = raw.replace(/\s+/gu, ' ').trim()
+  if (!normalized) return 'Activate this FORGE skill for the current conversation.'
+
+  // Keep the main purpose sentence, dropping verbose "Use when ..." trailers.
+  let text = normalized.replace(TRAILING_USE_WHEN_RE, '.')
+  const firstSentenceEnd = text.search(/\.\s+/u)
+  if (firstSentenceEnd >= 24) {
+    text = text.slice(0, firstSentenceEnd + 1)
+  }
+
+  // Strip noisy marketing openers while preserving the core meaning.
+  text = text.replace(FILLER_PREFIX_RE, '').trim()
+  if (!text) text = normalized
+
+  text = text.charAt(0).toUpperCase() + text.slice(1)
+  if (!/[.!?]$/u.test(text) && text.length <= maxLen - 1) {
+    text = `${text}.`
+  }
+
+  if (text.length <= maxLen) return text
+
+  // Word-boundary truncation so words never break mid-syllable ("microservi", "validati").
+  const slice = text.slice(0, maxLen - 1)
+  const lastSpace = slice.lastIndexOf(' ')
+  const clean = (lastSpace >= Math.floor(maxLen * 0.5) ? slice.slice(0, lastSpace) : slice)
+    .replace(/[,;:\-—\s]+$/u, '')
+  return `${clean}…`
+}
+
 async function selectSkillForSession(
   ctx: Context,
   invocation: CommandInvocation,
@@ -426,7 +471,7 @@ export function apply(ctx: Context): void {
         if (RESERVED_COMMAND_NAMES.has(lower)) continue
         if (!COMMAND_NAME_RE.test(lower)) continue
         if (!desired.has(lower)) {
-          desired.set(lower, `${formatSkillDisplayName(s.name)} — ${s.description.slice(0, 72)}`)
+          desired.set(lower, summarizeSkillDescription(s.description))
         }
       }
 

@@ -56,6 +56,7 @@
     "@deepseek-ai/dsh-command-skills": "workspace:*",
     "@deepseek-ai/dsh-forge-code-graph": "workspace:*",
     "@deepseek-ai/dsh-forge-memory": "workspace:*",
+    "@deepseek-ai/dsh-forge-model-hub": "workspace:*",
     "@deepseek-ai/dsh-forge-memory-store": "workspace:*",
     "@deepseek-ai/dsh-forge-skills": "workspace:*",
     "@deepseek-ai/dsh-commands": "workspace:*",

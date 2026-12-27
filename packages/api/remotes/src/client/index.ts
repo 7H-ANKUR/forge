@@ -41,6 +41,10 @@ import workspaceFilesRemote from '@deepseek-ai/dsh-api-workspace-files/remote'
 import webRemote from '@deepseek-ai/dsh-web/remote'
 import forgeMemoryRemote from '@deepseek-ai/dsh-forge-memory/remote'
 export type {} from '@deepseek-ai/dsh-forge-memory/remote'
+import forgeModelHubRemote from '@deepseek-ai/dsh-forge-model-hub/remote'
+export type {} from '@deepseek-ai/dsh-forge-model-hub/remote'
+import forgeMcpHubRemote from '@deepseek-ai/dsh-forge-mcp-hub/remote'
+export type {} from '@deepseek-ai/dsh-forge-mcp-hub/remote'
 import forgeSkillsRemote from '@deepseek-ai/dsh-forge-skills/remote'
 export type {} from '@deepseek-ai/dsh-forge-skills/remote'
 import type { ClientRemote } from '@deepseek-ai/dsh-api-gateway/client'
@@ -184,6 +188,53 @@ export type { FileReferenceCandidate } from '@deepseek-ai/dsh-file-reference/typ
 export type { SessionReferenceMentionCandidate } from '@deepseek-ai/dsh-session-reference/types'
 
 export type {
+  BudgetAction,
+  BudgetStatusDto,
+  CapabilitySource,
+  CloudProviderCatalogEntryDto,
+  DiscoveredLocalModelDto,
+  EndpointTestResultDto,
+  LocalDiscoveryResultDto,
+  LocalRuntimeDescriptorDto,
+  LocalRuntimeKind,
+  ModelBudgetConfigDto,
+  ModelBudgetPatchDto,
+  ModelCapabilityDto,
+  ModelHubOverviewDto,
+  ModelPricingEntryDto,
+  ModelProfileDto,
+  ModelRefDto,
+  ModelRoutingConfigDto,
+  ModelRoutingMode,
+  ModelRoutingPatchDto,
+  ModelTaskClass,
+  ModelUsageEntryDto,
+  RoutingDecisionDto,
+  SaveModelProfileInputDto,
+  UpdatePricingInputDto,
+  UsageBreakdownRowDto,
+  UsageSummaryDto,
+} from '@deepseek-ai/dsh-forge-model-hub/types'
+
+export type {
+  CustomMcpServerInputDto,
+  CustomMcpServerRecordDto,
+  McpActivityEntryDto,
+  McpAuthType,
+  McpCatalogItemDto,
+  McpCategory,
+  McpConnectedServerDto,
+  McpHubOverviewDto,
+  McpListingState,
+  McpToolPermissionDto,
+  McpToolRiskLevel,
+  McpTransportKind,
+  McpTrustLevel,
+  RegistryRefreshResultDto,
+  SetToolPermissionInputDto,
+} from '@deepseek-ai/dsh-forge-mcp-hub/types'
+
+export type {
   MemoryActivityAction,
   MemoryActivityDto,
   MemoryDetailDto,
@@ -259,7 +310,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       permissionPresetsRemote, subagentsRemote, sessionRemote, sessionStatusRemote, jobRemote,
       workspaceRemote, workspaceFilesRemote, terminalRemote,
       officeKitRemote, userQuestionsRemote, webRemote, actionCardsRemote, pluginRecommendationsRemote,
-      forgeSkillsRemote, forgeMemoryRemote,
+      forgeSkillsRemote, forgeMemoryRemote, forgeModelHubRemote, forgeMcpHubRemote,
     ]) {
       disposers.push(await ctx.remote.$mount(contribution))
     }

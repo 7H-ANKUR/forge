@@ -284,6 +284,38 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'forgeMemory/search': 'owner-only', // owner project memory search
   'forgeMemory/sessionMemoryState': 'owner-only', // owner project memory session state
   'forgeMemory/updateSettings': 'owner-only', // owner project memory settings update
+  'forgeModelHub/deleteProfile': 'owner-only', // owner model hub profile deletion
+  'forgeModelHub/discoverLocal': 'owner-only', // owner local model runtime probe
+  'forgeModelHub/getBudgets': 'owner-only', // owner budget config
+  'forgeModelHub/getRouting': 'owner-only', // owner routing config
+  'forgeModelHub/getUsageSummary': 'owner-only', // owner INR usage summary
+  'forgeModelHub/lastDecision': 'owner-only', // owner last routing explanation
+  'forgeModelHub/listCapabilities': 'owner-only', // owner model capabilities
+  'forgeModelHub/listPricing': 'owner-only', // owner pricing table
+  'forgeModelHub/listProfiles': 'owner-only', // owner model profiles
+  'forgeModelHub/localRuntimes': 'owner-only', // owner local runtime descriptors
+  'forgeModelHub/overview': 'owner-only', // owner model hub overview
+  'forgeModelHub/providers': 'owner-only', // owner cloud provider catalog
+  'forgeModelHub/routePreview': 'owner-only', // owner routing preview
+  'forgeModelHub/saveProfile': 'owner-only', // owner model profile save
+  'forgeModelHub/testEndpoint': 'owner-only', // owner endpoint probe
+  'forgeModelHub/updateBudgets': 'owner-only', // owner budget config update
+  'forgeModelHub/updatePricing': 'owner-only', // owner pricing table update
+  'forgeModelHub/updateRouting': 'owner-only', // owner routing config update
+  'forgeMcpHub/activity': 'owner-only', // owner MCP activity log
+  'forgeMcpHub/addCustomServer': 'owner-only', // owner custom MCP server registration
+  'forgeMcpHub/catalogue': 'owner-only', // owner MCP integration catalogue
+  'forgeMcpHub/connected': 'owner-only', // owner connected MCP server list
+  'forgeMcpHub/disconnectServer': 'owner-only', // owner MCP server disconnect
+  'forgeMcpHub/listCustomServers': 'owner-only', // owner custom MCP server list
+  'forgeMcpHub/listToolPermissions': 'owner-only', // owner MCP tool permissions list
+  'forgeMcpHub/overview': 'owner-only', // owner MCP hub overview
+  'forgeMcpHub/probeServer': 'owner-only', // owner MCP server probe
+  'forgeMcpHub/refreshRegistry': 'owner-only', // owner MCP registry metadata refresh
+  'forgeMcpHub/removeCustomServer': 'owner-only', // owner custom MCP server removal
+  'forgeMcpHub/restartServer': 'owner-only', // owner MCP server restart
+  'forgeMcpHub/setProjectServerPolicy': 'owner-only', // owner MCP project policy update
+  'forgeMcpHub/setToolPermission': 'owner-only', // owner MCP tool permission update
 
   // Owner share management stays on the owner's own page; a `share-viewer` Peer is refused first.
   'liveshareShares/audit': 'owner-only',
