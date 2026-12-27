@@ -462,6 +462,7 @@
     { "path": "./apps/desktop-host" },
     { "path": "./packages/skill/forge-skills" },
     { "path": "./packages/skill/command-skills" },
+    { "path": "./packages/context/forge-memory" },
     { "path": "./apps/desktop/tsconfig.host.json" }
   ]
 }

@@ -129,6 +129,9 @@
     },
     {
       "path": "../../skill/forge-skills"
+    },
+    {
+      "path": "../../context/forge-memory"
     }
   ]
 }

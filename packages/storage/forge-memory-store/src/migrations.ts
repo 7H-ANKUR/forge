@@ -129,6 +129,104 @@ const MIGRATIONS: readonly MigrationStep[] = [
       CREATE INDEX IF NOT EXISTS idx_index_jobs_project_status ON index_jobs(project_id, status);
     `,
   },
+  {
+    version: 2,
+    description: 'Add Phase 5 persistent project memory tables: memories, memories_fts, memory_evidence, memory_activity, memory_settings',
+    upSql: `
+      CREATE TABLE IF NOT EXISTS memories (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        memory_type TEXT NOT NULL CHECK (memory_type IN ('semantic', 'decision', 'episode')),
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        rationale TEXT,
+        alternatives_json TEXT NOT NULL DEFAULT '[]',
+        tradeoffs_json TEXT NOT NULL DEFAULT '[]',
+        related_files_json TEXT NOT NULL DEFAULT '[]',
+        related_symbols_json TEXT NOT NULL DEFAULT '[]',
+        session_id TEXT,
+        source_type TEXT NOT NULL CHECK (source_type IN ('file', 'commit', 'event', 'user')),
+        confidence REAL NOT NULL DEFAULT 0.7,
+        validity_status TEXT NOT NULL CHECK (validity_status IN ('valid', 'stale', 'needs_verification', 'invalidated')) DEFAULT 'needs_verification',
+        staleness_reason TEXT,
+        content_hash TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        last_verified_at INTEGER
+      );
+
+      CREATE VIRTUAL TABLE IF NOT EXISTS memories_fts USING fts5(
+        memory_id UNINDEXED,
+        project_id UNINDEXED,
+        title,
+        summary,
+        content,
+        rationale,
+        tokenize='porter unicode61'
+      );
+
+      CREATE TRIGGER IF NOT EXISTS memories_ai AFTER INSERT ON memories BEGIN
+        INSERT INTO memories_fts(memory_id, project_id, title, summary, content, rationale)
+        VALUES (new.id, new.project_id, new.title, new.summary, new.content, COALESCE(new.rationale, ''));
+      END;
+
+      CREATE TRIGGER IF NOT EXISTS memories_ad AFTER DELETE ON memories BEGIN
+        DELETE FROM memories_fts WHERE memory_id = old.id;
+      END;
+
+      CREATE TRIGGER IF NOT EXISTS memories_au AFTER UPDATE OF title, summary, content, rationale ON memories BEGIN
+        DELETE FROM memories_fts WHERE memory_id = old.id;
+        INSERT INTO memories_fts(memory_id, project_id, title, summary, content, rationale)
+        VALUES (new.id, new.project_id, new.title, new.summary, new.content, COALESCE(new.rationale, ''));
+      END;
+
+      CREATE TABLE IF NOT EXISTS memory_evidence (
+        id TEXT PRIMARY KEY,
+        memory_id TEXT NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        source_type TEXT NOT NULL CHECK (source_type IN ('file', 'commit', 'event', 'user')),
+        reference TEXT NOT NULL,
+        line_start INTEGER,
+        line_end INTEGER,
+        file_hash TEXT,
+        git_commit TEXT,
+        excerpt TEXT,
+        verified INTEGER NOT NULL DEFAULT 0,
+        is_stale INTEGER NOT NULL DEFAULT 0,
+        stale_reason TEXT,
+        created_at INTEGER NOT NULL,
+        last_checked_at INTEGER
+      );
+
+      CREATE TABLE IF NOT EXISTS memory_activity (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        memory_id TEXT,
+        action TEXT NOT NULL CHECK (action IN ('created', 'updated', 'verified', 'marked_stale', 'needs_verification', 'invalidated', 'forgotten')),
+        summary TEXT NOT NULL,
+        timestamp INTEGER NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS memory_settings (
+        project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+        auto_capture INTEGER NOT NULL DEFAULT 1,
+        enable_retrieval INTEGER NOT NULL DEFAULT 1,
+        review_before_save INTEGER NOT NULL DEFAULT 0,
+        token_budget INTEGER NOT NULL DEFAULT 1200,
+        max_results INTEGER NOT NULL DEFAULT 8,
+        updated_at INTEGER NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_memories_project_type ON memories(project_id, memory_type);
+      CREATE INDEX IF NOT EXISTS idx_memories_project_validity ON memories(project_id, validity_status);
+      CREATE INDEX IF NOT EXISTS idx_memories_project_hash ON memories(project_id, content_hash);
+      CREATE INDEX IF NOT EXISTS idx_memories_project_updated ON memories(project_id, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_memory_evidence_memory ON memory_evidence(memory_id);
+      CREATE INDEX IF NOT EXISTS idx_memory_evidence_project_source ON memory_evidence(project_id, source_type);
+      CREATE INDEX IF NOT EXISTS idx_memory_activity_project_time ON memory_activity(project_id, timestamp DESC);
+    `,
+  },
 ]
 
 const MAX_SUPPORTED_VERSION = MIGRATIONS[MIGRATIONS.length - 1]?.version ?? 1

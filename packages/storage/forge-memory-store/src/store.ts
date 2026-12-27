@@ -19,7 +19,21 @@ import type {
   IndexJobRecord,
   IndexJobStatus,
   IndexVersionRecord,
+  MemoryActivityAction,
+  MemoryActivityRecord,
+  MemoryDetailRecord,
+  MemoryEvidenceRecord,
+  MemoryFtsMatch,
   MemoryJournalMode,
+  MemoryListFilter,
+  MemoryOverviewStats,
+  MemoryRecord,
+  MemorySettingsRecord,
+  MemorySortOrder,
+  MemorySourceType,
+  MemoryType,
+  MemoryValidityStatus,
+  MemoryWriteInput,
   NodeEndpointRef,
   ProjectGraphStats,
   ProjectIdentity,
@@ -121,6 +135,106 @@ function mapRelationshipRow(row: SqlRow): RelationshipRecord {
     sourceFileId: strCol(row, 'source_file_id'),
     startLine: numCol(row, 'start_line'),
     endLine: numCol(row, 'end_line'),
+  }
+}
+
+function parseStringArray(raw: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is string => typeof item === 'string')
+  } catch (_badJson: unknown) {
+    // Malformed JSON metadata defaults safely to an empty list.
+    return []
+  }
+}
+
+function buildFtsMatchQuery(raw: string): string {
+  const tokens = raw
+    .replace(/[^\p{L}\p{N}_./-]+/gu, ' ')
+    .trim()
+    .split(/\s+/u)
+    .filter(token => token.length >= 2)
+    .slice(0, 12)
+  if (tokens.length === 0) return ''
+  return tokens.map(token => `"${token.replaceAll('"', '""')}"*`).join(' OR ')
+}
+
+function mapEvidenceRow(row: SqlRow): MemoryEvidenceRecord {
+  return {
+    id: strCol(row, 'id'),
+    memoryId: strCol(row, 'memory_id'),
+    projectId: strCol(row, 'project_id'),
+    sourceType: strCol(row, 'source_type') as MemorySourceType,
+    reference: strCol(row, 'reference'),
+    lineStart: optNumCol(row, 'line_start'),
+    lineEnd: optNumCol(row, 'line_end'),
+    fileHash: optStrCol(row, 'file_hash'),
+    gitCommit: optStrCol(row, 'git_commit'),
+    excerpt: optStrCol(row, 'excerpt'),
+    verified: numCol(row, 'verified') === 1,
+    isStale: numCol(row, 'is_stale') === 1,
+    staleReason: optStrCol(row, 'stale_reason'),
+    createdAt: numCol(row, 'created_at'),
+    lastCheckedAt: optNumCol(row, 'last_checked_at'),
+  }
+}
+
+function mapMemoryBaseRow(
+  row: SqlRow,
+  evidence: readonly MemoryEvidenceRecord[],
+): MemoryRecord {
+  const firstVerified = evidence.find(item => item.verified) ?? evidence[0] ?? null
+  return {
+    id: strCol(row, 'id'),
+    projectId: strCol(row, 'project_id'),
+    memoryType: strCol(row, 'memory_type') as MemoryType,
+    title: strCol(row, 'title'),
+    content: strCol(row, 'content'),
+    summary: strCol(row, 'summary'),
+    rationale: optStrCol(row, 'rationale'),
+    alternatives: parseStringArray(strCol(row, 'alternatives_json')),
+    tradeoffs: parseStringArray(strCol(row, 'tradeoffs_json')),
+    relatedFiles: parseStringArray(strCol(row, 'related_files_json')),
+    relatedSymbols: parseStringArray(strCol(row, 'related_symbols_json')),
+    sessionId: optStrCol(row, 'session_id'),
+    sourceType: strCol(row, 'source_type') as MemorySourceType,
+    confidence: numCol(row, 'confidence'),
+    validityStatus: strCol(row, 'validity_status') as MemoryValidityStatus,
+    stalenessReason: optStrCol(row, 'staleness_reason'),
+    contentHash: strCol(row, 'content_hash'),
+    createdAt: numCol(row, 'created_at'),
+    updatedAt: numCol(row, 'updated_at'),
+    lastVerifiedAt: optNumCol(row, 'last_verified_at'),
+    evidenceCount: evidence.length,
+    primaryEvidence: firstVerified,
+  }
+}
+
+function mapActivityRow(row: SqlRow): MemoryActivityRecord {
+  return {
+    id: strCol(row, 'id'),
+    projectId: strCol(row, 'project_id'),
+    memoryId: optStrCol(row, 'memory_id'),
+    action: strCol(row, 'action') as MemoryActivityAction,
+    summary: strCol(row, 'summary'),
+    timestamp: numCol(row, 'timestamp'),
+  }
+}
+
+function orderByClause(sort: MemorySortOrder | undefined): string {
+  switch (sort) {
+    case 'oldest':
+      return 'created_at ASC, id ASC'
+    case 'confidence_desc':
+      return 'confidence DESC, updated_at DESC'
+    case 'confidence_asc':
+      return 'confidence ASC, updated_at DESC'
+    case 'verified_recent':
+      return 'COALESCE(last_verified_at, 0) DESC, updated_at DESC'
+    case 'recent':
+    default:
+      return 'updated_at DESC, created_at DESC'
   }
 }
 
@@ -828,6 +942,473 @@ export class ProjectMemoryStore {
       relationshipCount: numCol(row, 'rel_count'),
       lastIndexedAt: optNumCol(row, 'last_indexed_at'),
       lastJob: jobs[0] ?? null,
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Phase 5: Persistent Project Memory CRUD, FTS5, Evidence & Activity
+  // -------------------------------------------------------------------------
+
+  /** Return per-project memory settings, falling back to safe defaults when unset. */
+  getMemorySettings(): MemorySettingsRecord {
+    this.assertOpen()
+    const row = this.db
+      .prepare(
+        'SELECT project_id, auto_capture, enable_retrieval, review_before_save, token_budget, max_results, updated_at FROM memory_settings WHERE project_id = ?;',
+      )
+      .get(this.identity.projectId)
+    if (!row) {
+      return {
+        projectId: this.identity.projectId,
+        autoCapture: true,
+        enableRetrieval: true,
+        reviewBeforeSave: false,
+        tokenBudget: 1200,
+        maxResults: 8,
+        updatedAt: 0,
+      }
+    }
+    return {
+      projectId: strCol(row, 'project_id'),
+      autoCapture: numCol(row, 'auto_capture') === 1,
+      enableRetrieval: numCol(row, 'enable_retrieval') === 1,
+      reviewBeforeSave: numCol(row, 'review_before_save') === 1,
+      tokenBudget: numCol(row, 'token_budget'),
+      maxResults: numCol(row, 'max_results'),
+      updatedAt: numCol(row, 'updated_at'),
+    }
+  }
+
+  /** Persist updated per-project memory settings. */
+  async updateMemorySettings(patch: {
+    autoCapture?: boolean
+    enableRetrieval?: boolean
+    reviewBeforeSave?: boolean
+    tokenBudget?: number
+    maxResults?: number
+  }): Promise<MemorySettingsRecord> {
+    await this.ensureProject()
+    const current = this.getMemorySettings()
+    const next: MemorySettingsRecord = {
+      projectId: this.identity.projectId,
+      autoCapture: patch.autoCapture ?? current.autoCapture,
+      enableRetrieval: patch.enableRetrieval ?? current.enableRetrieval,
+      reviewBeforeSave: patch.reviewBeforeSave ?? current.reviewBeforeSave,
+      tokenBudget: Math.max(200, Math.min(4000, Math.trunc(patch.tokenBudget ?? current.tokenBudget))),
+      maxResults: Math.max(1, Math.min(25, Math.trunc(patch.maxResults ?? current.maxResults))),
+      updatedAt: Date.now(),
+    }
+    await this.enqueueWrite((db) => {
+      db.prepare(
+        `INSERT INTO memory_settings (project_id, auto_capture, enable_retrieval, review_before_save, token_budget, max_results, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(project_id) DO UPDATE SET
+           auto_capture = excluded.auto_capture,
+           enable_retrieval = excluded.enable_retrieval,
+           review_before_save = excluded.review_before_save,
+           token_budget = excluded.token_budget,
+           max_results = excluded.max_results,
+           updated_at = excluded.updated_at;`,
+      ).run(
+        next.projectId,
+        next.autoCapture ? 1 : 0,
+        next.enableRetrieval ? 1 : 0,
+        next.reviewBeforeSave ? 1 : 0,
+        next.tokenBudget,
+        next.maxResults,
+        next.updatedAt,
+      )
+    })
+    return next
+  }
+
+  private loadEvidenceByMemoryIds(memoryIds: readonly string[]): Map<string, MemoryEvidenceRecord[]> {
+    const grouped = new Map<string, MemoryEvidenceRecord[]>()
+    if (memoryIds.length === 0) return grouped
+    const placeholders = memoryIds.map(() => '?').join(', ')
+    const rows = this.db
+      .prepare(
+        `SELECT id, memory_id, project_id, source_type, reference, line_start, line_end, file_hash, git_commit, excerpt, verified, is_stale, stale_reason, created_at, last_checked_at
+         FROM memory_evidence
+         WHERE project_id = ? AND memory_id IN (${placeholders})
+         ORDER BY verified DESC, created_at ASC;`,
+      )
+      .all(this.identity.projectId, ...memoryIds)
+    for (const row of rows) {
+      const mapped = mapEvidenceRow(row)
+      const list = grouped.get(mapped.memoryId)
+      if (list) list.push(mapped)
+      else grouped.set(mapped.memoryId, [mapped])
+    }
+    return grouped
+  }
+
+  /** Insert a new memory or deduplicate against an existing row with the same `contentHash`. */
+  async upsertMemory(input: MemoryWriteInput): Promise<{ detail: MemoryDetailRecord; deduplicated: boolean }> {
+    await this.ensureProject()
+    const projectId = this.identity.projectId
+    const now = Date.now()
+    const summaryText = input.summary && input.summary.trim().length > 0
+      ? input.summary.trim()
+      : input.content.trim().slice(0, 220)
+
+    const outcome = await this.enqueueWrite((db) => {
+      const existing = db
+        .prepare(
+          'SELECT id FROM memories WHERE project_id = ? AND content_hash = ? AND memory_type = ? LIMIT 1;',
+        )
+        .get(projectId, input.contentHash, input.memoryType)
+
+      if (existing) {
+        const existingId = strCol(existing, 'id')
+        db.prepare(
+          `UPDATE memories
+           SET updated_at = ?, confidence = MAX(confidence, ?), validity_status = ?, staleness_reason = ?, last_verified_at = COALESCE(?, last_verified_at)
+           WHERE id = ? AND project_id = ?;`,
+        ).run(
+          now,
+          input.confidence,
+          input.validityStatus,
+          input.stalenessReason ?? null,
+          input.lastVerifiedAt ?? null,
+          existingId,
+          projectId,
+        )
+
+        const insertEvStmt = db.prepare(
+          `INSERT INTO memory_evidence (id, memory_id, project_id, source_type, reference, line_start, line_end, file_hash, git_commit, excerpt, verified, is_stale, stale_reason, created_at, last_checked_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?);`,
+        )
+        const existingEvCheck = db.prepare(
+          'SELECT id FROM memory_evidence WHERE memory_id = ? AND source_type = ? AND reference = ? LIMIT 1;',
+        )
+        for (const ev of input.evidence) {
+          if (existingEvCheck.get(existingId, ev.sourceType, ev.reference)) continue
+          insertEvStmt.run(
+            `ev:${randomUUID()}`,
+            existingId,
+            projectId,
+            ev.sourceType,
+            ev.reference,
+            ev.lineStart ?? null,
+            ev.lineEnd ?? null,
+            ev.fileHash ?? null,
+            ev.gitCommit ?? null,
+            ev.excerpt ?? null,
+            ev.verified ? 1 : 0,
+            now,
+            ev.verified ? now : null,
+          )
+        }
+
+        db.prepare(
+          'INSERT INTO memory_activity (id, project_id, memory_id, action, summary, timestamp) VALUES (?, ?, ?, ?, ?, ?);',
+        ).run(`act:${randomUUID()}`, projectId, existingId, 'updated', `Updated memory: ${input.title}`, now)
+
+        return { memoryId: existingId, deduplicated: true }
+      }
+
+      const memoryId = `mem:${randomUUID()}`
+      db.prepare(
+        `INSERT INTO memories (
+          id, project_id, memory_type, title, content, summary, rationale,
+          alternatives_json, tradeoffs_json, related_files_json, related_symbols_json,
+          session_id, source_type, confidence, validity_status, staleness_reason,
+          content_hash, created_at, updated_at, last_verified_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      ).run(
+        memoryId,
+        projectId,
+        input.memoryType,
+        input.title,
+        input.content,
+        summaryText,
+        input.rationale ?? null,
+        JSON.stringify(input.alternatives ?? []),
+        JSON.stringify(input.tradeoffs ?? []),
+        JSON.stringify(input.relatedFiles ?? []),
+        JSON.stringify(input.relatedSymbols ?? []),
+        input.sessionId ?? null,
+        input.sourceType,
+        input.confidence,
+        input.validityStatus,
+        input.stalenessReason ?? null,
+        input.contentHash,
+        now,
+        now,
+        input.lastVerifiedAt ?? null,
+      )
+
+      const insertEvStmt = db.prepare(
+        `INSERT INTO memory_evidence (id, memory_id, project_id, source_type, reference, line_start, line_end, file_hash, git_commit, excerpt, verified, is_stale, stale_reason, created_at, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?);`,
+      )
+      for (const ev of input.evidence) {
+        insertEvStmt.run(
+          `ev:${randomUUID()}`,
+          memoryId,
+          projectId,
+          ev.sourceType,
+          ev.reference,
+          ev.lineStart ?? null,
+          ev.lineEnd ?? null,
+          ev.fileHash ?? null,
+          ev.gitCommit ?? null,
+          ev.excerpt ?? null,
+          ev.verified ? 1 : 0,
+          now,
+          ev.verified ? now : null,
+        )
+      }
+
+      db.prepare(
+        'INSERT INTO memory_activity (id, project_id, memory_id, action, summary, timestamp) VALUES (?, ?, ?, ?, ?, ?);',
+      ).run(`act:${randomUUID()}`, projectId, memoryId, 'created', `Saved ${input.memoryType} memory: ${input.title}`, now)
+
+      return { memoryId, deduplicated: false }
+    })
+
+    const detail = this.getMemoryDetail(outcome.memoryId)
+    if (!detail) {
+      throw new ForgeMemoryStoreError('WRITE_FAILED', `Failed to load saved memory ${outcome.memoryId}`)
+    }
+    return { detail, deduplicated: outcome.deduplicated }
+  }
+
+  /** Fetch one memory record with all evidence entries, or null if absent. */
+  getMemoryDetail(memoryId: string): MemoryDetailRecord | null {
+    this.assertOpen()
+    const row = this.db
+      .prepare('SELECT * FROM memories WHERE project_id = ? AND id = ? LIMIT 1;')
+      .get(this.identity.projectId, memoryId)
+    if (!row) return null
+    const evMap = this.loadEvidenceByMemoryIds([memoryId])
+    const evidence = evMap.get(memoryId) ?? []
+    return {
+      ...mapMemoryBaseRow(row, evidence),
+      evidence,
+    }
+  }
+
+  /** List memories with optional filtering, text search, and ordering. */
+  listMemories(filter: MemoryListFilter = {}): MemoryRecord[] {
+    this.assertOpen()
+    const conditions: string[] = ['project_id = ?']
+    const params: SQLInputValue[] = [this.identity.projectId]
+
+    if (filter.memoryType) {
+      conditions.push('memory_type = ?')
+      params.push(filter.memoryType)
+    }
+    if (filter.validityStatus) {
+      conditions.push('validity_status = ?')
+      params.push(filter.validityStatus)
+    }
+    if (filter.sourceType) {
+      conditions.push('source_type = ?')
+      params.push(filter.sourceType)
+    }
+    if (filter.search && filter.search.trim().length > 0) {
+      const like = `%${filter.search.trim()}%`
+      conditions.push('(title LIKE ? OR summary LIKE ? OR content LIKE ? OR COALESCE(rationale, \'\') LIKE ?)')
+      params.push(like, like, like, like)
+    }
+
+    const limit = Math.max(1, Math.min(200, Math.trunc(filter.limit ?? 100)))
+    const offset = Math.max(0, Math.trunc(filter.offset ?? 0))
+    params.push(limit, offset)
+
+    const sql = `
+      SELECT * FROM memories
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY ${orderByClause(filter.sort)}
+      LIMIT ? OFFSET ?;
+    `
+    const rows = this.db.prepare(sql).all(...params)
+    const ids = rows.map(row => strCol(row, 'id'))
+    const evMap = this.loadEvidenceByMemoryIds(ids)
+    return rows.map((row) => {
+      const id = strCol(row, 'id')
+      return mapMemoryBaseRow(row, evMap.get(id) ?? [])
+    })
+  }
+
+  /** Search persisted memories through SQLite FTS5 (`bm25` ordering), falling back cleanly on empty tokenization. */
+  searchMemoriesFts(query: string, limit: number = 25): MemoryFtsMatch[] {
+    this.assertOpen()
+    const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)))
+    const ftsQuery = buildFtsMatchQuery(query)
+    if (!ftsQuery) return []
+
+    let rows: SqlRow[] = []
+    try {
+      rows = this.db
+        .prepare(
+          `SELECT m.*, bm25(memories_fts, 4.0, 2.0, 1.0, 1.5) AS fts_rank
+           FROM memories_fts f
+           JOIN memories m ON m.id = f.memory_id
+           WHERE f.project_id = ? AND memories_fts MATCH ?
+           ORDER BY fts_rank ASC, m.updated_at DESC
+           LIMIT ?;`,
+        )
+        .all(this.identity.projectId, ftsQuery, safeLimit)
+    } catch (_ftsErr: unknown) {
+      // Unusual punctuation in user query falls back to literal substring matching.
+      const like = `%${query.trim()}%`
+      rows = this.db
+        .prepare(
+          `SELECT m.*, 0.0 AS fts_rank
+           FROM memories m
+           WHERE m.project_id = ? AND (m.title LIKE ? OR m.summary LIKE ? OR m.content LIKE ?)
+           ORDER BY m.updated_at DESC
+           LIMIT ?;`,
+        )
+        .all(this.identity.projectId, like, like, like, safeLimit)
+    }
+
+    const ids = rows.map(row => strCol(row, 'id'))
+    const evMap = this.loadEvidenceByMemoryIds(ids)
+    return rows.map((row) => {
+      const id = strCol(row, 'id')
+      return {
+        memory: mapMemoryBaseRow(row, evMap.get(id) ?? []),
+        ftsRank: numCol(row, 'fts_rank'),
+      }
+    })
+  }
+
+  /** Update a memory's validity status and log an activity item when status changes. */
+  async setMemoryValidity(
+    memoryId: string,
+    status: MemoryValidityStatus,
+    reason: string | null = null,
+    lastVerifiedAt: number | null = null,
+  ): Promise<MemoryDetailRecord | null> {
+    const existing = this.getMemoryDetail(memoryId)
+    if (!existing) return null
+    const now = Date.now()
+    const action: MemoryActivityAction = status === 'stale'
+      ? 'marked_stale'
+      : status === 'valid'
+        ? 'verified'
+        : status === 'invalidated'
+          ? 'invalidated'
+          : 'needs_verification'
+
+    await this.enqueueWrite((db) => {
+      db.prepare(
+        `UPDATE memories
+         SET validity_status = ?, staleness_reason = ?, updated_at = ?, last_verified_at = COALESCE(?, last_verified_at)
+         WHERE id = ? AND project_id = ?;`,
+      ).run(status, reason, now, lastVerifiedAt, memoryId, this.identity.projectId)
+
+      if (existing.validityStatus !== status || existing.stalenessReason !== reason) {
+        const label = reason ? `${existing.title} (${reason})` : existing.title
+        db.prepare(
+          'INSERT INTO memory_activity (id, project_id, memory_id, action, summary, timestamp) VALUES (?, ?, ?, ?, ?, ?);',
+        ).run(`act:${randomUUID()}`, this.identity.projectId, memoryId, action, label, now)
+      }
+    })
+    return this.getMemoryDetail(memoryId)
+  }
+
+  /** Record the freshness check outcome for one evidence row. */
+  async updateEvidenceCheck(
+    evidenceId: string,
+    update: { isStale: boolean; staleReason: string | null; verified: boolean },
+  ): Promise<void> {
+    const now = Date.now()
+    await this.enqueueWrite((db) => {
+      db.prepare(
+        `UPDATE memory_evidence
+         SET is_stale = ?, stale_reason = ?, verified = ?, last_checked_at = ?
+         WHERE id = ? AND project_id = ?;`,
+      ).run(update.isStale ? 1 : 0, update.staleReason, update.verified ? 1 : 0, now, evidenceId, this.identity.projectId)
+    })
+  }
+
+  /** Delete one memory permanently and log a `forgotten` activity entry. */
+  async deleteMemory(memoryId: string): Promise<boolean> {
+    const existing = this.getMemoryDetail(memoryId)
+    if (!existing) return false
+    const now = Date.now()
+    await this.enqueueWrite((db) => {
+      db.prepare('DELETE FROM memory_evidence WHERE project_id = ? AND memory_id = ?;').run(
+        this.identity.projectId,
+        memoryId,
+      )
+      db.prepare('DELETE FROM memories WHERE project_id = ? AND id = ?;').run(this.identity.projectId, memoryId)
+      db.prepare(
+        'INSERT INTO memory_activity (id, project_id, memory_id, action, summary, timestamp) VALUES (?, ?, ?, ?, ?, ?);',
+      ).run(`act:${randomUUID()}`, this.identity.projectId, memoryId, 'forgotten', `Forgot memory: ${existing.title}`, now)
+    })
+    return true
+  }
+
+  /** Record an explicit activity entry. */
+  async recordMemoryActivity(
+    memoryId: string | null,
+    action: MemoryActivityAction,
+    summary: string,
+  ): Promise<void> {
+    await this.ensureProject()
+    await this.enqueueWrite((db) => {
+      db.prepare(
+        'INSERT INTO memory_activity (id, project_id, memory_id, action, summary, timestamp) VALUES (?, ?, ?, ?, ?, ?);',
+      ).run(`act:${randomUUID()}`, this.identity.projectId, memoryId, action, summary, Date.now())
+    })
+  }
+
+  /** Return recent activity records, newest first. */
+  listMemoryActivity(limit: number = 20): MemoryActivityRecord[] {
+    this.assertOpen()
+    const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)))
+    const rows = this.db
+      .prepare(
+        'SELECT id, project_id, memory_id, action, summary, timestamp FROM memory_activity WHERE project_id = ? ORDER BY timestamp DESC, rowid DESC LIMIT ?;',
+      )
+      .all(this.identity.projectId, safeLimit)
+    return rows.map(mapActivityRow)
+  }
+
+  /** Compute live project memory overview counts directly from SQLite. */
+  getMemoryOverview(): MemoryOverviewStats {
+    this.assertOpen()
+    const project = this.getProject()
+    const row = this.db
+      .prepare(
+        `SELECT
+          COUNT(*) AS total_count,
+          COALESCE(SUM(CASE WHEN memory_type = 'semantic' THEN 1 ELSE 0 END), 0) AS semantic_count,
+          COALESCE(SUM(CASE WHEN memory_type = 'decision' THEN 1 ELSE 0 END), 0) AS decision_count,
+          COALESCE(SUM(CASE WHEN memory_type = 'episode' THEN 1 ELSE 0 END), 0) AS episode_count,
+          COALESCE(SUM(CASE WHEN validity_status = 'valid' THEN 1 ELSE 0 END), 0) AS valid_count,
+          COALESCE(SUM(CASE WHEN validity_status = 'stale' THEN 1 ELSE 0 END), 0) AS stale_count,
+          COALESCE(SUM(CASE WHEN validity_status = 'needs_verification' THEN 1 ELSE 0 END), 0) AS needs_verification_count,
+          COALESCE(SUM(CASE WHEN validity_status = 'invalidated' THEN 1 ELSE 0 END), 0) AS invalidated_count,
+          MAX(updated_at) AS last_updated_at,
+          MAX(last_verified_at) AS last_verified_at
+         FROM memories
+         WHERE project_id = ?;`,
+      )
+      .get(this.identity.projectId) ?? {}
+
+    return {
+      projectId: this.identity.projectId,
+      displayName: project?.displayName ?? this.identity.displayName,
+      rootPath: project?.rootPath ?? this.identity.canonicalRoot,
+      totalCount: numCol(row, 'total_count'),
+      semanticCount: numCol(row, 'semantic_count'),
+      decisionCount: numCol(row, 'decision_count'),
+      episodeCount: numCol(row, 'episode_count'),
+      validCount: numCol(row, 'valid_count'),
+      staleCount: numCol(row, 'stale_count'),
+      needsVerificationCount: numCol(row, 'needs_verification_count'),
+      invalidatedCount: numCol(row, 'invalidated_count'),
+      lastUpdatedAt: optNumCol(row, 'last_updated_at'),
+      lastVerifiedAt: optNumCol(row, 'last_verified_at'),
+      recentActivity: this.listMemoryActivity(12),
+      settings: this.getMemorySettings(),
     }
   }
 

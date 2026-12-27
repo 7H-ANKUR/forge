@@ -1,0 +1,91 @@
+.root {
+  box-sizing: border-box;
+  flex: none;
+  overflow: hidden;
+  margin: 0 auto;
+  width: calc(
+    100% -
+    var(--dsh-composer-side-clearance, 0px) -
+    var(--dsh-composer-side-clearance, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px)
+  );
+  max-width: calc(
+    var(--dsh-composer-card-max-width, 760px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px) -
+    var(--dsh-composer-dock-inset, 0px)
+  );
+  border-radius: var(--dsw-radius-lg, 8px);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-specific-menu, var(--dsw-alias-settings-card-fill));
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.labelGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-business-primary);
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.budget {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-module-platform);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent);
+}
+
+.chipStale {
+  color: var(--dsw-alias-state-warn-label);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
+}

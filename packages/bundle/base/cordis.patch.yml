@@ -344,6 +344,9 @@
     - id: forge-code-graph
       name: '@deepseek-ai/dsh-forge-code-graph'
 
+    - id: forge-memory
+      name: '@deepseek-ai/dsh-forge-memory'
+
     - id: command-skills
       name: '@deepseek-ai/dsh-command-skills'
 

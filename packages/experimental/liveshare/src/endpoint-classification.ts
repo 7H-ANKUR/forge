@@ -274,6 +274,16 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'forgeSkills/setMode': 'owner-only', // owner skill routing mode update
   'forgeSkills/setTrust': 'owner-only', // owner skill trust update
   'forgeSkills/syncAntigravity': 'owner-only', // owner skill catalog sync
+  'forgeMemory/forget': 'owner-only', // owner project memory deletion
+  'forgeMemory/get': 'owner-only', // owner project memory detail inspection
+  'forgeMemory/list': 'owner-only', // owner project memory listing
+  'forgeMemory/markForReview': 'owner-only', // owner project memory review flag
+  'forgeMemory/overview': 'owner-only', // owner project memory overview
+  'forgeMemory/recheckStale': 'owner-only', // owner project memory freshness check
+  'forgeMemory/remember': 'owner-only', // owner project memory creation
+  'forgeMemory/search': 'owner-only', // owner project memory search
+  'forgeMemory/sessionMemoryState': 'owner-only', // owner project memory session state
+  'forgeMemory/updateSettings': 'owner-only', // owner project memory settings update
 
   // Owner share management stays on the owner's own page; a `share-viewer` Peer is refused first.
   'liveshareShares/audit': 'owner-only',

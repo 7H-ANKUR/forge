@@ -247,3 +247,174 @@ export interface ProjectGraphStats {
   lastIndexedAt: number | null
   lastJob: IndexJobRecord | null
 }
+
+// ---------------------------------------------------------------------------
+// Phase 5: Persistent Project Memory Contracts
+// ---------------------------------------------------------------------------
+
+/** Persistent memory category. */
+export type MemoryType = 'semantic' | 'decision' | 'episode'
+
+/** Origin kind of a stored memory or evidence record. */
+export type MemorySourceType = 'file' | 'commit' | 'event' | 'user'
+
+/** Verification / freshness state of a stored memory. */
+export type MemoryValidityStatus = 'valid' | 'stale' | 'needs_verification' | 'invalidated'
+
+/** Event action stored in `memory_activity`. */
+export type MemoryActivityAction =
+  | 'created'
+  | 'updated'
+  | 'verified'
+  | 'marked_stale'
+  | 'needs_verification'
+  | 'invalidated'
+  | 'forgotten'
+
+/** Sort order supported by `listMemories`. */
+export type MemorySortOrder =
+  | 'recent'
+  | 'oldest'
+  | 'confidence_desc'
+  | 'confidence_asc'
+  | 'verified_recent'
+
+/** One traceable evidence entry linked to a memory. */
+export interface MemoryEvidenceInput {
+  sourceType: MemorySourceType
+  reference: string
+  lineStart?: number | null
+  lineEnd?: number | null
+  fileHash?: string | null
+  gitCommit?: string | null
+  excerpt?: string | null
+  verified?: boolean
+}
+
+/** Row in `memory_evidence`. */
+export interface MemoryEvidenceRecord {
+  id: string
+  memoryId: string
+  projectId: string
+  sourceType: MemorySourceType
+  reference: string
+  lineStart: number | null
+  lineEnd: number | null
+  fileHash: string | null
+  gitCommit: string | null
+  excerpt: string | null
+  verified: boolean
+  isStale: boolean
+  staleReason: string | null
+  createdAt: number
+  lastCheckedAt: number | null
+}
+
+/** Row in `memories` enriched with compact primary evidence summary. */
+export interface MemoryRecord {
+  id: string
+  projectId: string
+  memoryType: MemoryType
+  title: string
+  content: string
+  summary: string
+  rationale: string | null
+  alternatives: string[]
+  tradeoffs: string[]
+  relatedFiles: string[]
+  relatedSymbols: string[]
+  sessionId: string | null
+  sourceType: MemorySourceType
+  confidence: number
+  validityStatus: MemoryValidityStatus
+  stalenessReason: string | null
+  contentHash: string
+  createdAt: number
+  updatedAt: number
+  lastVerifiedAt: number | null
+  evidenceCount: number
+  primaryEvidence: MemoryEvidenceRecord | null
+}
+
+/** Full memory inspection payload including all evidence records. */
+export interface MemoryDetailRecord extends MemoryRecord {
+  evidence: MemoryEvidenceRecord[]
+}
+
+/** Row in `memory_activity`. */
+export interface MemoryActivityRecord {
+  id: string
+  projectId: string
+  memoryId: string | null
+  action: MemoryActivityAction
+  summary: string
+  timestamp: number
+}
+
+/** Row in `memory_settings` (per-project). */
+export interface MemorySettingsRecord {
+  projectId: string
+  autoCapture: boolean
+  enableRetrieval: boolean
+  reviewBeforeSave: boolean
+  tokenBudget: number
+  maxResults: number
+  updatedAt: number
+}
+
+/** Overview statistics computed strictly from persisted rows. */
+export interface MemoryOverviewStats {
+  projectId: string
+  displayName: string
+  rootPath: string
+  totalCount: number
+  semanticCount: number
+  decisionCount: number
+  episodeCount: number
+  validCount: number
+  staleCount: number
+  needsVerificationCount: number
+  invalidatedCount: number
+  lastUpdatedAt: number | null
+  lastVerifiedAt: number | null
+  recentActivity: MemoryActivityRecord[]
+  settings: MemorySettingsRecord
+}
+
+/** Input payload for persisting a new or deduplicated memory. */
+export interface MemoryWriteInput {
+  memoryType: MemoryType
+  title: string
+  content: string
+  summary?: string
+  rationale?: string | null
+  alternatives?: readonly string[]
+  tradeoffs?: readonly string[]
+  relatedFiles?: readonly string[]
+  relatedSymbols?: readonly string[]
+  sessionId?: string | null
+  sourceType: MemorySourceType
+  confidence: number
+  validityStatus: MemoryValidityStatus
+  stalenessReason?: string | null
+  contentHash: string
+  lastVerifiedAt?: number | null
+  evidence: readonly MemoryEvidenceInput[]
+}
+
+/** Filter parameters for `listMemories`. */
+export interface MemoryListFilter {
+  memoryType?: MemoryType
+  validityStatus?: MemoryValidityStatus
+  sourceType?: MemorySourceType
+  search?: string
+  sort?: MemorySortOrder
+  limit?: number
+  offset?: number
+}
+
+/** One FTS5 raw hit before hybrid ranking. */
+export interface MemoryFtsMatch {
+  memory: MemoryRecord
+  ftsRank: number
+}

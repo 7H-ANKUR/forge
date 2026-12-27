@@ -63,3 +63,5 @@ jobs:
           packages/context/forge-code-graph/tests/incremental-worker.spec.ts
           packages/context/forge-code-graph/tests/query-engine.spec.ts
           packages/context/forge-code-graph/tests/agent-integration.spec.ts
+          packages/context/forge-memory/tests/forge-memory.spec.ts
+          packages/client/ui-forge-memory/tests/memory-page.client.spec.tsx
