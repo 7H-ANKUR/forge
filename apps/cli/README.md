@@ -1,36 +1,38 @@
 # `@deepseek-ai/dsh`
 
-The `dsh` command is the sole supported Node application launcher: profiles are ordered stacks of plugin-bundle patch layers under the user's own overrides. SDK and ACP are profiles, not separate public bins. The Python runtime wheel packages this same command; the SDK defaults to `sdk`, and the minimal example selects `sdk-minimal`. [`src/args.ts`](src/args.ts) owns the command grammar, and [`src/bin.ts`](src/bin.ts) loads only the selected runner. Invalid commands, options from another mode, and fatal configuration or boot failures exit nonzero.
+The `forge` command (also available as `dsh` for compatibility) is the sole supported Node application launcher: profiles are ordered stacks of plugin-bundle patch layers under the user's own overrides. SDK and ACP are profiles, not separate public bins. The Python runtime wheel packages this same command; the SDK defaults to `sdk`, and the minimal example selects `sdk-minimal`. [`src/args.ts`](src/args.ts) owns the command grammar, and [`src/bin.ts`](src/bin.ts) loads only the selected runner. Invalid commands, options from another mode, and fatal configuration or boot failures exit nonzero.
 
 ## Entry modes
 
 | Command | Purpose |
 |---|---|
-| `dsh <name>` / `dsh --profile <name>` | Boot the named profile under `$DSH_HOME/profiles/<name>`. |
-| `dsh --profile <name> --from-default-profile <template>` | Replace a custom profile with a fresh copy of a shipped template, then boot it. |
-| `dsh --profile <name> --help` | Print the selected profile's command-line options via its mounted app plugin. |
-| `dsh plugin --profile <name> <pnpm args>` | Manage a profile's plugins by forwarding to pnpm in the profile directory. |
+| `forge <name>` / `forge --profile <name>` | Boot the named profile under `$DSH_HOME/profiles/<name>`. |
+| `forge --profile <name> --from-default-profile <template>` | Replace a custom profile with a fresh copy of a shipped template, then boot it. |
+| `forge --profile <name> --help` | Print the selected profile's command-line options via its mounted app plugin. |
+| `forge provider <list\|add\|test\|set-default\|remove>` | Manage shared AI model providers, credentials, and the default model. |
+| `forge skills <status\|list\|search\|info\|mode\|...>` | Manage the Agent Skills Vault, discovery, routing mode, and trust settings. |
+| `forge plugin --profile <name> <pnpm args>` | Manage a profile's plugins by forwarding to pnpm in the profile directory. |
 
-The invoking directory is the default workspace root. Shipped profiles listed in [`@deepseek-ai/dsh-official-bundles`](../../packages/util/official-bundles/README.md) auto-initialize on first use from their templates. Create or reset another profile at a non-shipped name with `--from-default-profile`, or initialize a base-backed profile through `dsh plugin`. The `desktop` name is reserved for the Electron-owned profile, so the CLI rejects boot and config-dump requests for it. The npm CLI also rejects its plugin-management requests; the [Desktop-installed command](../desktop/README.md#bundled-command-runtime) can manage the initialized Desktop profile using that installation’s runtime.
+The invoking directory is the default workspace root. Shipped profiles listed in [`@deepseek-ai/dsh-official-bundles`](../../packages/util/official-bundles/README.md) auto-initialize on first use from their templates. Create or reset another profile at a non-shipped name with `--from-default-profile`, or initialize a base-backed profile through `forge plugin`. The `desktop` name is reserved for the Electron-owned profile, so the CLI rejects boot and config-dump requests for it. The npm CLI also rejects its plugin-management requests; the [Desktop-installed command](../desktop/README.md#bundled-command-runtime) can manage the initialized Desktop profile using that installation’s runtime.
 
 ## App arguments
 
 The launcher parses only its own flags and hands everything after them to the booted profile, where any injected app plugin may parse the shared immutable snapshot ([`dsh-cmdline`](../../packages/boot/cmdline/README.md)). The first token the launcher does not recognize starts the app's arguments:
 
 ```sh
-dsh --profile web --port 8080       # --port belongs to the web app
-dsh --profile tui --resume <id>     # example, assuming the tui profile is installed; --resume belongs to the terminal app
-dsh --profile headless "run the tests"
-dsh --profile web --help            # the web app's flags, not the launcher's
-dsh --help                          # the launcher's own help
+forge --profile web --port 8080       # --port belongs to the web app
+forge --profile tui --resume <id>     # example, assuming the tui profile is installed; --resume belongs to the terminal app
+forge --profile headless "run the tests"
+forge --profile web --help            # the web app's flags, not the launcher's
+forge --help
 ```
 
 <a id="profiles"></a>
 ## Profiles
 
-A profile directory holds a `package.json` (out-of-tree plugin dependencies plus the profile manifest `dsh.profile` with its ordered `bundles` list) and a `cordis.patch.yml` (the user's own patch layer). The [profile-boot reference](reference/README.md#profile-boot) owns exact layer precedence, live-reload (`dsh-hmr`) defaults, and launcher flags; [`@deepseek-ai/dsh-official-bundles`](../../packages/util/official-bundles/README.md) owns the shipped profile list and in-box bundle tuples. [Plugin Manager](../../packages/boot/plugin-manager/README.md) shares package operations and the profile write lock with `dsh plugin`; package updates retain disabled bundle selections. CLI package commands inherit authentication variables and terminal descriptors, including interactive build approval; service calls retain their scrubbed environment and captured diagnostics.
+A profile directory holds a `package.json` (out-of-tree plugin dependencies plus the profile manifest `dsh.profile` with its ordered `bundles` list) and a `cordis.patch.yml` (the user's own patch layer). The [profile-boot reference](reference/README.md#profile-boot) owns exact layer precedence, live-reload (`dsh-hmr`) defaults, and launcher flags; [`@deepseek-ai/dsh-official-bundles`](../../packages/util/official-bundles/README.md) owns the shipped profile list and in-box bundle tuples. [Plugin Manager](../../packages/boot/plugin-manager/README.md) shares package operations and the profile write lock with `forge plugin`; package updates retain disabled bundle selections. CLI package commands inherit authentication variables and terminal descriptors, including interactive build approval; service calls retain their scrubbed environment and captured diagnostics.
 
-Installation and profile startup enforce the declared `engines.dsh` range, or DSH peer ranges when it is absent, against the same runtime version shown by `dsh --version`. Incompatible plugins require an explicitly acknowledged exact-version exemption. The [plugin manager's compatibility reference](../../packages/boot/plugin-manager/README.md#version-compatibility-and-exemptions) documents `version-exemptions`, `allow-version`, `revoke-version`, persistence, and risks.
+Installation and profile startup enforce the declared `engines.dsh` range, or DSH peer ranges when it is absent, against the same runtime version shown by `forge --version`. Incompatible plugins require an explicitly acknowledged exact-version exemption. The [plugin manager's compatibility reference](../../packages/boot/plugin-manager/README.md#version-compatibility-and-exemptions) documents `version-exemptions`, `allow-version`, `revoke-version`, persistence, and risks.
 
 Bundles named in `dsh.profile.bundles` resolve from the dsh installation first, then from the profile's own `node_modules`, where pnpm installs out-of-tree plugins.
 
