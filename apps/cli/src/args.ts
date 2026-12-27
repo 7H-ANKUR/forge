@@ -107,6 +107,22 @@ function rejectElectronProfile(program: Command, profile: string): void {
   }
 }
 
+function formatBanner(version: string): string {
+  const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR
+  const orange = (text: string): string => (useColor ? `\x1b[38;5;208m${text}\x1b[0m` : text)
+  const bold = (text: string): string => (useColor ? `\x1b[1m${text}\x1b[0m` : text)
+  const dim = (text: string): string => (useColor ? `\x1b[2m${text}\x1b[0m` : text)
+  return `\n${orange('◆')} ${bold('FORGE CLI')} ${dim(`v${version}`)}\n${dim('Local-first AI agent workspace & runtime launcher')}\n`
+}
+
+const HELP_COMMANDS = `
+Commands:
+  <profile> [app-args...]   boot a profile (e.g. web, tui, headless)
+  provider <subcommand>     manage AI providers, credentials, and default model
+  skills <subcommand>       manage Agent Skills Vault, routing mode, and trust
+  plugin --profile <name>   manage a profile's plugins via pnpm
+`
+
 /** The launcher's own help text; each app prints its own. */
 const HELP_EXAMPLES = `
 Examples:
@@ -175,9 +191,10 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
   program
     .name('forge')
     .version(version, '-V, --version', 'output the version number')
-    .usage('[--profile] <name> [options] [app-args...]\n       forge provider <list|add|test|set-default|remove> [options]\n       forge plugin --profile <name> <pnpm-args...>')
-    .description('forge: boot a FORGE profile or manage local-first AI providers and plugins.')
-    .addHelpText('after', HELP_EXAMPLES)
+    .usage('[--profile] <name> [options] [app-args...]\n       forge provider <list|add|test|set-default|remove> [options]\n       forge skills <subcommand> [options]\n       forge plugin --profile <name> <pnpm-args...>')
+    .description('forge: boot a FORGE profile or manage local-first AI providers, skills, and plugins.')
+    .addHelpText('before', () => formatBanner(version))
+    .addHelpText('after', `${HELP_COMMANDS}${HELP_EXAMPLES}`)
     .exitOverride()
     // The launcher's flags come first and end at the first token it does not
     // know; everything from there on belongs to the booted app, including
