@@ -280,6 +280,6 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
     return { mode: 'exit', exitCode: error.exitCode }
   }
   /* v8 ignore next -- an action resolves or Commander throws */
-  if (resolved === undefined) throw new Error('dsh: no invocation resolved')
+  if (resolved === undefined) throw new Error('forge: no invocation resolved')
   return resolved
 }

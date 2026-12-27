@@ -82,7 +82,7 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
     }
     default:
       invocation satisfies never
-      throw new Error(`dsh: unhandled invocation mode ${JSON.stringify(invocation)}`)
+      throw new Error(`forge: unhandled invocation mode ${JSON.stringify(invocation)}`)
   }
 }
 

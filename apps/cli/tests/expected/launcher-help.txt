@@ -1,12 +1,18 @@
-Usage: dsh [--profile] <name> [options] [app-args...]
-       dsh plugin --profile <name> <pnpm-args...>
 
-dsh: boot a DeepSeek Harness profile — an ordered stack of plugin-bundle patch
-layers under your own overrides.
+◆ FORGE CLI v0.3.0-rc.4
+Local-first AI agent workspace & runtime launcher
+
+Usage: forge [--profile] <name> [options] [app-args...]
+       forge provider <list|add|test|set-default|remove> [options]
+       forge skills <subcommand> [options]
+       forge plugin --profile <name> <pnpm-args...>
+
+forge: boot a FORGE profile or manage local-first AI providers, skills, and
+plugins.
 
 Arguments:
   args                           arguments for the booted profile's app (see:
-                                 dsh --profile <name> --help)
+                                 forge --profile <name> --help)
 
 Options:
   -V, --version                  output the version number
@@ -21,12 +27,20 @@ Options:
   --dump-default-config          print the profile tree without its user layer
                                  or --patch overlays and exit
 
+Commands:
+  <profile> [app-args...]   boot a profile (e.g. web, tui, headless)
+  provider <subcommand>     manage AI providers, credentials, and default model
+  skills <subcommand>       manage Agent Skills Vault, routing mode, and trust
+  plugin --profile <name>   manage a profile's plugins via pnpm
+
 Examples:
-  dsh web                                   boot the web profile (same as: dsh --profile web)
-  dsh rescue --from-default-profile web
-                                            recreate rescue from the shipped web template, then boot it
-  dsh headless "run the tests"              answer one task, print the result, and exit
-  dsh tui --patch ./extra.yml               boot a custom profile with one extra overlay
-  dsh tui --resume <session>                arguments after the launcher flags reach the app
-  dsh web --help                            the web app's own flags and help
-  dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  forge web                                 boot the web profile (same as: forge --profile web)
+  forge provider list                       list configured AI providers and credentials
+  forge provider add openai --default       connect OpenAI (stored in OS credential storage)
+  forge provider test openai                verify live connectivity to a configured provider
+  forge headless "run the tests"            answer one task, print the result, and exit
+  forge tui --patch ./extra.yml             boot a custom profile with one extra overlay
+  forge tui --resume <session>              arguments after the launcher flags reach the app
+  forge plugin --profile tui add <pkg>      install a plugin into the tui profile
+  forge skills status                       show FORGE skills vault and routing status
+  forge skills list                         list installed skills
