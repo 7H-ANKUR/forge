@@ -183,7 +183,6 @@ describe('forge-memory Phase 5 engine', () => {
         messages: [{
           role: 'user' as const,
           id: brandString('u-msg-fake') as never,
-          createdAt: 2,
           source: { kind: 'user' as const },
           content: [{ type: 'text' as const, text: 'Fake ref guard Naming convention' }],
         }],
@@ -196,7 +195,6 @@ describe('forge-memory Phase 5 engine', () => {
         messages: [{
           role: 'user' as const,
           id: brandString('u-msg-fake') as never,
-          createdAt: 2,
           source: { kind: 'user' as const },
           content: [{ type: 'text' as const, text: 'Fake ref guard Naming convention' }],
         }],
@@ -281,7 +279,6 @@ describe('forge-memory Phase 5 engine', () => {
       {
         role: 'user' as const,
         id: brandString('u-msg-coexist') as never,
-        createdAt: 1,
         source: { kind: 'user' as const },
         content: [{ type: 'text' as const, text: 'Optimize SQLite WAL openDb performance' }],
       },
