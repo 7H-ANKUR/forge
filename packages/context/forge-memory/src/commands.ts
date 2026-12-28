@@ -1,5 +1,5 @@
 /**
- * Human-facing `/memory` and `/index` slash commands backed by the shared FORGE memory & code-graph services.
+ * Human-facing `/memory` and `/graph` slash commands backed by the shared FORGE memory & code-graph services.
  * @module @deepseek-ai/dsh-forge-memory
  */
 
@@ -36,12 +36,12 @@ export interface MemoryCommandsBackend {
 
 const MEMORY_USAGE = [
   'Usage:',
-  '  /memory                        Show project memory summary & validity counts',
-  '  /memory list [semantic|decision|episode|stale]  List memories',
-  '  /memory search <query>         Search memories via FTS5 + code graph',
-  '  /memory remember <type> <title> | <content>     Save a user memory note',
-  '  /memory forget <id>            Permanently forget one memory',
-  '  /memory check                  Re-check all memory evidence against live files/git',
+  '  /memory                                  Show project memory summary & validity counts',
+  '  /memory list [semantic|decision|episode|stale]  List saved memories',
+  '  /memory search <query>                   Search memories via FTS5 + code graph',
+  '  /memory save <type> <title> | <content>  Save a project memory note (alias: remember)',
+  '  /memory forget <id>                      Permanently forget one memory',
+  '  /memory check                            Re-check memory evidence against live files/git',
 ].join('\n')
 
 function resolveInvocationRoot(ctx: Context, invocation: CommandInvocation): string | null {
@@ -63,13 +63,13 @@ function fail(text: string): CommandResult {
   return { kind: 'error', text }
 }
 
-/** Register `/memory` and `/index` slash commands on `ctx.commands`. */
+/** Register `/memory` and `/graph` slash commands on `ctx.commands`. */
 export function registerForgeMemoryCommands(ctx: Context, backend: MemoryCommandsBackend): () => void {
   const memoryDispose = ctx.commands.register({
     definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-forge-memory/memory'),
     name: 'memory',
-    description: 'Inspect, search, add, verify, or forget persistent FORGE project memories.',
-    input: { hint: '[overview|list|search|remember|forget|check]', attachments: false },
+    description: 'Save, search, inspect, or verify persistent project memory.',
+    input: { hint: '[list|search|save|forget|check]', attachments: false },
     handler: async (invocation): Promise<CommandResult> => {
       if (invocation.attachments.length > 0) {
         return fail('/memory does not accept attachments.')
@@ -128,17 +128,17 @@ export function registerForgeMemoryCommands(ctx: Context, backend: MemoryCommand
         )
       }
 
-      if (sub === 'remember') {
+      if (sub === 'remember' || sub === 'save') {
         const parts = rest.split(/\s+/, 2)
         const memType = parts[0] ?? ''
         if (memType !== 'semantic' && memType !== 'decision' && memType !== 'episode') {
-          return fail('Usage: /memory remember <semantic|decision|episode> <title> | <content>')
+          return fail('Usage: /memory save <semantic|decision|episode> <title> | <content>')
         }
         const afterType = rest.slice(memType.length).trim()
         const pipeIdx = afterType.indexOf('|')
         const title = (pipeIdx === -1 ? afterType : afterType.slice(0, pipeIdx)).trim()
         const content = (pipeIdx === -1 ? afterType : afterType.slice(pipeIdx + 1)).trim()
-        if (!title || !content) return fail('Usage: /memory remember <semantic|decision|episode> <title> | <content>')
+        if (!title || !content) return fail('Usage: /memory save <semantic|decision|episode> <title> | <content>')
         const saved = await backend.remember(rootDir, {
           memoryType: memType,
           title,
@@ -152,27 +152,28 @@ export function registerForgeMemoryCommands(ctx: Context, backend: MemoryCommand
     },
   })
 
-  const indexDispose = ctx.commands.register({
-    definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-forge-memory/index'),
-    name: 'index',
-    description: 'Incrementally index (or force rebuild) the active project code graph.',
-    input: { hint: '[--force|rebuild]', attachments: false },
+  const graphDispose = ctx.commands.register({
+    definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-forge-memory/graph'),
+    name: 'graph',
+    description: 'Build or update the codebase knowledge graph for AI context.',
+    input: { hint: '[build|rebuild]', attachments: false },
     handler: async (invocation): Promise<CommandResult> => {
       if (invocation.attachments.length > 0) {
-        return fail('/index does not accept attachments.')
+        return fail('/graph does not accept attachments.')
       }
       const rootDir = resolveInvocationRoot(ctx, invocation)
-      if (!rootDir) return fail('No active project workspace directory found for /index.')
-      const force = invocation.rawInput.trim() === '--force' || invocation.rawInput.trim() === 'rebuild'
+      if (!rootDir) return fail('No active project workspace directory found for /graph.')
+      const arg = invocation.rawInput.trim().toLowerCase()
+      const force = arg === '--force' || arg === 'rebuild' || arg === 'full'
       const summary = await backend.indexProject(rootDir, force)
       return ok(
-        `Code graph indexed in ${summary.durationMs} ms — scanned: ${summary.filesScanned}, added: ${summary.filesAdded}, modified: ${summary.filesModified}, renamed: ${summary.filesRenamed}, deleted: ${summary.filesDeleted}.`,
+        `Code graph updated in ${summary.durationMs} ms — scanned: ${summary.filesScanned}, added: ${summary.filesAdded}, modified: ${summary.filesModified}, renamed: ${summary.filesRenamed}, deleted: ${summary.filesDeleted}.`,
       )
     },
   })
 
   return () => {
     memoryDispose()
-    indexDispose()
+    graphDispose()
   }
 }

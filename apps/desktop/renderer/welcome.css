@@ -1,21 +1,30 @@
 @import url('./assets/window-material.css');
 
-/* FORGE native onboarding surface — dark-first charcoal/graphite palette with restrained orange accents. */
+/* FORGE native onboarding surface — Stitch obsidian-charcoal + warm-copper atmospheric shell. */
 body {
   color-scheme: dark light;
-  --forge-bg-base: #14161a;
-  --forge-bg-elevated: #1d2026;
-  --forge-bg-surface: #242830;
-  --forge-text-primary: #ffffff;
-  --forge-text-secondary: #8b95a1;
-  --forge-accent: #ff6a1a;
-  --forge-accent-hover: #ff8a33;
-  --forge-border: rgba(255, 255, 255, 0.1);
-  --forge-border-strong: rgba(255, 255, 255, 0.18);
+  --forge-bg-base: #111112;
+  --forge-bg-elevated: #171719;
+  --forge-bg-surface: #1e1e21;
+  --forge-bg-high: #27272b;
+  --forge-text-primary: #f4f2ee;
+  --forge-text-secondary: #8c8c94;
+  --forge-primary-btn: #f4f2ee;
+  --forge-primary-btn-hover: #e2dfd9;
+  --forge-primary-btn-ink: #111112;
+  --forge-accent: #d97736;
+  --forge-accent-hover: #e28b4e;
+  --forge-border: #26262b;
+  --forge-border-strong: #3a3a40;
   --forge-error: #f25a5a;
   --forge-success: #22c55e;
   --welcome-tint: var(--forge-bg-base);
-  --dsw-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --forge-backdrop:
+    radial-gradient(ellipse 46% 52% at 6% 32%, rgba(196, 94, 34, 0.22) 0%, rgba(145, 62, 18, 0.08) 45%, transparent 78%),
+    radial-gradient(ellipse 44% 48% at 96% 42%, rgba(204, 102, 38, 0.20) 0%, rgba(140, 58, 18, 0.07) 48%, transparent 78%),
+    radial-gradient(ellipse 46% 38% at 86% 96%, rgba(178, 82, 26, 0.16) 0%, transparent 72%),
+    linear-gradient(165deg, #130e0b 0%, #0d0c0b 48%, #0e0d0c 100%);
+  --dsw-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 @media (prefers-color-scheme: light) {
@@ -23,10 +32,15 @@ body {
     --forge-bg-base: #ffffff;
     --forge-bg-elevated: #f5f6f8;
     --forge-bg-surface: #ebedf0;
-    --forge-text-primary: #14161a;
-    --forge-text-secondary: #5c6570;
-    --forge-border: rgba(20, 22, 26, 0.1);
-    --forge-border-strong: rgba(20, 22, 26, 0.2);
+    --forge-bg-high: #e2e5ea;
+    --forge-text-primary: #0f1115;
+    --forge-text-secondary: #61666b;
+    --forge-primary-btn: #111112;
+    --forge-primary-btn-hover: #27272b;
+    --forge-primary-btn-ink: #ffffff;
+    --forge-border: #e5e7eb;
+    --forge-border-strong: #d0d5dd;
+    --forge-backdrop: #ffffff;
   }
 }
 
@@ -55,15 +69,41 @@ body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--forge-bg-base);
+  background: var(--forge-backdrop);
   color: var(--forge-text-primary);
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 
 .titlebar {
-  flex: 0 0 36px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
   app-region: drag;
+}
+
+.step-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  app-region: no-drag;
+}
+
+.step-tab {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--forge-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.step-tab[data-active='true'] {
+  background: var(--forge-bg-high);
+  color: var(--forge-text-primary);
 }
 
 .welcome {
@@ -73,19 +113,41 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 44px 36px;
-  gap: 24px;
+  padding: 12px 44px 24px;
+  gap: 20px;
+}
+
+.brand-tile {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  background: rgba(23, 23, 25, 0.88);
+  border: 1px solid var(--forge-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.brand-tile[data-compact='true'] {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
 }
 
 .brand {
   display: block;
   flex: none;
-  width: 384px;
-  max-width: 100%;
-  height: 96px;
+  width: 52px;
+  height: 52px;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.brand-tile[data-compact='true'] .brand {
+  width: 36px;
+  height: 36px;
 }
 
 .tagline {
@@ -122,10 +184,52 @@ body {
 
 .actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
-  width: 280px;
+  width: auto;
   app-region: no-drag;
+}
+
+.reassurance-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(23, 23, 25, 0.78);
+  border: 1px solid var(--forge-border);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--forge-text-secondary);
+}
+
+.reassurance-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--forge-success);
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
+}
+
+.welcome-footer {
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--forge-text-secondary);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .actions-row {
@@ -164,22 +268,24 @@ select:focus-visible {
 }
 
 .primary {
-  background: var(--forge-accent);
-  color: #ffffff;
+  background: var(--forge-primary-btn);
+  color: var(--forge-primary-btn-ink);
+  border-radius: 12px;
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--forge-accent-hover);
+  background: var(--forge-primary-btn-hover);
 }
 
 .secondary {
-  background: var(--forge-bg-elevated);
+  background: var(--forge-bg-surface);
   border-color: var(--forge-border-strong);
   color: var(--forge-text-primary);
+  border-radius: 12px;
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--forge-bg-surface);
+  background: var(--forge-bg-high);
 }
 
 .ghost-link {

@@ -30,9 +30,9 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--dsw-alias-settings-card-fill);
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l2);
 }
 
 .panelRow {
@@ -78,7 +78,7 @@
   font-size: 12px;
   line-height: 16px;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   border: 0.5px solid var(--dsw-alias-border-l3);
   background: transparent;
   color: var(--dsw-alias-label-secondary);
@@ -92,8 +92,8 @@
 
 .filterChipActive {
   color: var(--dsw-alias-label-primary);
-  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, transparent);
-  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);
+  border-color: var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-interactive-bg-active);
 }
 
 .list {
@@ -105,9 +105,9 @@
 .cardWrap {
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
-  background: var(--dsw-alias-settings-card-fill);
-  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l2);
   transition: border-color 120ms ease;
 }
 
@@ -245,7 +245,7 @@
 }
 
 button.skillSwitch {
-  border: 1px solid var(--dsw-alias-border-l2);
+  border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-state-idle-primary);
 }
 
@@ -269,8 +269,8 @@ button.skillSwitch[aria-checked='false'] > span {
   padding: 12px 13px;
   border-top: 0.5px solid var(--dsw-alias-settings-card-stroke);
   background: var(--dsw-alias-bg-module-platform);
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
+  border-bottom-left-radius: var(--dsw-radius-md);
+  border-bottom-right-radius: var(--dsw-radius-md);
 }
 
 .metaGrid {
@@ -294,7 +294,7 @@ button.skillSwitch[aria-checked='false'] > span {
   padding: 10px;
   max-height: 220px;
   overflow: auto;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   border: 0.5px solid var(--dsw-alias-border-l3);
   background: var(--dsw-alias-settings-card-fill);
   color: var(--dsw-alias-label-primary);
@@ -316,7 +316,7 @@ button.skillSwitch[aria-checked='false'] > span {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   border: 0.5px solid var(--dsw-alias-border-l3);
   background: var(--dsw-alias-bg-module-platform);
 }
@@ -326,7 +326,7 @@ button.skillSwitch[aria-checked='false'] > span {
   line-height: 16px;
   height: 26px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   border: 0.5px solid var(--dsw-alias-border-l3);
   background: var(--dsw-alias-settings-card-fill);
   color: var(--dsw-alias-label-primary);

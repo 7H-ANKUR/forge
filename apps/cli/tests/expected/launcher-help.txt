@@ -3,12 +3,16 @@
 Local-first AI agent workspace & runtime launcher
 
 Usage: forge [--profile] <name> [options] [app-args...]
+       forge serve [--host <host>] [--port <port>] [--allow-public]
+       forge status [--project <dir>] [--json]
+       forge run "<task>" [--project <dir>] [--model <model>] [--json]
+       forge memory <status|list|search|show|add|forget> [options]
        forge provider <list|add|test|set-default|remove> [options]
-       forge skills <subcommand> [options]
+       forge skills <status|list|search|info|mode|install|sync|...> [options]
        forge plugin --profile <name> <pnpm-args...>
 
-forge: boot a FORGE profile or manage local-first AI providers, skills, and
-plugins.
+forge: boot a FORGE profile or manage local-first AI providers, skills, memory,
+and plugins.
 
 Arguments:
   args                           arguments for the booted profile's app (see:
@@ -29,16 +33,24 @@ Options:
 
 Commands:
   <profile> [app-args...]   boot a profile (e.g. web, tui, headless)
+  serve [options]           start the shared local FORGE runtime server
+  status [options]          inspect local FORGE installation and runtime health
+  run "<task>" [options]    execute a task via the shared headless runtime
+  memory <subcommand>       manage persistent project memory
   provider <subcommand>     manage AI providers, credentials, and default model
   skills <subcommand>       manage Agent Skills Vault, routing mode, and trust
   plugin --profile <name>   manage a profile's plugins via pnpm
 
 Examples:
+  forge serve                               start the shared local FORGE runtime server on 127.0.0.1:3080
+  forge status --json                       inspect local FORGE installation and runtime health
+  forge run "run the tests"                 execute a task via the shared headless runtime
+  forge memory list                         list persistent project memories for the current workspace
+  forge memory search "auth"                search project memories from the terminal
   forge web                                 boot the web profile (same as: forge --profile web)
   forge provider list                       list configured AI providers and credentials
   forge provider add openai --default       connect OpenAI (stored in OS credential storage)
   forge provider test openai                verify live connectivity to a configured provider
-  forge headless "run the tests"            answer one task, print the result, and exit
   forge tui --patch ./extra.yml             boot a custom profile with one extra overlay
   forge tui --resume <session>              arguments after the launcher flags reach the app
   forge plugin --profile tui add <pkg>      install a plugin into the tui profile

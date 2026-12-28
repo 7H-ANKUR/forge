@@ -19,7 +19,7 @@
     var(--dsh-composer-dock-inset, 0px) -
     var(--dsh-composer-dock-inset, 0px)
   );
-  border-radius: var(--dsw-radius-lg, 8px);
+  border-radius: var(--dsw-radius-lg);
   border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 35%, transparent);
   background: var(--dsw-specific-menu, var(--dsw-alias-settings-card-fill));
   backdrop-filter: var(--dsw-menu-backdrop-filter);
@@ -50,6 +50,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--dsw-alias-state-business-primary);
   flex-shrink: 0;
 }
@@ -85,7 +86,7 @@
   align-items: center;
   gap: 5px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 11.5px;
   line-height: 16px;
   font-weight: 500;
@@ -99,7 +100,7 @@
   align-items: center;
   gap: 5px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 11.5px;
   line-height: 16px;
   font-weight: 500;
@@ -134,13 +135,15 @@
   opacity: 0.85;
 }
 
-.removeBtn:hover:not(:disabled) {
-  opacity: 1;
+@media (hover: hover) {
+  .removeBtn:hover:not(:disabled) {
+    opacity: 1;
+  }
 }
 
 .suggestionActionBtn {
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 11px;
   line-height: 16px;
   cursor: pointer;
@@ -151,7 +154,7 @@
 
 .suggestionDismissBtn {
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 11px;
   line-height: 16px;
   cursor: pointer;

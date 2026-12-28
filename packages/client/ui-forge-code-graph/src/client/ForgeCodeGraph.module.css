@@ -1,0 +1,339 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 12px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  flex-wrap: wrap;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modeBar {
+  padding: 12px 24px 0;
+  overflow-x: auto;
+}
+
+.graphLayout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 290px;
+  gap: 12px;
+  padding: 14px 24px 20px;
+}
+
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--forge-card-glass);
+  min-height: 0;
+  overflow: auto;
+}
+
+.canvasCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--forge-surface-glass);
+  min-height: 360px;
+  overflow: hidden;
+}
+
+.canvasToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.toolbarGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.svgWrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+
+.svgWrap:active {
+  cursor: grabbing;
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.edgeExtracted {
+  stroke: var(--dsw-alias-state-info-primary, var(--dsw-alias-border-l3));
+  stroke-width: 1.5;
+  opacity: 0.72;
+}
+
+.edgeInferred {
+  stroke: var(--dsw-alias-state-warn-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: 0.78;
+}
+
+.edgeDimmed {
+  opacity: 0.14;
+}
+
+.nodeRect {
+  fill: var(--dsw-alias-bg-layer-2);
+  stroke: var(--dsw-alias-border-l3);
+  stroke-width: 1;
+  cursor: pointer;
+}
+
+.nodeRectSelected {
+  fill: var(--dsw-alias-bg-layer-3);
+  stroke: var(--dsw-alias-state-business-primary);
+  stroke-width: 2;
+}
+
+.nodeText {
+  fill: var(--dsw-alias-label-primary);
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.nodeSubText {
+  fill: var(--dsw-alias-label-tertiary);
+  font-size: 9.5px;
+  pointer-events: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.listItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-sm);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .listItem:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.listItemActive {
+  background: var(--dsw-alias-interactive-bg-active);
+  border-color: var(--dsw-alias-state-business-primary);
+}
+
+.itemName {
+  font-size: 12.5px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.itemMeta {
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.statRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0;
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--forge-surface-glass);
+  overflow: hidden;
+}
+
+.statCell {
+  padding: 10px 12px;
+  border-right: 0.5px solid var(--dsw-alias-border-l2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.statCell:last-child {
+  border-right: none;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.statValue {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.empty {
+  padding: 28px 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.errorBanner {
+  margin: 12px 24px 0;
+  padding: 10px 14px;
+  border-radius: var(--dsw-radius-md);
+  font-size: 12.5px;
+  color: var(--dsw-alias-status-error);
+  background: color-mix(in srgb, var(--dsw-alias-status-error) 10%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-status-error) 35%, transparent);
+}
+
+.sectionHeading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.diffsLayout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 24px 20px;
+}
+
+.diffPre {
+  margin: 0;
+  padding: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.diffLineAdd {
+  display: block;
+  background: var(--dsw-alias-file-diff-added-bg);
+  color: var(--dsw-alias-label-primary);
+  padding: 0 6px;
+}
+
+.diffLineDel {
+  display: block;
+  background: var(--dsw-alias-file-diff-deleted-bg);
+  color: var(--dsw-alias-label-primary);
+  padding: 0 6px;
+}
+
+.diffLineHunk {
+  display: block;
+  color: var(--dsw-alias-state-business-primary);
+  padding: 2px 6px;
+  font-weight: 600;
+}
+
+.diffLineCtx {
+  display: block;
+  color: var(--dsw-alias-label-secondary);
+  padding: 0 6px;
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-tertiary);
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+@media (max-width: 1024px) {
+  .graphLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diffsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

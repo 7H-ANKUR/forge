@@ -136,6 +136,7 @@
     "@deepseek-ai/dsh-client-ui-forge-memory": "workspace:*",
     "@deepseek-ai/dsh-client-ui-forge-model-hub": "workspace:*",
     "@deepseek-ai/dsh-client-ui-forge-mcp-hub": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-forge-code-graph": "workspace:*",
     "@deepseek-ai/dsh-client-ui-settings-session-log": "workspace:*",
     "@deepseek-ai/dsh-client-ui-settings-shell": "workspace:*",
     "@deepseek-ai/dsh-client-ui-settings-subagent": "workspace:*",

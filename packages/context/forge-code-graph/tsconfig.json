@@ -39,6 +39,9 @@
       "path": "../../session/working-directory"
     },
     {
+      "path": "../../typert/protocol"
+    },
+    {
       "path": "../../storage/forge-memory-store"
     }
   ]

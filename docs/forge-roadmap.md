@@ -42,10 +42,14 @@ This roadmap sequences FORGE delivery into small, testable stages aligned with [
 3. Built `@deepseek-ai/dsh-client-ui-forge-model-hub` (**Model Hub**, 6 views) and `@deepseek-ai/dsh-client-ui-forge-mcp-hub` (**MCP Hub**, 5 views) inside the existing FORGE workspace using strict `--dsw-alias-*` tokens.
 4. See [forge-phase6-implementation-report.md](forge-phase6-implementation-report.md) for status distinctions, verification results, and known limitations.
 
-## Phase 7 — Desktop, Web UI, and CLI Integration
+## Phase 7 — Desktop Experience, Interactive Code Graph, Workspace Integration & CLI (Completed)
 
-1. Build `forge-plugins/api` (`@Remote` Typert services) and `forge-plugins/ui-forge` (`dsh.client` panels for Skills Manager, Memory Inspector, Code Graph Viewer, Usage Dashboard, and MCP Templates).
-2. Add optional `forge` CLI entry wrapper (`forge`, `forge serve`, `forge status`, `forge skills`, `forge memory`, `forge run`) delegating directly to the shared `dsh --profile forge` runtime so Desktop, Web, and CLI share one session and memory store.
+1. Aligned FORGE Desktop/Web surfaces to the Stitch visual language (`FORGE` obsidian & warm-copper glow tokens, removed trailing dot in `Brand.tsx`, branded HTML Startup Recovery dialog in `apps/desktop/renderer/recovery.{html,css,js}` + `apps/desktop/src/recovery-dialog.ts`, dark Stitch installer/progress backdrop in `apps/desktop/installer/window-frame.cpp`), and resolved all `ui-theme` stylesheet guard checks (`24/24` files, `186/186` tests).
+2. Added pure client-safe DTO module `packages/context/forge-code-graph/src/types.ts` (`./types`), read-only Git diffs helper `src/diffs.ts`, and 10 `@Remote` endpoints on `ForgeCodeGraphService` (`overview`, `indexWorkspace`, `findSymbols`, `deps`, `impact`, `path`, `boundaries`, `cycles`, `gitChanges`, `gitFileDiff`), all classified `owner-only` in LiveShare.
+3. Built `@deepseek-ai/dsh-client-ui-forge-code-graph` (`packages/client/ui-forge-code-graph/`) hosting the interactive SVG **Code Graph** viewer (`Overview`, `Dependencies`, `Impact`, `Symbols`, `Architecture & Cycles`, pan/zoom/fit/reset, `EXTRACTED` vs `INFERRED` provenance filtering) and read-only **Diffs** viewer, wired into `@deepseek-ai/dsh-web-app`.
+4. Added the top-center `Workspace | Code Graph | Diffs` switcher in `packages/client/ui-layout/src/client/AppFrame.tsx` (preserving active session, agent, and right sidebar state).
+5. Completed missing FORGE CLI commands (`apps/cli/src/{serve,status,memory,run}.ts`): `forge serve` (loopback default, port conflict probe), `forge status --json` (real TCP/DB/Rust checks), `forge memory` (`status`, `list`, `search`, `show`, `add`, `forget` with secret rejection and `--yes` guard), and `forge run` (headless runtime delegation preserving approval gates).
+6. Verified `oxlint` (`0/0`), `typecheck` (`5/5` gates), `build:artifacts` (`9/9` gates, `473` client artifacts), CLI smoke tests, and Phase 7 + regression unit/UI tests. Windows `.exe` installer was intentionally **not** rebuilt per user instruction. See [forge-phase7-implementation-report.md](forge-phase7-implementation-report.md).
 
 ## Phase 8 — Hardening, Security, Evaluation, and Release
 

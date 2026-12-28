@@ -12,10 +12,6 @@ const wordmarkStyle: CSSProperties = {
   alignItems: 'baseline',
 }
 
-const dotStyle: CSSProperties = {
-  color: 'var(--dsw-alias-button-info-fill)',
-}
-
 /** Props injected into {@link OfficialBrandName} from the common locale dictionary. */
 export interface OfficialBrandNameProps {
   /** Localized product wordmark supplied by `brand.localBuild`. */
@@ -27,7 +23,7 @@ export interface OfficialBrandNameProps {
  * @param props - Host-supplied mark presentation.
  * @returns the official FORGE icon artwork.
  */
-export function OfficialBrandMark({ size = 24 }: SidebarBrandMarkOwnerProps) {
+export function OfficialBrandMark({ size }: SidebarBrandMarkOwnerProps) {
   return (
     <img
       src={forgeLogoIconUrl}
@@ -50,7 +46,7 @@ export function OfficialBrandName({ brandTitle }: OfficialBrandNameProps) {
   const title = brandTitle ?? ''
   return (
     <span style={wordmarkStyle} aria-label={title}>
-      {title}<span style={dotStyle} aria-hidden="true">.</span>
+      {title}
     </span>
   )
 }

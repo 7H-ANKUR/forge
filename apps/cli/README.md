@@ -9,6 +9,10 @@ The `forge` command (also available as `dsh` for compatibility) is the sole supp
 | `forge <name>` / `forge --profile <name>` | Boot the named profile under `$DSH_HOME/profiles/<name>`. |
 | `forge --profile <name> --from-default-profile <template>` | Replace a custom profile with a fresh copy of a shipped template, then boot it. |
 | `forge --profile <name> --help` | Print the selected profile's command-line options via its mounted app plugin. |
+| `forge serve [--host <host>] [--port <port>] [--allow-public]` | Start the shared local FORGE Web/API runtime server. |
+| `forge status [--project <dir>] [--json]` | Inspect local FORGE installation and runtime health. |
+| `forge run "<task>" [--project <dir>] [--model <model>] [--json]` | Execute a FORGE agent task via the shared headless runtime. |
+| `forge memory <status\|list\|search\|show\|add\|forget>` | Manage persistent FORGE project memories from the terminal. |
 | `forge provider <list\|add\|test\|set-default\|remove>` | Manage shared AI model providers, credentials, and the default model. |
 | `forge skills <status\|list\|search\|info\|mode\|...>` | Manage the Agent Skills Vault, discovery, routing mode, and trust settings. |
 | `forge plugin --profile <name> <pnpm args>` | Manage a profile's plugins by forwarding to pnpm in the profile directory. |

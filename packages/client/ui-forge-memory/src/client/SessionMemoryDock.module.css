@@ -19,7 +19,7 @@
     var(--dsh-composer-dock-inset, 0px) -
     var(--dsh-composer-dock-inset, 0px)
   );
-  border-radius: var(--dsw-radius-lg, 8px);
+  border-radius: var(--dsw-radius-lg);
   border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--dsw-specific-menu, var(--dsw-alias-settings-card-fill));
   backdrop-filter: var(--dsw-menu-backdrop-filter);
@@ -42,6 +42,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--dsw-alias-state-business-primary);
   flex-shrink: 0;
 }
@@ -71,7 +72,7 @@
   align-items: center;
   gap: 5px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   font-size: 11px;
   line-height: 16px;
   color: var(--dsw-alias-label-primary);
@@ -80,8 +81,10 @@
   cursor: pointer;
 }
 
-.chip:hover {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, transparent);
+  }
 }
 
 .chipStale {

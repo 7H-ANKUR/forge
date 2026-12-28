@@ -61,6 +61,30 @@ interface SkillsInvocation {
   args: string[]
 }
 
+/** Start the shared local FORGE Web/API runtime server. */
+interface ServeInvocation {
+  mode: 'serve'
+  args: string[]
+}
+
+/** Inspect local FORGE installation and runtime health. */
+interface StatusInvocation {
+  mode: 'status'
+  args: string[]
+}
+
+/** Manage persistent FORGE project memories from the terminal. */
+interface MemoryInvocation {
+  mode: 'memory'
+  args: string[]
+}
+
+/** Execute a FORGE agent task through the shared headless runtime. */
+interface RunInvocation {
+  mode: 'run'
+  args: string[]
+}
+
 /**
  * {@link parseDshArgs} has already printed help, the version, or usage
  * diagnostics. The caller sets `process.exitCode` and returns so Node drains
@@ -79,6 +103,10 @@ export type DshInvocation =
   | PluginInvocation
   | ProviderInvocation
   | SkillsInvocation
+  | ServeInvocation
+  | StatusInvocation
+  | MemoryInvocation
+  | RunInvocation
   | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
@@ -108,7 +136,7 @@ function rejectElectronProfile(program: Command, profile: string): void {
 }
 
 function formatBanner(version: string): string {
-  const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR
+  const useColor = process.stdout.isTTY && !process.env.NO_COLOR
   const orange = (text: string): string => (useColor ? `\x1b[38;5;208m${text}\x1b[0m` : text)
   const bold = (text: string): string => (useColor ? `\x1b[1m${text}\x1b[0m` : text)
   const dim = (text: string): string => (useColor ? `\x1b[2m${text}\x1b[0m` : text)
@@ -118,6 +146,10 @@ function formatBanner(version: string): string {
 const HELP_COMMANDS = `
 Commands:
   <profile> [app-args...]   boot a profile (e.g. web, tui, headless)
+  serve [options]           start the shared local FORGE runtime server
+  status [options]          inspect local FORGE installation and runtime health
+  run "<task>" [options]    execute a task via the shared headless runtime
+  memory <subcommand>       manage persistent project memory
   provider <subcommand>     manage AI providers, credentials, and default model
   skills <subcommand>       manage Agent Skills Vault, routing mode, and trust
   plugin --profile <name>   manage a profile's plugins via pnpm
@@ -126,17 +158,20 @@ Commands:
 /** The launcher's own help text; each app prints its own. */
 const HELP_EXAMPLES = `
 Examples:
+  forge serve                               start the shared local FORGE runtime server on 127.0.0.1:3080
+  forge status --json                       inspect local FORGE installation and runtime health
+  forge run "run the tests"                 execute a task via the shared headless runtime
+  forge memory list                         list persistent project memories for the current workspace
+  forge memory search "auth"                search project memories from the terminal
   forge web                                 boot the web profile (same as: forge --profile web)
   forge provider list                       list configured AI providers and credentials
   forge provider add openai --default       connect OpenAI (stored in OS credential storage)
   forge provider test openai                verify live connectivity to a configured provider
-  forge headless "run the tests"            answer one task, print the result, and exit
   forge tui --patch ./extra.yml             boot a custom profile with one extra overlay
   forge tui --resume <session>              arguments after the launcher flags reach the app
   forge plugin --profile tui add <pkg>      install a plugin into the tui profile
   forge skills status                       show FORGE skills vault and routing status
-  forge skills list                         list installed skills
-`
+  forge skills list                         list installed skills`
 
 /**
  * Resolve a boot or dump invocation from the launcher flags and the leftover
@@ -191,8 +226,8 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
   program
     .name('forge')
     .version(version, '-V, --version', 'output the version number')
-    .usage('[--profile] <name> [options] [app-args...]\n       forge provider <list|add|test|set-default|remove> [options]\n       forge skills <subcommand> [options]\n       forge plugin --profile <name> <pnpm-args...>')
-    .description('forge: boot a FORGE profile or manage local-first AI providers, skills, and plugins.')
+    .usage('[--profile] <name> [options] [app-args...]\n       forge serve [--host <host>] [--port <port>] [--allow-public]\n       forge status [--project <dir>] [--json]\n       forge run "<task>" [--project <dir>] [--model <model>] [--json]\n       forge memory <status|list|search|show|add|forget> [options]\n       forge provider <list|add|test|set-default|remove> [options]\n       forge skills <status|list|search|info|mode|install|sync|...> [options]\n       forge plugin --profile <name> <pnpm-args...>')
+    .description('forge: boot a FORGE profile or manage local-first AI providers, skills, memory, and plugins.')
     .addHelpText('before', () => formatBanner(version))
     .addHelpText('after', `${HELP_COMMANDS}${HELP_EXAMPLES}`)
     .exitOverride()
@@ -266,8 +301,29 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
       })
   }
 
+  for (const [cmd, desc, mode] of [
+    ['serve', 'start the shared local FORGE runtime server', 'serve'],
+    ['status', 'show local FORGE installation and runtime health', 'status'],
+    ['memory', 'manage persistent project memory (list, search, show, add, forget, status)', 'memory'],
+    ['run', 'execute a FORGE agent task via the shared headless runtime', 'run'],
+  ] as const) {
+    if (first === cmd) {
+      program
+        .command(cmd)
+        .description(desc)
+        .helpOption(false)
+        .passThroughOptions()
+        .allowUnknownOption()
+        .argument('[args...]', `${cmd} arguments`)
+        .action((args: string[]) => {
+          resolved = { mode, args }
+        })
+    }
+  }
+
   try {
-    const expanded = first !== undefined && !first.startsWith('-') && first !== 'plugin' && first !== 'provider' && first !== 'skills'
+    const reserved = new Set(['plugin', 'provider', 'skills', 'serve', 'status', 'memory', 'run'])
+    const expanded = first !== undefined && !first.startsWith('-') && !reserved.has(first)
       ? ['--profile', ...argv]
       : argv
     program.parse(expanded, { from: 'user' })

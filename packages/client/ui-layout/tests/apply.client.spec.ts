@@ -257,6 +257,24 @@ describe('ui-layout client apply', () => {
     expect(listener).not.toHaveBeenCalled()
   })
 
+  it('memoizes mainPanelKeys snapshots so useSyncExternalStore never loops', async () => {
+    const { ctx, slots } = await bench()
+    const fiber = ctx.plugin({ inject: [...inject], apply })
+    await fiber.await()
+    const entry = slots.entries('root')[0]
+    if (entry?.inject === undefined) throw new Error('the root entry must inject mainPanelKeys')
+    const source = (entry.inject() as unknown as { hooks: { mainPanelKeys: HostObservable<readonly string[]> } }).hooks.mainPanelKeys
+    const first = source.getSnapshot()
+    const second = source.getSnapshot()
+    expect(Object.is(first, second)).toBe(true)
+    const dispose = slots.register({ name: 'main', key: 'forge-code-graph' }, () => null)
+    const third = source.getSnapshot()
+    expect(third).toEqual(['forge-code-graph'])
+    expect(Object.is(third, source.getSnapshot())).toBe(true)
+    dispose()
+    await fiber.dispose()
+  })
+
   it('teardown unwinds the service, the root registration, and the child declarations', async () => {
     const { ctx, slots, rendererHost } = await bench()
     const fiber = ctx.plugin({ inject: [...inject], apply })

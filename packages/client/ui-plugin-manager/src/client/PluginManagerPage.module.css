@@ -111,7 +111,8 @@
   width: calc(100cqw + 2 * var(--plugin-page-inset));
   margin-inline: 0;
   padding-inline: var(--plugin-market-inset) 16px;
-  background: var(--dsw-alias-bg-base);
+  background: var(--forge-surface-glass);
+  backdrop-filter: blur(12px);
   border-bottom: 0.5px solid var(--dsw-alias-border-l3);
 }
 

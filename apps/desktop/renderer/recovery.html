@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:">
+    <title>FORGE — Runtime Recovery</title>
+    <link rel="stylesheet" href="recovery.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="18" height="18" fill="none">
+            <path d="M12 52 L30 46 H82 V58 H66 L62 70 H72 V82 H34 V70 H44 L40 58 H30 Z" fill="#D97736"/>
+            <path d="M62 14 L65.6 23.4 L75 27 L65.6 30.6 L62 40 L58.4 30.6 L49 27 L58.4 23.4 Z" fill="#D4A74A"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">FORGE</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Runtime Recovery</span>
+      </div>
+    </header>
+    <main class="stage">
+      <section class="card" role="alertdialog" aria-modal="true" aria-labelledby="rec-title" aria-describedby="rec-message">
+        <div class="card-head">
+          <div class="alert-icon" aria-hidden="true">!</div>
+          <div class="head-copy">
+            <h1 id="rec-title">FORGE could not start cleanly</h1>
+            <p id="rec-message" class="subtitle"></p>
+          </div>
+        </div>
+        <div class="diag-box">
+          <div class="diag-label">Diagnostic details</div>
+          <pre id="rec-detail" class="diag-content" tabindex="0"></pre>
+        </div>
+        <footer id="rec-actions" class="actions"></footer>
+      </section>
+    </main>
+    <script src="recovery.js"></script>
+  </body>
+</html>

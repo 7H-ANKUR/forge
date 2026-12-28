@@ -163,7 +163,7 @@ export interface ProviderCliDependencies {
   readonly promptSecret?: (promptText: string) => Promise<string>
 }
 
-async function createCliCredentials(home: string, keyringBackend?: KeyringBackend): Promise<CliCredentials> {
+export async function createCliCredentials(home: string, keyringBackend?: KeyringBackend): Promise<CliCredentials> {
   const ctx = new Context()
   const fiber = await ctx.plugin(LocalCredentialProvider, {
     path: join(home, '.credentials.yaml'),
@@ -240,7 +240,7 @@ function mergedProfileState(home: string): {
       if (row.id === 'llm-pi-ai' && isPlainObject(row.config) && isPlainObject(row.config['providers'])) {
         for (const [key, value] of Object.entries(row.config['providers'])) {
           if (value === null) {
-            delete piAiProviders[key]
+            Reflect.deleteProperty(piAiProviders, key)
           } else if (isPlainObject(value)) {
             piAiProviders[key] = { ...piAiProviders[key], ...value }
           }
@@ -450,7 +450,8 @@ export async function runProviderCli(
 ): Promise<number> {
   const home = deps.home ?? resolveDshHome()
   const ownedCredentials = deps.credentials === undefined ? await createCliCredentials(home, deps.keyringBackend) : undefined
-  const credentials = deps.credentials ?? ownedCredentials!
+  const credentials = deps.credentials ?? ownedCredentials
+  if (credentials === undefined) throw new Error('CLI credentials could not be initialized.')
   const fetchImpl = deps.fetchImpl ?? fetch
   const stdout = deps.stdout ?? process.stdout
   const stderr = deps.stderr ?? process.stderr
@@ -483,8 +484,8 @@ async function executeProviderCli(
     .description('Manage FORGE AI model providers (shared between Desktop and CLI, keys stored in OS keyring).')
     .exitOverride()
     .configureOutput({
-      writeOut: str => { stdout.write(str) },
-      writeErr: str => { stderr.write(str) },
+      writeOut: (str) => { stdout.write(str) },
+      writeErr: (str) => { stderr.write(str) },
     })
 
   program
@@ -755,7 +756,7 @@ async function executeProviderCli(
         } else {
           const row = rows.find(entry => entry.id === 'llm-pi-ai')
           if (row !== undefined && isPlainObject(row.config) && isPlainObject(row.config['providers'])) {
-            delete row.config['providers'][routeId]
+            Reflect.deleteProperty(row.config['providers'], routeId)
           }
         }
         const defRow = rows.find(entry => entry.id === 'agent-default-model')

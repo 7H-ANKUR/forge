@@ -47,6 +47,7 @@ import { prepareDesktopUpdateWindow } from './update-window.ts'
 import { DesktopCommandManager } from './command-management.ts'
 import { serveWebDocument, forwardWebRequest, removeLegacyHostCookies } from './web-document.ts'
 import { DesktopFatalRecovery } from './fatal-recovery.ts'
+import { showBrandedRecoveryDialog } from './recovery-dialog.ts'
 import { pruneCrashReports, RendererConsoleTail, writeCrashReport, type CrashReportSource } from './crash-report.ts'
 import { OperationJournal } from './operation-journal.ts'
 import { runOperationReportJob, type OperationReportJobResult } from './operation-report-job.ts'
@@ -121,7 +122,7 @@ function quitWithoutConfirmation(): void {
 }
 const recovery = new DesktopFatalRecovery({
   messages: () => currentDesktopLocale().messages,
-  show: options => dialog.showMessageBox(options),
+  show: options => showBrandedRecoveryDialog(options, () => dialog.showMessageBox(options)),
   stop: () => { shuttingDown = true; return stopForRecovery() },
   disablePlugins: async () => {
     const manager = new DesktopProjectManager(resolveDesktopPaths(), runtimeResources())
@@ -856,7 +857,6 @@ async function main(): Promise<void> {
     // A confirmation on a hidden window would go unseen, so it waits for the next show; the mandatory
     // flow keeps its own taskbar and Dock attention instead.
     if (!isMandatory()) await windowShown()
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- A quit can begin while the show is awaited.
     if (quitting) return state
     return updates.install(version, revision)
   }
@@ -1663,7 +1663,7 @@ async function main(): Promise<void> {
           return { ok: true }
         },
         skip: async () => {
-          await welcomeBackend?.markOnboardingCompleted?.()
+          await welcomeBackend?.markOnboardingCompleted()
           await enterWorkspace()
         },
       })

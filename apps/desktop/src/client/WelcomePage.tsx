@@ -39,7 +39,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
   const mounted = useRef(true)
   const keyInputRef = useRef<HTMLInputElement>(null)
 
-  const selectedSpec = FORGE_ONBOARDING_PROVIDERS.find(p => p.id === selectedId) ?? FORGE_ONBOARDING_PROVIDERS[0]!
+  const selectedSpec = FORGE_ONBOARDING_PROVIDERS.find(p => p.id === selectedId) ?? FORGE_ONBOARDING_PROVIDERS[0]
   const selectedStatus = statuses.find(s => s.id === selectedId)
 
   useEffect(() => {
@@ -96,8 +96,9 @@ export function Welcome({ api }: { api: WelcomeApi }) {
         return
       }
       setDiscoveredModels(result.models)
-      if (result.models.length > 0 && (!modelId.trim() || result.models.every(item => item.id !== modelId.trim()))) {
-        setModelId(result.models[0]!.id)
+      const firstModel = result.models[0]
+      if (firstModel !== undefined && (!modelId.trim() || result.models.every(item => item.id !== modelId.trim()))) {
+        setModelId(firstModel.id)
       }
       setBanner({
         kind: 'success',
@@ -161,9 +162,36 @@ export function Welcome({ api }: { api: WelcomeApi }) {
 
   return (
     <>
-      <div className="titlebar" aria-hidden="true" />
+      <header className="titlebar" aria-label="Onboarding progress">
+        <div className="step-tabs" role="tablist" aria-label="Onboarding step">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={page === 'welcome'}
+            className="step-tab"
+            data-active={page === 'welcome' ? 'true' : 'false'}
+            disabled={busy}
+            onClick={() => { setPage('welcome'); setBanner(null) }}
+          >
+            1. Welcome
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={page === 'providers'}
+            className="step-tab"
+            data-active={page === 'providers' ? 'true' : 'false'}
+            disabled={busy}
+            onClick={() => { setPage('providers'); setBanner(null) }}
+          >
+            2. Connect Provider
+          </button>
+        </div>
+      </header>
       <main className="welcome" aria-labelledby={page === 'welcome' ? 'welcome-heading' : 'providers-heading'}>
-        <img className="brand" src="assets/welcome-brand.svg" alt={m.welcomeBrand} width="384" height="96" />
+        <div className="brand-tile" data-compact={page === 'providers' ? 'true' : 'false'}>
+          <img className="brand" src="assets/welcome-brand.svg" alt={m.welcomeBrand} width="52" height="52" />
+        </div>
 
         {page === 'welcome' ? (
           <>
@@ -193,6 +221,10 @@ export function Welcome({ api }: { api: WelcomeApi }) {
               >
                 Explore FORGE
               </button>
+            </div>
+            <div className="reassurance-card" role="note">
+              <span className="reassurance-icon" aria-hidden="true">✓</span>
+              <span>Files, Terminal, Skills, and Memory work immediately without an account.</span>
             </div>
           </>
         ) : (
@@ -246,7 +278,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
               <div className="field-row">
                 <div className="field">
                   <label htmlFor="provider-key">
-                    API Key {!selectedSpec.requiresApiKey ? '(Optional)' : ''}
+                    API Key {selectedSpec?.requiresApiKey === false ? '(Optional)' : ''}
                   </label>
                   <input
                     ref={keyInputRef}
@@ -256,7 +288,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
                     spellCheck={false}
                     disabled={busy}
                     value={apiKey}
-                    placeholder={selectedStatus?.maskedKey ?? (selectedSpec.requiresApiKey ? 'Paste API key' : 'Optional for local endpoint')}
+                    placeholder={selectedStatus?.maskedKey ?? (selectedSpec?.requiresApiKey === false ? 'Optional for local endpoint' : 'Paste API key')}
                     onChange={(e) => { setApiKey(e.target.value); setBanner(null) }}
                   />
                 </div>
@@ -268,7 +300,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
                     spellCheck={false}
                     disabled={busy}
                     value={baseURL}
-                    placeholder={selectedSpec.defaultBaseURL || 'https://api.example.com/v1'}
+                    placeholder={selectedSpec?.defaultBaseURL || 'https://api.example.com/v1'}
                     onChange={(e) => { setBaseURL(e.target.value); setBanner(null) }}
                   />
                 </div>
@@ -289,7 +321,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
                       id="provider-model"
                       value={modelId}
                       disabled={busy}
-                      placeholder={selectedSpec.defaultModel || 'Enter model id'}
+                      placeholder={selectedSpec?.defaultModel || 'Enter model id'}
                       onChange={(e) => { setModelId(e.target.value) }}
                     />
                   )}
@@ -347,6 +379,10 @@ export function Welcome({ api }: { api: WelcomeApi }) {
           </form>
         )}
       </main>
+      <footer className="welcome-footer">
+        <span>Local-first runtime · No cloud signup required</span>
+        <span>FORGE Desktop</span>
+      </footer>
     </>
   )
 }

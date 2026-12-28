@@ -28,12 +28,15 @@
   --dsh-windows-content-radius: 16px;
   box-sizing: border-box;
   padding-top: var(--dsh-windows-titlebar-height);
-  background: var(--dsw-specific-sidebar-fill);
+  background: var(--forge-shell-backdrop);
 }
 
 :global([data-windows-titlebar]) .centerCol {
-  background: var(--dsw-alias-bg-base);
-  border-radius: var(--dsh-windows-content-radius) 0 0 0;
+  margin: 0 8px 8px 0;
+  background: var(--forge-stage-glow), var(--forge-inset-bg);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsh-windows-content-radius);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   corner-shape: round;
 }
 
@@ -42,12 +45,31 @@
   position: absolute;
   inset: 0 0 auto;
   height: var(--dsh-windows-titlebar-height);
-  background: var(--dsw-specific-sidebar-fill);
+  background: transparent;
   -webkit-app-region: drag;
 }
 
 :global([data-windows-titlebar]) .sidebarCol {
+  background: transparent;
   border-right: none;
+}
+
+/* Web / Linux dark mode shares the Stitch obsidian shell with warm-copper cloud glow. */
+:global(html:not([data-platform='darwin']) body[data-ds-dark-theme]) .frame {
+  background: var(--forge-shell-backdrop);
+}
+
+:global(html:not([data-platform='darwin']) body[data-ds-dark-theme]) .sidebarCol {
+  background: transparent;
+  border-right: none;
+}
+
+:global(html:not([data-platform='darwin']) body[data-ds-dark-theme]) .centerCol {
+  margin: 8px 8px 8px 0;
+  background: var(--forge-stage-glow), var(--forge-inset-bg);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -404,4 +426,55 @@
 
 .overlayLayer > * {
   pointer-events: auto;
+}
+
+/* Top-center Workspace | Code Graph | Diffs pill switcher (Stitch desktop chrome).
+   Uses no-drag so clicks remain interactive inside the Windows caption strip. */
+.workspaceSwitcher {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9999px;
+  corner-shape: round;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--forge-surface-glass);
+  -webkit-app-region: no-drag;
+}
+
+:global([data-windows-titlebar]) .workspaceSwitcher {
+  top: calc((var(--dsh-windows-titlebar-height) - 26px) / 2);
+}
+
+.switcherBtn {
+  height: 22px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 9999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-app-region: no-drag;
+}
+
+@media (hover: hover) {
+  .switcherBtn:hover {
+    color: var(--dsw-alias-label-primary);
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.switcherBtnActive {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-interactive-bg-active);
 }
