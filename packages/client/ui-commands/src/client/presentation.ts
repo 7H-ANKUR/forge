@@ -2,8 +2,8 @@
 import type { ComponentType } from 'react'
 import type { InputTriggerCandidate } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
 import {
-  IconCompactOutlineRegular, IconDownloadOutlineRegular,
-  IconGoalOutlineRegular, IconPaperPlaneOutlineRegular, IconPlanOutlineRegular,
+  IconBranchOutlineRegular, IconCompactOutlineRegular, IconDownloadOutlineRegular,
+  IconGoalOutlineRegular, IconLayersOutlineRegular, IconPaperPlaneOutlineRegular, IconPlanOutlineRegular,
   PermissionIconFullAccessRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -18,7 +18,7 @@ export type MenuSection = 'add' | 'commands'
 /** Row names per section, highest usage first; rows outside both lists close the Commands section in catalog order. */
 const SECTION_ROWS: Readonly<Record<MenuSection, readonly string[]>> = {
   add: ['file', 'goal', 'plan', 'feedback'],
-  commands: ['skills', 'compact', 'permission', 'model', 'export'],
+  commands: ['graph', 'memory', 'skills', 'compact', 'permission', 'model', 'export'],
 }
 
 /** The dictionary keys and glyph of one built-in Host command's client face. */
@@ -47,17 +47,33 @@ const HOST_FACES: ReadonlyMap<BuiltinCommandName, HostFace> = new Map([
   hostFace('export', IconDownloadOutlineRegular),
 ])
 
+/** Core FORGE command faces shown in the top Commands section with product icons. */
+const FORGE_FACES: ReadonlyMap<string, Pick<InputTriggerCandidate, 'label' | 'description' | 'icon'>> = new Map([
+  ['graph', {
+    label: 'Graph',
+    description: 'Build or update the codebase knowledge graph for AI context',
+    icon: IconBranchOutlineRegular,
+  }],
+  ['memory', {
+    label: 'Memory',
+    description: 'Save, search, inspect, or verify persistent project memory',
+    icon: IconLayersOutlineRegular,
+  }],
+])
+
 /**
  * The localized menu face of a catalog row.
  * @param descriptor - effective Host command descriptor.
  * @param t - the `command` namespace translator.
- * @returns title, description, and glyph for a built-in command; undefined
+ * @returns title, description, and glyph for a built-in or core FORGE command; undefined
  * for any other row, which keeps its catalog description.
  */
 export function builtinRowFace(
   descriptor: CommandDescriptor,
   t: TranslateNS<'command'>,
 ): Pick<InputTriggerCandidate, 'label' | 'description' | 'icon'> | undefined {
+  const forgeFace = FORGE_FACES.get(descriptor.name)
+  if (forgeFace !== undefined) return forgeFace
   const name = builtinCommandName(descriptor)
   const face = name === undefined ? undefined : HOST_FACES.get(name)
   return face === undefined ? undefined : { label: t(face.label), description: t(face.description), icon: face.icon }

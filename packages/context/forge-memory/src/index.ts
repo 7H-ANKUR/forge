@@ -42,6 +42,7 @@ import type {
   StaleRecheckResultDto,
 } from './types.ts'
 
+export { containsMemorySecret, redactMemorySecrets } from './secrets.ts'
 export type * from './types.ts'
 
 declare module '@deepseek-ai/cordis' {

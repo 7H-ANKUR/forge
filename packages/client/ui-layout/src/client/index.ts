@@ -193,6 +193,19 @@ export function apply(ctx: ClientContext): void {
       getSnapshot: () => ctx.slots.entries('sidebar').length > 0,
       subscribe: listener => ctx.slots.subscribe('sidebar', listener),
     }
+    let cachedMainPanelKeys: readonly string[] = []
+    const mainPanelKeys: HostObservable<readonly string[]> = {
+      getSnapshot: () => {
+        const next = ctx.slots.entries('main').flatMap(entry =>
+          entry.options.key === undefined ? [] : [entry.options.key])
+        if (next.length === cachedMainPanelKeys.length && next.every((key, i) => key === cachedMainPanelKeys[i])) {
+          return cachedMainPanelKeys
+        }
+        cachedMainPanelKeys = next
+        return cachedMainPanelKeys
+      },
+      subscribe: listener => ctx.slots.subscribe('main', listener),
+    }
     const layout = new LayoutController(instance.actions, id =>
       ctx.slots.entries('main').some(entry => entry.options.key === id), panelInfo)
     const disposePanelInfo = ctx.slots.provideRoot({ hooks: { panelInfo: layout.panelInfo } })
@@ -209,7 +222,12 @@ export function apply(ctx: ClientContext): void {
         'shell.leading': { kind: 'single', scope: 'root' },
       },
       store,
-      inject: (): AppFrameInjected => ({ hooks: { foldedLandscape, sidebarOccupied } }),
+      inject: (): AppFrameInjected => ({
+        hooks: { foldedLandscape, sidebarOccupied, mainPanelKeys },
+        onSelectMainPanel: (panelId: import('./service.ts').MainPanelId | null) => {
+          layout.selectPanel(panelId)
+        },
+      } as AppFrameInjected),
     }, AppFrame)
     const disposeShortcut = ctx.shortcuts.register({
       id: 'sidebar.left.toggle' as ShortcutCommandId, label: () => t('toggle'), aliases: ['sidebar', 'toggle left sidebar'],

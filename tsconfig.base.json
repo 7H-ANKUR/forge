@@ -475,6 +475,8 @@
       "@deepseek-ai/dsh-client-ui-forge-model-hub/client": ["./packages/client/ui-forge-model-hub/src/client/index.ts"],
       "@deepseek-ai/dsh-client-ui-forge-mcp-hub": ["./packages/client/ui-forge-mcp-hub/src"],
       "@deepseek-ai/dsh-client-ui-forge-mcp-hub/client": ["./packages/client/ui-forge-mcp-hub/src/client/index.ts"],
+      "@deepseek-ai/dsh-client-ui-forge-code-graph": ["./packages/client/ui-forge-code-graph/src"],
+      "@deepseek-ai/dsh-client-ui-forge-code-graph/client": ["./packages/client/ui-forge-code-graph/src/client/index.ts"],
       "@deepseek-ai/dsh-forge-skills/types": ["./packages/skill/forge-skills/src/types.ts"],
       "@deepseek-ai/dsh-forge-skills/client": ["./packages/skill/forge-skills/src/client.ts"],
       "@deepseek-ai/dsh-client-ui-plugin-manager": ["./packages/client/ui-plugin-manager/src"],

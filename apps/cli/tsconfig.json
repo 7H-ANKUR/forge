@@ -60,6 +60,12 @@
       "path": "../../packages/skill/forge-skills"
     },
     {
+      "path": "../../packages/context/forge-memory"
+    },
+    {
+      "path": "../../packages/storage/forge-memory-store"
+    },
+    {
       "path": "../../packages/mcp/mcp-client"
     },
     {

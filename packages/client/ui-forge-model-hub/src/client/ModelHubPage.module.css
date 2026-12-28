@@ -3,7 +3,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: var(--dsw-alias-bg-base);
+  background: transparent;
   color: var(--dsw-alias-label-primary);
 }
 
@@ -58,17 +58,33 @@
 .statGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  gap: 0;
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--forge-surface-glass);
+  overflow: hidden;
 }
 
 .card {
   padding: 14px 16px;
-  border-radius: var(--dsw-radius-lg, 10px);
+  border-radius: var(--dsw-radius-md);
   border: 0.5px solid var(--dsw-alias-settings-card-stroke);
-  background: var(--dsw-alias-settings-card-fill);
+  background: var(--forge-card-glass);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.statGrid .card {
+  border-radius: 0;
+  border: none;
+  border-right: 0.5px solid var(--dsw-alias-border-l2);
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  background: transparent;
+}
+
+.statGrid .card:last-child {
+  border-right: none;
 }
 
 .grid {
@@ -86,6 +102,7 @@
   font-size: 20px;
   line-height: 26px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .rowBetween {
@@ -128,7 +145,7 @@
 .select {
   height: 30px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
   border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-settings-card-fill);
   color: var(--dsw-alias-label-primary);
@@ -149,7 +166,7 @@
 
 .noticeBanner {
   padding: 10px 14px;
-  border-radius: var(--dsw-radius-md, 8px);
+  border-radius: var(--dsw-radius-md);
   font-size: 13px;
   color: var(--dsw-alias-state-success-primary);
   background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent);
@@ -158,7 +175,7 @@
 
 .errorBanner {
   padding: 10px 14px;
-  border-radius: var(--dsw-radius-md, 8px);
+  border-radius: var(--dsw-radius-md);
   font-size: 13px;
   display: flex;
   align-items: center;

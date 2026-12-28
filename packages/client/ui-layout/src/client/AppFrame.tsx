@@ -10,8 +10,12 @@ import type {
 } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { CENTER_MIN, clampWidth, computeColumns, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT } from './columns.ts'
 import { DocumentTitle } from './DocumentTitle.tsx'
+import type { MainPanelId } from './service.ts'
 import type { createLayoutStore } from './stores.ts'
 import css from './AppFrame.module.css'
+
+const CODE_GRAPH_PANEL_ID = 'forge-code-graph' as MainPanelId
+const DIFFS_PANEL_ID = 'forge-diffs' as MainPanelId
 
 /** Browser posture and sidebar occupancy supplied by the root registration. */
 export interface AppFrameInjected {
@@ -22,6 +26,12 @@ export interface AppFrameInjected {
   }
 }
 
+/** Optional top-center switcher bindings supplied by `ui-layout` (omitted in isolated frame tests). */
+export interface AppFrameSwitcherProps {
+  useMainPanelKeys?: (selector: (keys: readonly string[]) => readonly string[]) => readonly string[]
+  onSelectMainPanel?: (panelId: MainPanelId | null) => void
+}
+
 /** Full composed props: runtime, child slots, store, locale, and injected posture. */
 export type AppFrameProps =
   & PropsRuntime<'root'>
@@ -29,6 +39,7 @@ export type AppFrameProps =
   & PropsStore<ReturnType<typeof createLayoutStore>>
   & PropsLocale<'common'>
   & InjectFace<AppFrameInjected>
+  & AppFrameSwitcherProps
 
 /**
  * Inert attribute props. React 18 forwards `inert` only as a string, and React 19 treats an empty
@@ -50,6 +61,60 @@ function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'use
   return <div className={css.mainPanel} data-global-panel={panelId !== null || undefined}>
     {renderSlot('main', {}, { entryKey: panelId ?? 'conversation' })}
   </div>
+}
+
+/** Top-center `Workspace | Code Graph | Diffs` switcher matching the Stitch desktop chrome. */
+function TopWorkspaceSwitcher({
+  usePanelInfo,
+  useMainPanelKeys,
+  onSelectMainPanel,
+}: {
+  usePanelInfo: PropsRuntime<'root'>['usePanelInfo']
+  useMainPanelKeys?: AppFrameSwitcherProps['useMainPanelKeys']
+  onSelectMainPanel?: AppFrameSwitcherProps['onSelectMainPanel']
+}) {
+  const activePanelId = usePanelInfo(info => info.activePanelId)
+  const keys = useMainPanelKeys ? useMainPanelKeys(list => list) : []
+  const hasGraph = keys.includes(CODE_GRAPH_PANEL_ID)
+  const hasDiffs = keys.includes(DIFFS_PANEL_ID)
+  if (!onSelectMainPanel || (!hasGraph && !hasDiffs)) return null
+
+  const isWorkspace = activePanelId === null
+  const isGraph = activePanelId === CODE_GRAPH_PANEL_ID
+  const isDiffs = activePanelId === DIFFS_PANEL_ID
+
+  return (
+    <nav className={css.workspaceSwitcher} aria-label="Workspace view" data-workspace-switcher>
+      <button
+        type="button"
+        className={`${css.switcherBtn} ${isWorkspace ? css.switcherBtnActive : ''}`}
+        aria-pressed={isWorkspace}
+        onClick={() => { onSelectMainPanel(null) }}
+      >
+        Workspace
+      </button>
+      {hasGraph && (
+        <button
+          type="button"
+          className={`${css.switcherBtn} ${isGraph ? css.switcherBtnActive : ''}`}
+          aria-pressed={isGraph}
+          onClick={() => { onSelectMainPanel(CODE_GRAPH_PANEL_ID) }}
+        >
+          Code Graph
+        </button>
+      )}
+      {hasDiffs && (
+        <button
+          type="button"
+          className={`${css.switcherBtn} ${isDiffs ? css.switcherBtnActive : ''}`}
+          aria-pressed={isDiffs}
+          onClick={() => { onSelectMainPanel(DIFFS_PANEL_ID) }}
+        >
+          Diffs
+        </button>
+      )}
+    </nav>
+  )
 }
 
 /**
@@ -140,6 +205,8 @@ export function AppFrame({
   usePanelInfo,
   useFoldedLandscape,
   useSidebarOccupied,
+  useMainPanelKeys,
+  onSelectMainPanel,
   actions,
   renderSlot,
   t,
@@ -320,6 +387,11 @@ export function AppFrame({
         productTitle={productTitle}
         useSessions={useSessions}
         usePanelInfo={usePanelInfo}
+      />
+      <TopWorkspaceSwitcher
+        usePanelInfo={usePanelInfo}
+        useMainPanelKeys={useMainPanelKeys}
+        onSelectMainPanel={onSelectMainPanel}
       />
       {drawer && <div className={css.drawerMask} data-sidebar-mask aria-hidden="true"
         onClick={drawerOpen ? () => { actions.toggleSidebar() } : undefined} />}

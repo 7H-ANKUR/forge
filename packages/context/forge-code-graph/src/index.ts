@@ -11,12 +11,19 @@
 
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type {} from '@deepseek-ai/dsh-agent'
 import type { ProjectMemoryStore } from '@deepseek-ai/dsh-forge-memory-store'
 import type {} from '@deepseek-ai/dsh-tools'
+import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-working-directory'
+import {
+  listWorkspaceGitChanges,
+  readWorkspaceGitDiff,
+  type GitFileDiffDto,
+  type GitWorkspaceChangesDto,
+} from './diffs.ts'
 import { ForgeCodeGraphError } from './error.ts'
 import { GraphQueryEngine } from './query/graph-queries.ts'
 import type {
@@ -40,6 +47,12 @@ import {
 } from './worker/indexer-coordinator.ts'
 
 export { ForgeCodeGraphError, type ForgeCodeGraphErrorCode } from './error.ts'
+export type {
+  GitChangedFileDto,
+  GitChangeKind,
+  GitFileDiffDto,
+  GitWorkspaceChangesDto,
+} from './diffs.ts'
 export type {
   ArchitectureSummary,
   DependencyCycle,
@@ -102,7 +115,7 @@ interface WorkspaceGraphHandle {
  * Cordis service owning per-workspace code graph indexers, query engines,
  * read-only model tools (`graph_find`, `graph_deps`, `graph_impact`), and `agent/pre-step` hooks.
  */
-export class ForgeCodeGraphService extends Service {
+export class ForgeCodeGraphService extends TypertRemoteService {
   static readonly inject = ['forgeMemoryStore', 'tools', 'workingDirectory'] as const
 
   static readonly Config = ForgeCodeGraphConfig
@@ -273,6 +286,89 @@ export class ForgeCodeGraphService extends Service {
   async architectureSummary(rootDir: string): Promise<ArchitectureSummary> {
     const handle = await this.openHandle(rootDir)
     return handle.queries.architectureSummary()
+  }
+
+  // ── Read-only Typert @Remote API for Code Graph Viewer & Diffs panel ──
+
+  @Remote('overview')
+  async remoteOverview(rootDir: string): Promise<ArchitectureSummary> {
+    return this.architectureSummary(rootDir)
+  }
+
+  @Remote('indexWorkspace')
+  async remoteIndexWorkspace(rootDir: string, force?: boolean): Promise<IndexWorkspaceSummary> {
+    return this.indexProject(rootDir, force !== undefined ? { forceFullReindex: force } : undefined)
+  }
+
+  @Remote('findSymbols')
+  async remoteFindSymbols(
+    rootDir: string,
+    query: string,
+    symbolType?: string,
+    limit?: number,
+  ): Promise<FoundSymbolItem[]> {
+    const filter: FindSymbolsFilter = { query }
+    if (symbolType) {
+      filter.symbolType = symbolType as NonNullable<FindSymbolsFilter['symbolType']>
+    }
+    if (limit !== undefined) filter.limit = limit
+    return this.findSymbols(rootDir, filter)
+  }
+
+  @Remote('deps')
+  async remoteDeps(
+    rootDir: string,
+    target: string,
+    maxDepth?: number,
+    maxNodes?: number,
+  ): Promise<DependencyQueryResult> {
+    return this.queryDeps(rootDir, target, {
+      ...(maxDepth !== undefined ? { maxDepth } : {}),
+      ...(maxNodes !== undefined ? { maxNodes } : {}),
+    })
+  }
+
+  @Remote('impact')
+  async remoteImpact(
+    rootDir: string,
+    target: string,
+    maxDepth?: number,
+    maxNodes?: number,
+  ): Promise<ImpactQueryResult> {
+    return this.queryImpact(rootDir, target, {
+      ...(maxDepth !== undefined ? { maxDepth } : {}),
+      ...(maxNodes !== undefined ? { maxNodes } : {}),
+    })
+  }
+
+  @Remote('path')
+  async remotePath(
+    rootDir: string,
+    fromTarget: string,
+    toTarget: string,
+    maxDepth?: number,
+  ): Promise<GraphPathResult> {
+    return this.queryPath(rootDir, fromTarget, toTarget, maxDepth !== undefined ? { maxDepth } : undefined)
+  }
+
+  @Remote('boundaries')
+  async remoteBoundaries(rootDir: string, limit?: number): Promise<ModuleBoundarySummary[]> {
+    return this.queryBoundaries(rootDir, limit)
+  }
+
+  @Remote('cycles')
+  async remoteCycles(rootDir: string, maxDepth?: number, limit?: number): Promise<DependencyCycle[]> {
+    return this.detectCycles(rootDir, maxDepth, limit)
+  }
+
+  @Remote('gitChanges')
+  async remoteGitChanges(rootDir: string): Promise<GitWorkspaceChangesDto> {
+    return listWorkspaceGitChanges(rootDir)
+  }
+
+  @Remote('gitFileDiff')
+  async remoteGitFileDiff(rootDir: string, relativePath: string, staged?: boolean): Promise<GitFileDiffDto> {
+    return readWorkspaceGitDiff(rootDir, relativePath, staged ?? false)
   }
 
   /** Enable debounced background file watching on an open workspace. */

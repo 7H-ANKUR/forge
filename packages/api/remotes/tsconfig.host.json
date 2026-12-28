@@ -102,6 +102,9 @@
       "path": "../../skill/forge-skills"
     },
     {
+      "path": "../../context/forge-code-graph"
+    },
+    {
       "path": "../../context/forge-memory"
     },
     {

@@ -45,21 +45,8 @@ export interface IndexWorkspaceOptions {
   forceFullReindex?: boolean | undefined
 }
 
-export interface IndexWorkspaceSummary {
-  projectId: string
-  jobId: string
-  filesScanned: number
-  filesAdded: number
-  filesModified: number
-  filesRenamed: number
-  filesDeleted: number
-  filesSkippedUnchanged: number
-  filesWithParseErrors: number
-  symbolsWritten: number
-  relationshipsWritten: number
-  interruptedJobsRecovered: number
-  durationMs: number
-}
+export type { IndexWorkspaceSummary } from '../types.ts'
+import type { IndexWorkspaceSummary } from '../types.ts'
 
 export interface WatchWorkspaceOptions {
   debounceMs?: number

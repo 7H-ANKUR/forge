@@ -31,6 +31,8 @@ Var InstallerCloseButton
     System::Call 'user32::MoveWindow(p ${HWND}, i r0, i r1, i r2, i r3, i 1)'
 !macroend
 
+Var InstallerWelcomeWindow
+
 Function InstallerCreate
     nsDialogs::Create 1018
     Pop $InstallerDialog
@@ -40,6 +42,28 @@ Function InstallerCreate
     !insertmacro InstallerPlace $InstallerDialog 0 0 ${INSTALLER_WINDOW_SIZE} ${INSTALLER_WINDOW_SIZE}
     !insertmacro InstallerControlColors $HWNDPARENT
     !insertmacro InstallerControlColors $InstallerDialog
+
+    ; On dark theme, mount the native opaque GDI+ Stitch Welcome/Location page
+    ; (zero Explorer bleed-through, crisp dynamic step tabs, real Browse & Install now CTA).
+    ${If} $InstallerTheme == "dark"
+        StrCpy $5 "$PLUGINSDIR\welcome-dark.bmp"
+        ${If} $InstallerDpi > 96
+            StrCpy $5 "$PLUGINSDIR\welcome-dark-2x.bmp"
+        ${EndIf}
+        System::Call '$PLUGINSDIR\window-frame.dll::InstallerShowWelcome(p $HWNDPARENT, p $InstallerDialog, i 1, i $InstallerDpi, w r5, w "$InstallerPath", w "$(INSTALLER_CHOOSE_PATH)", w "$(INSTALLER_INSTALL)", w "$(INSTALLER_BROWSE)", w "Back") p.s ?c'
+        Pop $InstallerWelcomeWindow
+        ${If} $InstallerWelcomeWindow != 0
+            System::Call 'user32::SetPropW(p $HWNDPARENT, w "HarnessInstaller.Ready", p 1)'
+            ShowWindow $InstallerDialog 5
+            ShowWindow $HWNDPARENT 5
+            ${If} $InstallerPhase == "welcome"
+                System::Call '$PLUGINSDIR\window-frame.dll::InstallerPresentWelcome(p $HWNDPARENT) i.r0 ?c'
+            ${EndIf}
+            nsDialogs::Show
+            Return
+        ${EndIf}
+    ${EndIf}
+
     !insertmacro InstallerPixelFont $InstallerFont ${INSTALLER_BUTTON_FONT_SIZE} 500
     !insertmacro InstallerPixelFont $InstallerSmallFont ${INSTALLER_STATUS_FONT_SIZE} 400
     System::Call '*(i 1, p 0, i 0, i 0) p.r0'
@@ -57,7 +81,7 @@ Function InstallerCreate
     !insertmacro InstallerPlace $4 0 0 504 48
     ${NSD_AddStyle} $4 ${SS_NOTIFY}
     ${NSD_OnClick} $4 InstallerDrag
-    !insertmacro InstallerControlColors $4
+    ${NSD_AddExStyle} $4 ${WS_EX_TRANSPARENT}
     ${NSD_CreateButton} 0 0 0 0 "−"
     Pop $4
     StrCpy $InstallerMinimizeButton $4
@@ -73,16 +97,20 @@ Function InstallerCreate
 
     ${NSD_CreateBitmap} 0 0 0 0 ""
     Pop $4
-    !insertmacro InstallerPlace $4 0 ${INSTALLER_BRAND_Y} ${INSTALLER_WINDOW_SIZE} ${INSTALLER_BRAND_HEIGHT}
-    StrCpy $5 "brand"
     ${If} $InstallerTheme == "dark"
-        StrCpy $5 "brand-dark"
+        !insertmacro InstallerPlace $4 0 0 ${INSTALLER_WINDOW_SIZE} ${INSTALLER_WINDOW_SIZE}
+        StrCpy $5 "welcome-dark"
+    ${Else}
+        !insertmacro InstallerPlace $4 0 ${INSTALLER_BRAND_Y} ${INSTALLER_WINDOW_SIZE} ${INSTALLER_BRAND_HEIGHT}
+        StrCpy $5 "brand"
     ${EndIf}
     ${If} $InstallerDpi <= 96
         ${NSD_SetStretchedImage} $4 "$PLUGINSDIR\$5.bmp" $InstallerImage
     ${Else}
         ${NSD_SetStretchedImage} $4 "$PLUGINSDIR\$5-2x.bmp" $InstallerImage
     ${EndIf}
+    ; Push full-frame Welcome backdrop behind all interactive controls.
+    System::Call 'user32::SetWindowPos(p $4, p 1, i 0, i 0, i 0, i 0, i 0x13)'
 
     ${NSD_CreateLabel} 0 0 0 0 ""
     Pop $InstallerStatus
@@ -93,12 +121,12 @@ Function InstallerCreate
 
     ${NSD_CreateButton} 0 0 0 0 "$(INSTALLER_CHOOSE_PATH)"
     Pop $InstallerChoose
-    !insertmacro InstallerPlace $InstallerChoose 232 438 136 28
+    !insertmacro InstallerPlace $InstallerChoose 232 426 136 28
     ${NSD_OnClick} $InstallerChoose InstallerExpandPath
     ${NSD_OnNotify} $InstallerChoose InstallerPaintButton
     ${NSD_CreateBitmap} 0 0 0 0 ""
     Pop $InstallerEditFrame
-    !insertmacro InstallerPlace $InstallerEditFrame 64 434 384 34
+    !insertmacro InstallerPlace $InstallerEditFrame 64 422 384 34
     Call InstallerDrawEditFrame
     ${NSD_CreateText} 0 0 0 0 "$InstallerPath"
     Pop $InstallerEdit
@@ -120,7 +148,7 @@ Function InstallerCreate
     System::Call 'gdi32::SelectObject(p r4, p r5)'
     System::Call 'user32::ReleaseDC(p $InstallerEdit, p r4)'
     System::Call 'kernel32::MulDiv(i 76, i $InstallerDpi, i 96) i.r0'
-    System::Call 'kernel32::MulDiv(i 434, i $InstallerDpi, i 96) i.r1'
+    System::Call 'kernel32::MulDiv(i 422, i $InstallerDpi, i 96) i.r1'
     System::Call 'kernel32::MulDiv(i 360, i $InstallerDpi, i 96) i.r2'
     System::Call 'kernel32::MulDiv(i 34, i $InstallerDpi, i 96) i.r3'
     IntOp $3 $3 - $7
@@ -133,7 +161,7 @@ Function InstallerCreate
     ${NSD_OnChange} $InstallerEdit InstallerPathChanged
     ${NSD_CreateButton} 0 0 0 0 "$(INSTALLER_BROWSE)"
     Pop $InstallerBrowse
-    !insertmacro InstallerPlace $InstallerBrowse 456 434 80 34
+    !insertmacro InstallerPlace $InstallerBrowse 456 422 80 34
     ${NSD_OnClick} $InstallerBrowse InstallerBrowsePath
     ${NSD_OnNotify} $InstallerBrowse InstallerPaintButton
     ${NSD_CreateButton} 0 0 0 0 "$(INSTALLER_INSTALL)"
@@ -180,10 +208,26 @@ FunctionEnd
 
 ; Page leave callbacks also run when Enter activates NSIS's hidden default button.
 Function InstallerWelcomeLeave
-    ${NSD_GetText} $InstallerEdit $InstallerPath
+    ${If} $InstallerWelcomeWindow != 0
+        System::Alloc 2048
+        Pop $0
+        System::Call '$PLUGINSDIR\window-frame.dll::InstallerGetWelcomePath(p $InstallerWelcomeWindow, p r0, i 1024) i.r1 ?c'
+        ${If} $1 > 0
+            System::Call '*$0(&w1024 .s)'
+            Pop $InstallerPath
+        ${EndIf}
+        System::Free $0
+    ${Else}
+        ${NSD_GetText} $InstallerEdit $InstallerPath
+    ${EndIf}
     Call InstallerPreflight
     ${If} $InstallerError != ""
-        MessageBox MB_OK|MB_ICONEXCLAMATION "$InstallerError"
+        ${If} $InstallerWelcomeWindow != 0
+            System::Call '$PLUGINSDIR\window-frame.dll::InstallerSetWelcomeStatus(p $InstallerWelcomeWindow, w "$InstallerError", i 1) ?c'
+            System::Call '$PLUGINSDIR\window-frame.dll::InstallerSetWelcomeMode(p $InstallerWelcomeWindow, i 1) ?c'
+        ${Else}
+            MessageBox MB_OK|MB_ICONEXCLAMATION "$InstallerError"
+        ${EndIf}
         Abort
     ${EndIf}
 FunctionEnd
@@ -274,9 +318,19 @@ Function InstallerPaintButton
     System::Alloc 16
     Pop $R2
     System::Call 'user32::GetClientRect(p R0, p R2)'
-    System::Call 'gdi32::CreateSolidBrush(i $InstallerBgColorref) p.R3'
-    System::Call 'user32::FillRect(p R4, p R2, p R3)'
-    System::Call 'gdi32::DeleteObject(p R3)'
+    ; Paint solid dark backdrop only for non-dark theme or primary button; let the
+    ; warm-copper Stitch backdrop show cleanly behind quiet buttons when idle.
+    ${If} $InstallerTheme != "dark"
+    ${OrIf} $R0 == $InstallerButton
+    ${OrIf} $R0 == $InstallerBrowse
+        System::Call 'gdi32::CreateSolidBrush(i $InstallerBgColorref) p.R3'
+        System::Call 'user32::FillRect(p R4, p R2, p R3)'
+        System::Call 'gdi32::DeleteObject(p R3)'
+    ${Else}
+        System::Call 'gdi32::CreateSolidBrush(i 0x090A0B) p.R3'
+        System::Call 'user32::FillRect(p R4, p R2, p R3)'
+        System::Call 'gdi32::DeleteObject(p R3)'
+    ${EndIf}
     StrCpy $R3 $InstallerBgArgb
     ${If} $R0 == $InstallerButton
         StrCpy $R3 $InstallerPrimary

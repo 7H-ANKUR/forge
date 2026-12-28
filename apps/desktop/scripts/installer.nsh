@@ -66,6 +66,10 @@ ManifestDPIAware true
   File "/oname=$PLUGINSDIR\brand-2x.bmp" "${INSTALLER_BUILD_DIR}\brand-2x.bmp"
   File "/oname=$PLUGINSDIR\brand-dark.bmp" "${INSTALLER_BUILD_DIR}\brand-dark.bmp"
   File "/oname=$PLUGINSDIR\brand-dark-2x.bmp" "${INSTALLER_BUILD_DIR}\brand-dark-2x.bmp"
+  File "/oname=$PLUGINSDIR\brand-dark-full.bmp" "${INSTALLER_BUILD_DIR}\brand-dark-full.bmp"
+  File "/oname=$PLUGINSDIR\brand-dark-full-2x.bmp" "${INSTALLER_BUILD_DIR}\brand-dark-full-2x.bmp"
+  File "/oname=$PLUGINSDIR\welcome-dark.bmp" "${INSTALLER_BUILD_DIR}\welcome-dark.bmp"
+  File "/oname=$PLUGINSDIR\welcome-dark-2x.bmp" "${INSTALLER_BUILD_DIR}\welcome-dark-2x.bmp"
   File "/oname=$PLUGINSDIR\window-frame.dll" "${INSTALLER_BUILD_DIR}\window-frame.dll"
   ${If} ${Silent}
   ${AndIf} ${isUpdated}

@@ -65,6 +65,26 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
       process.exitCode = await runSkillsCli(invocation.args)
       break
     }
+    case 'serve': {
+      const { runServeCli } = await import('./serve.ts')
+      process.exitCode = await runServeCli(invocation.args, version, profileOptions)
+      break
+    }
+    case 'status': {
+      const { runStatusCli } = await import('./status.ts')
+      process.exitCode = await runStatusCli(invocation.args, version)
+      break
+    }
+    case 'memory': {
+      const { runMemoryCli } = await import('./memory.ts')
+      process.exitCode = await runMemoryCli(invocation.args)
+      break
+    }
+    case 'run': {
+      const { runAgentCli } = await import('./run.ts')
+      process.exitCode = await runAgentCli(invocation.args, version, profileOptions)
+      break
+    }
     case 'dump-config': {
       const { runDumpConfig } = await import('./dump-config.ts')
       runDumpConfig(
@@ -82,7 +102,7 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
     }
     default:
       invocation satisfies never
-      throw new Error(`dsh: unhandled invocation mode ${JSON.stringify(invocation)}`)
+      throw new Error(`forge: unhandled invocation mode ${JSON.stringify(invocation)}`)
   }
 }
 

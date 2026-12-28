@@ -50,6 +50,7 @@ jobs:
           apps/cli/tests/provider.spec.ts
           apps/cli/tests/args.spec.ts
           apps/cli/tests/skills-cli.spec.ts
+          apps/cli/tests/forge-cli-phase7.spec.ts
           packages/skill/forge-skills/tests/forge-skills.spec.ts
           packages/skill/command-skills/tests/command-skills.spec.ts
           packages/client/ui-forge-skills/tests/skills-section.client.spec.tsx
@@ -63,8 +64,10 @@ jobs:
           packages/context/forge-code-graph/tests/incremental-worker.spec.ts
           packages/context/forge-code-graph/tests/query-engine.spec.ts
           packages/context/forge-code-graph/tests/agent-integration.spec.ts
+          packages/context/forge-code-graph/tests/diffs.spec.ts
           packages/context/forge-memory/tests/forge-memory.spec.ts
           packages/client/ui-forge-memory/tests/memory-page.client.spec.tsx
+          packages/client/ui-forge-code-graph/tests/code-graph-page.client.spec.tsx
           packages/llm/forge-model-hub/tests/forge-model-hub.spec.ts
           packages/mcp/forge-mcp-hub/tests/forge-mcp-hub.spec.ts
           packages/client/ui-forge-model-hub/tests/model-hub-page.client.spec.tsx

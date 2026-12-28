@@ -211,6 +211,8 @@ describe('forge-memory Phase 5 engine', () => {
     // 5. /memory slash command reflects live database counts
     const memCmd = await ctx.commands.execute(agent, '/memory', [], new AbortController().signal)
     expect(memCmd?.result.kind).toBe('success')
+    const graphCmd = await ctx.commands.execute(agent, '/graph', [], new AbortController().signal)
+    expect(graphCmd?.result.kind).toBe('success')
     if (memCmd?.result.kind === 'success') {
       expect(memCmd.result.text).toContain('Total: 3')
       expect(memCmd.result.text).toContain('stale 1')

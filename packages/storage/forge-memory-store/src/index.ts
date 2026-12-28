@@ -17,7 +17,8 @@ import { ProjectMemoryStore } from './store.ts'
 import type { MemoryJournalMode, ProjectIdentity } from './types.ts'
 
 export type * from './types.ts'
-export type { ProjectMemoryStore } from './store.ts'
+export { computeProjectIdentity } from './identity.ts'
+export { ProjectMemoryStore } from './store.ts'
 export { ForgeMemoryStoreError, type ForgeMemoryStoreErrorCode } from './error.ts'
 
 declare module '@deepseek-ai/cordis' {

@@ -413,6 +413,9 @@
     - id: ui-forge-mcp-hub
       name: '@deepseek-ai/dsh-client-ui-forge-mcp-hub'
 
+    - id: ui-forge-code-graph
+      name: '@deepseek-ai/dsh-client-ui-forge-code-graph'
+
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.
     # Without a profile-backed Host it reports itself unavailable.
