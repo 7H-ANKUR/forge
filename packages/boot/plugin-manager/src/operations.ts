@@ -558,8 +558,8 @@ export async function runProfilePnpm(
         exitCode = 1
         const restoration = repaired.exitCode === 0
           ? 'restored package.json, pnpm-lock.yaml, and node_modules'
-          : "restored package.json and pnpm-lock.yaml, but node_modules could not be reinstalled; run 'dsh plugin install'"
-        const diagnostic = `\ndsh: installation rejected: ${warnings.join('\n')}\ndsh: ${restoration}.\n`
+          : "restored package.json and pnpm-lock.yaml, but node_modules could not be reinstalled; run 'forge plugin install'"
+        const diagnostic = `\nforge: installation rejected: ${warnings.join('\n')}\nforge: ${restoration}.\n`
         await log.write(diagnostic)
         options.onOutput?.(diagnostic, 'stderr')
         append(Buffer.from(diagnostic))
@@ -567,7 +567,7 @@ export async function runProfilePnpm(
         const unsupported = await reconcile(before, dir, context.installAnchor, options)
         if (unsupported.length > 0) {
           exitCode = 1
-          const diagnostic = `\ndsh: bundle activation rejected: ${unsupported.join('\n')}\ndsh: installed dependencies remain; bundle selection is unchanged. Use a supported Host or remove the unwanted dependencies with 'dsh plugin remove <package>'.\n`
+          const diagnostic = `\nforge: bundle activation rejected: ${unsupported.join('\n')}\nforge: installed dependencies remain; bundle selection is unchanged. Use a supported Host or remove the unwanted dependencies with 'forge plugin remove <package>'.\n`
           await log.write(diagnostic)
           options.onOutput?.(diagnostic, 'stderr')
           append(Buffer.from(diagnostic))
