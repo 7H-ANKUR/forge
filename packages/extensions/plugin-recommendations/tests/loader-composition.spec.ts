@@ -154,9 +154,9 @@ it('composes the skill\'s catalog entry from the real profile, and again after a
   const linear = '@deepseek-ai/dsh-linear'
   const { ctx } = await bootProfile(linear)
   const entry = async () => (await ctx.skills.list()).find(skill => skill.name === 'official-plugins')?.description
-  // Linear is installed and switched off, so a card could still offer it beside the six connectors the profile lacks.
-  expect(await entry()).toContain('; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion, Tencent Docs or Linear. ')
+  // Linear is installed and switched off, so a card could still offer it beside Notion.
+  expect(await entry()).toContain('; or a task needs Notion or Linear. ')
   expect((await ctx.pluginManager.setBundleEnabled(linear, true)).application).toBe('applied')
   expect([...ctx.loader.entries()].find(item => item.options.id === 'connector-probe')?.fiber).toBeDefined()
-  expect(await entry()).toContain('; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion or Tencent Docs. ')
+  expect(await entry()).toContain('; or a task needs Notion. ')
 })

@@ -45,6 +45,7 @@ type Target =
  * connector the profile does not hold, or undefined for anything else, which neither the catalog nor a card offers.
  */
 export function targetOf(bundles: readonly BundleInfo[], name: string): Target | undefined {
+  if (HIDDEN_BUNDLES.has(name)) return undefined
   const bundle = bundles.find(item => item.name === name)
   const connector = OFFICIAL_CONNECTOR_CATALOG.find(item => item.packageName === name)
   if (connector === undefined) return bundle !== undefined && eligible(bundle) ? { kind: 'enable', bundle } : undefined

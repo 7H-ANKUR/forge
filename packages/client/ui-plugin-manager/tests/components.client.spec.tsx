@@ -716,12 +716,7 @@ describe('PluginManagerPage', () => {
 
   describe('installed connector hero previews', () => {
     it.each([
-      ['@deepseek-ai/dsh-feishu', 'Feishu'],
-      ['@deepseek-ai/dsh-wecom', 'WeCom'],
-      ['@deepseek-ai/dsh-dingtalk', 'DingTalk'],
-      ['@deepseek-ai/dsh-tencent-meeting', 'Tencent Meeting'],
       ['@deepseek-ai/dsh-notion', 'Notion'],
-      ['@deepseek-ai/dsh-tencent-docs', 'Tencent Docs'],
       ['@deepseek-ai/dsh-linear', 'Linear'],
     ] as const)('shows %s above settings without reclassifying its installed identity', (name, title) => {
       vi.stubGlobal('__DSH_OFFICIAL_PREVIEWS__', { [name]: { default: true, zh: true } })
@@ -784,7 +779,7 @@ describe('PluginManagerPage', () => {
       '# Connector guide\n\n![Connector preview](preview.svg)',
       '![First preview](preview.svg)\n\n![Second preview](another.svg)',
     ])('keeps connector document content in Overview: %s', (markdown) => {
-      const name = '@deepseek-ai/dsh-feishu'
+      const name = '@deepseek-ai/dsh-notion'
       vi.stubGlobal('__DSH_OFFICIAL_PREVIEWS__', { [name]: { default: true } })
       try {
         const fixture = renderTab({ packages: [pkg({ name, official: false, installed: true })] })
@@ -804,7 +799,7 @@ describe('PluginManagerPage', () => {
     })
 
     it.each(['missing artwork', 'unresolved hero URL'] as const)('keeps an image-only connector document in Overview with %s', (missing) => {
-      const name = '@deepseek-ai/dsh-feishu'
+      const name = '@deepseek-ai/dsh-notion'
       vi.stubGlobal('__DSH_OFFICIAL_PREVIEWS__', missing === 'missing artwork' ? {} : { [name]: { default: true } })
       try {
         const fixture = renderTab({ packages: [pkg({ name, official: false, installed: true })] })
@@ -4176,19 +4171,19 @@ it('handles compact transitions across contributed tabs, hidden focus recovery, 
 
 it('renders contributed workspace sections before Experimental with header action, package deduplication, switches, and detail callbacks', () => {
   const onToggleCustom = vi.fn()
-  const feishuPkg = pkg({ name: '@deepseek-ai/dsh-feishu', official: false, enabled: true, installed: true })
+  const notionPkg = pkg({ name: '@deepseek-ai/dsh-notion', official: false, enabled: true, installed: true })
   const expPkg = pkg({ name: 'dsh-exp', official: true, enabled: false, installed: false })
   const section: ContributedSection = {
     id: 'connectors',
     snapshot: {
       label: 'Connectors',
-      ownedPackages: ['@deepseek-ai/dsh-feishu', '@deepseek-ai/dsh-linear'],
+      ownedPackages: ['@deepseek-ai/dsh-notion', '@deepseek-ai/dsh-linear'],
       initiallyVisibleCount: 2,
       action: { id: 'add-server', label: 'Add MCP server', entryId: 'new' },
       entries: [
-        { id: 'official:feishu', label: 'Feishu', packageName: '@deepseek-ai/dsh-feishu', enabled: true, iconSrc: '/feishu.svg' },
+        { id: 'official:notion', label: 'Notion', packageName: '@deepseek-ai/dsh-notion', enabled: true, iconSrc: '/notion.svg' },
         { id: 'official:linear', label: 'Linear', packageName: '@deepseek-ai/dsh-linear', enabled: false, iconSrc: '/linear.svg' },
-        { id: 'official:notion', label: 'Notion', packageName: '@deepseek-ai/dsh-notion', enabled: false, iconSrc: '/notion.svg' },
+        { id: 'official:example', label: 'Example', packageName: '@example/connector', enabled: false, iconSrc: '/example.svg' },
         {
           id: 'server:mcp-server-docs',
           label: 'docs',
@@ -4199,7 +4194,7 @@ it('renders contributed workspace sections before Experimental with header actio
     },
   }
   const b = renderTab(
-    { packages: [feishuPkg, expPkg] },
+    { packages: [notionPkg, expPkg] },
     {},
     {
       'plugins.section.detail:connectors': (_view, owner) => {
@@ -4211,7 +4206,7 @@ it('renders contributed workspace sections before Experimental with header actio
         }
         return (
           <div data-section-detail={detail.entryId}>
-            <button type="button" onClick={() => { detail.openPackage('@deepseek-ai/dsh-feishu') }}>open-feishu</button>
+            <button type="button" onClick={() => { detail.openPackage('@deepseek-ai/dsh-notion') }}>open-notion</button>
             <button type="button" onClick={() => { detail.selectEntry('server:mcp-server-docs') }}>select-docs</button>
             <button type="button" onClick={() => { detail.clearSelection() }}>clear-selection</button>
           </div>
@@ -4223,14 +4218,14 @@ it('renders contributed workspace sections before Experimental with header actio
     [section],
   )
 
-  // Group order: connectors appears before experimental; installed is empty because feishu is owned by connectors.
+  // Group order: connectors appears before experimental; installed is empty because notion is owned by connectors.
   const groups = [...document.querySelectorAll('[data-mine-group]')].map(el => el.getAttribute('data-mine-group'))
   expect(groups).toEqual(['connectors', 'experimental'])
   expect(document.querySelector('[data-plugin-detail]')).toBeNull()
   expect(document.querySelector('[data-section-detail]')).toBeNull()
   expect(screen.getByText(en.mineSelectTitle)).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Feishu' }))
-  expect(document.querySelector('[data-plugin-detail="@deepseek-ai/dsh-feishu"]')).not.toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Notion' }))
+  expect(document.querySelector('[data-plugin-detail="@deepseek-ai/dsh-notion"]')).not.toBeNull()
   // Disabled entries fold past the cap; expanding reveals them, and selecting keeps Linear last when collapsed.
   expect(screen.queryByRole('button', { name: 'Linear' })).toBeNull()
   const connectorsGroup = document.querySelector('[data-mine-group="connectors"]') as HTMLElement
@@ -4240,13 +4235,13 @@ it('renders contributed workspace sections before Experimental with header actio
   fireEvent.click(screen.getByRole('button', { name: 'Linear' }))
   expect(document.querySelector('[data-section-detail="official:linear"]')).not.toBeNull()
   fireEvent.click(within(connectorsGroup).getByRole('button', { name: en.mineCollapse }))
-  expect([...connectorsGroup.querySelectorAll('[data-enabled] > button')].map(el => el.textContent)).toEqual(['Feishu', 'docs', 'Linear'])
+  expect([...connectorsGroup.querySelectorAll('[data-enabled] > button')].map(el => el.textContent)).toEqual(['Notion', 'docs', 'Linear'])
 
   // Section detail callbacks navigate cleanly.
   fireEvent.click(screen.getByRole('button', { name: 'select-docs' }))
   expect(document.querySelector('[data-section-detail="server:mcp-server-docs"]')).not.toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'open-feishu' }))
-  expect(document.querySelector('[data-plugin-detail="@deepseek-ai/dsh-feishu"]')).not.toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'open-notion' }))
+  expect(document.querySelector('[data-plugin-detail="@deepseek-ai/dsh-notion"]')).not.toBeNull()
 
   // Clicking the `+` header action selects the action entry id (also in compact mode).
   b.setMineCompact(true)

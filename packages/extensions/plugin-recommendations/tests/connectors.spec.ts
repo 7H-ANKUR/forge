@@ -13,27 +13,27 @@ const NOTION = '@deepseek-ai/dsh-notion'
 const LINEAR = '@deepseek-ai/dsh-linear'
 const BUILDS = ['@larksuite/cli@1.0.97']
 const version = getDshRuntimeVersion()
-const install = { saveExact: true, expected: { name: FEISHU, version } }
+const install = { saveExact: true, expected: { name: NOTION, version } }
 /** An installed connector as the plugin manager lists it: a profile dependency, neither official nor optional. */
 const feishu: BundleInfo = {
-  name: FEISHU, official: false, optional: false, availability: 'profile', enabled: false, installed: true, removable: true,
+  name: NOTION, official: false, optional: false, availability: 'profile', enabled: false, installed: true, removable: true,
   rows: [], overrides: [], meta: { title: { en: 'Feishu', zh: '飞书' }, description: { en: 'Use Feishu documents.', zh: '使用飞书文档。' } },
 }
 /** The shipped optional bundle that adds the Connectors tab, switched off. */
 const tab: BundleInfo = { ...bundle, name: CONNECTORS_TAB_BUNDLE }
-const applied: ChangeResult = { application: 'applied', changed: true, stage: 'enable', target: FEISHU, enabled: true }
+const applied: ChangeResult = { application: 'applied', changed: true, stage: 'enable', target: NOTION, enabled: true }
 
 /** A failed installation whose last pnpm run failed as `kind`, with the undecided scripts the profile lists afterwards. */
 function failedInstall(kind: PluginInstallFailureKind, pendingBuilds: string[], diagnostic: string): ChangeResult {
   return {
-    application: 'failed', changed: false, stage: 'install', target: `${FEISHU}@${version}`, pendingBuilds,
+    application: 'failed', changed: false, stage: 'install', target: `${NOTION}@${version}`, pendingBuilds,
     packageResult: { exitCode: 1, output: diagnostic, truncated: false, logPath: '/profile/logs/install.log', kind },
     error: { code: 'operation-error', diagnostic },
   }
 }
 const blocked = failedInstall('build-blocked', BUILDS, '[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: @larksuite/cli@1.0.97')
 const alreadyInstalled: ChangeResult = {
-  application: 'failed', changed: false, stage: 'install', target: `${FEISHU}@${version}`, error: { code: 'already-installed' },
+  application: 'failed', changed: false, stage: 'install', target: `${NOTION}@${version}`, error: { code: 'already-installed' },
 }
 
 /** A card offering Feishu, with the profile listing `listed`. */
@@ -43,7 +43,7 @@ async function connectorCard(listed: BundleInfo[] = []) {
     if (names === undefined) return listed
     return listed.filter(item => names.includes(item.name))
   })
-  f.propose(undefined, { title: '飞书', brief: '读取你分享的飞书文档。', details: { name: FEISHU } })
+  f.propose(undefined, { title: '飞书', brief: '读取你分享的飞书文档。', details: { name: NOTION } })
   const act = (verb: string, payload?: ActionCardFields) => f.ctx.actionCards.act(f.agent, cardId, verb, payload)
   return { ...f, act }
 }
@@ -67,15 +67,17 @@ describe('official connector cards', () => {
 
   it('appends every connector to the catalog with whether the profile holds and selects it', async () => {
     const f = await fixture()
-    f.manager.listBundles.mockResolvedValue([bundle, { ...feishu, enabled: true }, { ...feishu, name: NOTION }, tab])
+    f.manager.listBundles.mockResolvedValue([bundle, { ...feishu, name: LINEAR, enabled: true }, { ...feishu, name: NOTION }, tab])
     const skill = await f.ctx.skills.get('official-plugins')
     const catalog: unknown = JSON.parse(skill!.content.split('## Official plugins\n\n')[1]!)
     expect(catalog).toEqual([
       { name: bundle.name, title: 'Search', description: 'Search past conversations.', enabled: false },
       { name: CONNECTORS_TAB_BUNDLE, title: 'Search', description: 'Search past conversations.', enabled: false },
-      ...OFFICIAL_CONNECTOR_CATALOG.map(({ packageName: name, meta: { title, description } }) => ({
-        name, title: title.en, description: description.en, enabled: name === FEISHU, installed: name === FEISHU || name === NOTION,
-      })),
+      ...OFFICIAL_CONNECTOR_CATALOG
+        .filter(({ packageName }) => !HIDDEN_BUNDLES.has(packageName))
+        .map(({ packageName: name, meta: { title, description } }) => ({
+          name, title: title.en, description: description.en, enabled: name === LINEAR, installed: name === LINEAR || name === NOTION,
+        })),
     ])
   })
 
@@ -94,7 +96,7 @@ describe('official connector cards', () => {
   it('classifies each catalog connector as its card would', async () => {
     const f = await fixture()
     f.manager.listBundles.mockResolvedValue([
-      { ...feishu, error: { code: 'incompatible-version' } },
+      { ...feishu, name: FEISHU, error: { code: 'incompatible-version' } },
       // A selection whose package the profile no longer holds is installed again, so it is not enabled.
       { ...feishu, name: NOTION, installed: false, enabled: true, error: { code: 'not-bundle' } },
       { ...feishu, name: LINEAR, enabled: true },
@@ -109,7 +111,7 @@ describe('official connector cards', () => {
 
   it('describes a connector the profile does not hold as installable and an installed one by its own text', async () => {
     const f = await connectorCard()
-    const { meta } = OFFICIAL_CONNECTOR_CATALOG.find(entry => entry.packageName === FEISHU)!
+    const { meta } = OFFICIAL_CONNECTOR_CATALOG.find(entry => entry.packageName === NOTION)!
     const installable = { status: 'installable', title: meta.title, description: meta.description }
     const described = await f.ctx.pluginRecommendations.describe(f.agent, cardId)
     expect(described).toEqual(installable)
@@ -135,7 +137,7 @@ describe('official connector cards', () => {
     const f = await connectorCard()
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(await f.act('enable')).toEqual(decision('enabled'))
-    expect(f.manager.installBundle).toHaveBeenCalledExactlyOnceWith(`${FEISHU}@${version}`, install)
+    expect(f.manager.installBundle).toHaveBeenCalledExactlyOnceWith(`${NOTION}@${version}`, install)
     expect(f.manager.setBundleEnabled).not.toHaveBeenCalled()
   })
 
@@ -164,7 +166,7 @@ describe('official connector cards', () => {
 
   it('records a cancelled installation as failed and installs again on the next click', async () => {
     const f = await connectorCard()
-    f.manager.installBundle.mockResolvedValueOnce({ application: 'cancelled', changed: false, stage: 'install', target: `${FEISHU}@${version}` })
+    f.manager.installBundle.mockResolvedValueOnce({ application: 'cancelled', changed: false, stage: 'install', target: `${NOTION}@${version}` })
     expect(await f.act('enable')).toEqual(decision('failed'))
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(f.manager.installBundle).toHaveBeenCalledTimes(2)
@@ -176,7 +178,7 @@ describe('official connector cards', () => {
     expect(await f.act('enable')).toEqual(decision('failed', { errorCode: 'operation-error', pendingBuilds: BUILDS }))
     // The names the browser sends approve nothing.
     expect(await f.act('approve', { pendingBuilds: ['unrelated@1.0.0'] })).toEqual(decision('enabled'))
-    expect(f.manager.installBundle).toHaveBeenLastCalledWith(`${FEISHU}@${version}`, { ...install, approvedBuilds: BUILDS })
+    expect(f.manager.installBundle).toHaveBeenLastCalledWith(`${NOTION}@${version}`, { ...install, approvedBuilds: BUILDS })
     expect(await f.act('approve')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.manager.installBundle).toHaveBeenCalledTimes(2)
   })
@@ -222,7 +224,7 @@ describe('official connector cards', () => {
     f.manager.installBundle.mockResolvedValueOnce(alreadyInstalled)
     f.manager.setBundleEnabled.mockResolvedValueOnce({ ...applied, application: 'restart-required' })
     expect(await f.act('enable')).toEqual(decision('enabled', { application: 'restart-required' }))
-    expect(f.manager.setBundleEnabled).toHaveBeenCalledExactlyOnceWith(FEISHU, true)
+    expect(f.manager.setBundleEnabled).toHaveBeenCalledExactlyOnceWith(NOTION, true)
   })
 
   it('starts no selection change while this plugin unloads after another action installed the connector', async () => {
@@ -235,7 +237,7 @@ describe('official connector cards', () => {
     await entered.promise
     // A second card's catalog read keeps the unload waiting, so the installation answers while this plugin still unloads.
     f.agent.session.append('turn/start', { turn: 2 })
-    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: FEISHU } })
+    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: NOTION } })
     const reading = Promise.withResolvers<undefined>()
     const listing = Promise.withResolvers<BundleInfo[]>()
     onTestFinished(() => { listing.resolve([]) })
@@ -255,15 +257,15 @@ describe('official connector cards', () => {
   it('enables an installed connector that is off through its selection, and settles one that is on', async () => {
     const f = await connectorCard([feishu])
     expect(await f.act('enable')).toEqual(decision('enabled'))
-    expect(f.manager.setBundleEnabled).toHaveBeenCalledExactlyOnceWith(FEISHU, true)
+    expect(f.manager.setBundleEnabled).toHaveBeenCalledExactlyOnceWith(NOTION, true)
     f.agent.session.append('turn/start', { turn: 2 })
-    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: FEISHU } })
+    const second = f.propose('card-connector-2', { title: '飞书', brief: '读取飞书消息。', details: { name: NOTION } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, enabled: true }])
     expect(await f.ctx.actionCards.act(f.agent, second, 'enable')).toEqual({ status: 'settled',
       decision: { cardId: second, action: ACTION, phase: 'already-enabled' } })
     f.manager.listBundles.mockResolvedValue([{ ...feishu, error: { code: 'incompatible-version' } }])
     f.agent.session.append('turn/start', { turn: 3 })
-    const broken = f.propose('card-connector-3', { title: '飞书', brief: '读取飞书日程。', details: { name: FEISHU } })
+    const broken = f.propose('card-connector-3', { title: '飞书', brief: '读取飞书日程。', details: { name: NOTION } })
     expect(await f.ctx.actionCards.act(f.agent, broken, 'enable')).toEqual({ status: 'refused', reason: 'unavailable' })
     expect(f.manager.setBundleEnabled).toHaveBeenCalledOnce()
     expect(f.manager.installBundle).not.toHaveBeenCalled()
@@ -288,7 +290,7 @@ describe('official connector cards', () => {
     const f = await connectorCard([tab, ...verb === 'enable' ? [feishu] : []])
     if (verb === 'approve') f.ctx.actionCards.record(f.agent, { cardId, action: ACTION, phase: 'failed', data: { pendingBuilds: BUILDS } })
     expect(await f.act(verb)).toEqual(decision('enabled'))
-    expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: [FEISHU, CONNECTORS_TAB_BUNDLE] })
+    expect(f.manager.listBundles).toHaveBeenCalledExactlyOnceWith({ names: [NOTION, CONNECTORS_TAB_BUNDLE] })
     expect(f.manager.setBundleEnabled.mock.calls[0]).toEqual([CONNECTORS_TAB_BUNDLE, true])
   })
 

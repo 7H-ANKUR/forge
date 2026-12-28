@@ -34,6 +34,12 @@ export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
   '@deepseek-ai/dsh-cua-mcp',
   '@deepseek-ai/dsh-experimental-tool-worktree',
   '@deepseek-ai/dsh-client-ui-exec-host',
+  // Chinese platform connectors hidden from UI; backend packages kept intact.
+  '@deepseek-ai/dsh-feishu',
+  '@deepseek-ai/dsh-wecom',
+  '@deepseek-ai/dsh-dingtalk',
+  '@deepseek-ai/dsh-tencent-meeting',
+  '@deepseek-ai/dsh-tencent-docs',
 ])
 
 /** Bundles whose plugin manager cards and details require the Desktop renderer. */
