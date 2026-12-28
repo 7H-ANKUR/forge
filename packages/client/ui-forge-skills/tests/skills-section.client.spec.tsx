@@ -234,8 +234,9 @@ describe('SkillsSection & ui-forge-skills plugin', () => {
     expect(screen.queryByRole('button', { name: /Antigravity/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /FORGE Built-in/i })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
-    // Installed skills rest at "Available", never falsely "Active"
-    expect(screen.getAllByText(en.statusAvailable)).toHaveLength(2)
+    // Installed skills reflect resting vs review-required state accurately
+    expect(screen.getByText(en.statusAvailable)).toBeTruthy()
+    expect(screen.getByText(en.statusReviewRequired)).toBeTruthy()
 
     // Browse Folder + Import
     fireEvent.click(screen.getByRole('button', { name: en.browseFolder }))
@@ -461,9 +462,9 @@ describe('SkillsSection & ui-forge-skills plugin', () => {
     fireEvent.click(screen.getByRole('button', { name: en.sessionApprove }))
     await waitFor(() => expect(approveSuggested).toHaveBeenCalledWith('sess-1', 'nextjs-app-router'))
 
-    // Runtime-confirmed skill shows "Active for task", unactivated installed skill shows "Available"
+    // Runtime-confirmed skill shows "Active for task", unreviewed installed skill shows "Review required"
     expect(screen.getByText(en.statusActiveForTask)).toBeTruthy()
-    expect(screen.getByText(en.statusAvailable)).toBeTruthy()
+    expect(screen.getByText(en.statusReviewRequired)).toBeTruthy()
 
     // Activate skill for session from card button ("+ Use in chat")
     fireEvent.click(screen.getAllByRole('button', { name: en.sessionActivate })[1]!)
@@ -517,7 +518,8 @@ describe('SkillsSection & ui-forge-skills plugin', () => {
 
     // Never falsely says "Active" for resting skills
     expect(screen.queryByText('Active')).toBeNull()
-    expect(screen.getAllByText(en.statusAvailable)).toHaveLength(2)
+    expect(screen.getByText(en.statusAvailable)).toBeTruthy()
+    expect(screen.getByText(en.statusAutoRoutingOff)).toBeTruthy()
     expect(screen.getByText(en.autoRouteOn)).toBeTruthy()
     expect(screen.getByText(en.autoRouteOff)).toBeTruthy()
 
@@ -528,6 +530,74 @@ describe('SkillsSection & ui-forge-skills plugin', () => {
 
     fireEvent.click(secondSwitch)
     await waitFor(() => expect(setEnabled).toHaveBeenCalledWith('imported:nextjs-app-router', true))
+  })
+
+  it('surfaces Blocked, Review required, Auto-routing off, and Needs attention filter accurately', async () => {
+    const base = SAMPLE_SKILLS[0]!
+    const matrixSkills: VaultSkillSummary[] = [
+      { ...base, id: 's:avail', name: 'avail-skill', enabled: true, trust_level: 'builtin', validation_status: 'valid' },
+      { ...base, id: 's:rev', name: 'review-skill', source_type: 'local', trust_level: 'imported_unreviewed', validation_status: 'valid' },
+      { ...base, id: 's:warn', name: 'warn-skill', source_type: 'local', trust_level: 'user_trusted', validation_status: 'warning' },
+      { ...base, id: 's:rej', name: 'rejected-skill', source_type: 'local', trust_level: 'rejected', validation_status: 'valid' },
+      { ...base, id: 's:inv', name: 'invalid-skill', source_type: 'local', trust_level: 'user_trusted', validation_status: 'invalid' },
+      { ...base, id: 's:off', name: 'off-skill', source_type: 'local', enabled: false, trust_level: 'user_trusted', validation_status: 'valid' },
+    ]
+    const fakeCtx = {
+      remote: {
+        forgeSkills: {
+          overview: vi.fn(async () => ({
+            ok: true as const,
+            value: {
+              mode: 'auto' as const,
+              totalCount: matrixSkills.length,
+              enabledCount: 3,
+              skills: matrixSkills,
+              routerConfig: {
+                max_selected_skills: 3,
+                max_injected_tokens: 2500,
+                min_relevance_score: 0.28,
+                jaccard_diversity_threshold: 0.65,
+                fts_candidate_limit: 24,
+              },
+            },
+          })),
+          list: vi.fn(async () => ({ ok: true as const, value: matrixSkills })),
+        },
+      },
+    }
+    const ctrl = new SkillsSettingsStore(fakeCtx as never)
+    await ctrl.load()
+    const t = makeTranslate(en)
+    render(<SkillsSection controller={ctrl} useSnapshot={bindSnapshotSelector(ctrl.store)} t={t} />)
+
+    const stateOf = (name: string): string | null =>
+      document.querySelector(`[data-skill-card="${name}"] [data-skill-state]`)?.getAttribute('data-skill-state') ?? null
+
+    expect(stateOf('avail-skill')).toBe('available')
+    expect(stateOf('review-skill')).toBe('review_required')
+    expect(stateOf('warn-skill')).toBe('review_required')
+    expect(stateOf('rejected-skill')).toBe('blocked')
+    expect(stateOf('invalid-skill')).toBe('blocked')
+    expect(stateOf('off-skill')).toBe('auto_routing_off')
+
+    expect(screen.getByText(en.reasonBlockedRejected)).toBeTruthy()
+    expect(screen.getByText(en.reasonBlockedInvalid)).toBeTruthy()
+    expect(screen.getAllByText(en.reasonReviewRequired)).toHaveLength(2)
+    expect(screen.getByText(en.reasonAutoRoutingOff)).toBeTruthy()
+
+    // Needs attention = 4 (review, warn, rejected, invalid)
+    fireEvent.click(screen.getByRole('button', { name: `${en.filterAttention} (4)` }))
+    expect(document.querySelector('[data-skill-card="rejected-skill"]')).toBeTruthy()
+    expect(document.querySelector('[data-skill-card="review-skill"]')).toBeTruthy()
+    expect(document.querySelector('[data-skill-card="avail-skill"]')).toBeNull()
+    expect(document.querySelector('[data-skill-card="off-skill"]')).toBeNull()
+
+    // Auto-routing enabled = 3 (excludes rejected, invalid, off)
+    fireEvent.click(screen.getByRole('button', { name: `${en.filterAutoEnabled} (3)` }))
+    expect(document.querySelector('[data-skill-card="avail-skill"]')).toBeTruthy()
+    expect(document.querySelector('[data-skill-card="rejected-skill"]')).toBeNull()
+    expect(document.querySelector('[data-skill-card="invalid-skill"]')).toBeNull()
+    expect(document.querySelector('[data-skill-card="off-skill"]')).toBeNull()
   })
 
   it('renders manual + auto skills together in SessionSkillDock with confirmation banner and clean unselect', async () => {

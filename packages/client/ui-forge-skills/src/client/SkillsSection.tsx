@@ -1,7 +1,7 @@
 /**
  * Unified FORGE Skills Library & Auto-Router management panel.
  * Presents all core, Antigravity, and local/custom capabilities in one library,
- * with accurate 5-state activation indicators and direct chat selection.
+ * with accurate 7-state activation indicators and direct chat selection.
  */
 
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
@@ -202,19 +202,47 @@ function SkillCard({
 }): ReactNode {
   const displayName = formatSkillDisplayName(skill.name)
   const category = formatSkillCategory(skill.tags)
-  const canActivateInSession = skill.enabled && skill.trust_level !== 'rejected'
+  const isBlocked = skill.trust_level === 'rejected' || skill.validation_status === 'invalid'
+  const needsReview =
+    skill.trust_level === 'imported_unreviewed' || skill.validation_status === 'warning'
+  const canActivateInSession = skill.enabled && !isBlocked
 
+  let statusKey = 'available'
   let statusLabel = t('statusAvailable')
   let statusClass = styles['stateAvailable'] ?? ''
-  if (isRuntimeActive) {
+  let statusHint: string | null = null
+  let statusHintClass = ''
+  if (isBlocked) {
+    statusKey = 'blocked'
+    statusLabel = t('statusBlocked')
+    statusClass = styles['stateBlocked'] ?? ''
+    statusHint = skill.trust_level === 'rejected'
+      ? t('reasonBlockedRejected')
+      : t('reasonBlockedInvalid')
+    statusHintClass = styles['cardHintError'] ?? ''
+  } else if (isRuntimeActive) {
+    statusKey = 'active_for_task'
     statusLabel = t('statusActiveForTask')
     statusClass = styles['stateActiveTask'] ?? ''
   } else if (isManual) {
+    statusKey = 'selected_in_chat'
     statusLabel = t('statusSelectedInChat')
     statusClass = styles['stateSelected'] ?? ''
   } else if (isAutoSelected) {
+    statusKey = 'auto_selected'
     statusLabel = t('statusAutoSelected')
     statusClass = styles['stateAutoSelected'] ?? ''
+  } else if (!skill.enabled) {
+    statusKey = 'auto_routing_off'
+    statusLabel = t('statusAutoRoutingOff')
+    statusClass = styles['stateAutoRoutingOff'] ?? ''
+    statusHint = t('reasonAutoRoutingOff')
+  } else if (needsReview) {
+    statusKey = 'review_required'
+    statusLabel = t('statusReviewRequired')
+    statusClass = styles['stateReviewRequired'] ?? ''
+    statusHint = t('reasonReviewRequired')
+    statusHintClass = styles['cardHintWarn'] ?? ''
   }
 
   const handleSessionToggle = useCallback(() => {
@@ -247,7 +275,9 @@ function SkillCard({
       data-skill-card={skill.name}
       className={`${styles['cardWrap']} ${
         isManual || isRuntimeActive ? styles['cardWrapSelected'] ?? '' : ''
-      } ${skill.enabled ? '' : styles['cardWrapDisabled'] ?? ''}`}
+      } ${isBlocked ? styles['cardWrapBlocked'] ?? '' : ''} ${
+        skill.enabled ? '' : styles['cardWrapDisabled'] ?? ''
+      }`}
     >
       <div className={styles['card']}>
         <div className={styles['cardHeaderRow']}>
@@ -260,7 +290,10 @@ function SkillCard({
               <span className={styles['categoryTag']}>{category}</span>
             )}
           </div>
-          <span className={`${styles['statePill']} ${statusClass}`}>
+          <span
+            className={`${styles['statePill']} ${statusClass}`}
+            data-skill-state={statusKey}
+          >
             {statusLabel}
           </span>
         </div>
@@ -268,6 +301,12 @@ function SkillCard({
         <p className={styles['cardDesc']} title={skill.description}>
           {skill.description}
         </p>
+
+        {statusHint !== null && (
+          <p className={`${styles['cardHint']} ${statusHintClass}`}>
+            {statusHint}
+          </p>
+        )}
 
         <div className={styles['cardFooter']}>
           <div className={styles['cardPrimaryActions']}>
@@ -489,7 +528,13 @@ function LoadedSection({ injected }: { injected: SkillsSectionFace }): ReactNode
     if (filter === 'selected') {
       return manualSessionNames.has(skill.name) || autoSelectedNames.has(skill.name) || runtimeActiveNames.has(skill.name)
     }
-    return skill.enabled
+    if (filter === 'attention') {
+      return skill.trust_level === 'rejected'
+        || skill.validation_status === 'invalid'
+        || skill.trust_level === 'imported_unreviewed'
+        || skill.validation_status === 'warning'
+    }
+    return skill.enabled && skill.trust_level !== 'rejected' && skill.validation_status !== 'invalid'
   }, [manualSessionNames, autoSelectedNames, runtimeActiveNames])
 
   const filterCounts = useMemo(() => ({
@@ -497,7 +542,15 @@ function LoadedSection({ injected }: { injected: SkillsSectionFace }): ReactNode
     selected: activeCatalogue.filter(s =>
       manualSessionNames.has(s.name) || autoSelectedNames.has(s.name) || runtimeActiveNames.has(s.name),
     ).length,
-    autoEnabled: activeCatalogue.filter(s => s.enabled).length,
+    autoEnabled: activeCatalogue.filter(s =>
+      s.enabled && s.trust_level !== 'rejected' && s.validation_status !== 'invalid',
+    ).length,
+    attention: activeCatalogue.filter(s =>
+      s.trust_level === 'rejected'
+      || s.validation_status === 'invalid'
+      || s.trust_level === 'imported_unreviewed'
+      || s.validation_status === 'warning',
+    ).length,
   }), [activeCatalogue, manualSessionNames, autoSelectedNames, runtimeActiveNames])
 
   const sortedAndFilteredSkills = useMemo(() => {
@@ -765,6 +818,13 @@ function LoadedSection({ injected }: { injected: SkillsSectionFace }): ReactNode
           active={state.libraryFilter === 'auto_enabled'}
           disabled={runtimeBlocked}
           label={`${t('filterAutoEnabled')} (${filterCounts.autoEnabled})`}
+          onSelect={handleSelectFilter}
+        />
+        <FilterTabButton
+          filter="attention"
+          active={state.libraryFilter === 'attention'}
+          disabled={runtimeBlocked}
+          label={`${t('filterAttention')} (${filterCounts.attention})`}
           onSelect={handleSelectFilter}
         />
       </div>
