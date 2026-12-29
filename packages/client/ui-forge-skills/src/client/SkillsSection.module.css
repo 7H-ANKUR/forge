@@ -208,6 +208,43 @@
   border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent);
 }
 
+.stateReviewRequired {
+  color: var(--dsw-alias-state-warn-label);
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, transparent);
+}
+
+.stateBlocked {
+  color: var(--dsw-alias-state-error-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 42%, transparent);
+}
+
+.stateAutoRoutingOff {
+  color: var(--dsw-alias-state-idle-primary);
+  background: var(--dsw-alias-bg-module-platform);
+  border: 0.5px dashed var(--dsw-alias-border-l2);
+}
+
+.cardWrapBlocked {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, transparent);
+}
+
+.cardHint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.cardHintWarn {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.cardHintError {
+  color: var(--dsw-alias-state-error-primary);
+}
+
 .cardDesc {
   margin: 0;
   font-size: 12.5px;

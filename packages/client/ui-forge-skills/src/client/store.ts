@@ -14,7 +14,7 @@ import type {
   VaultSkillSummary,
 } from '@deepseek-ai/dsh-api-remotes/client'
 
-export type LibraryFilter = 'all' | 'selected' | 'auto_enabled'
+export type LibraryFilter = 'all' | 'selected' | 'auto_enabled' | 'attention'
 export type SourceFilter = LibraryFilter
 export type ModeScope = 'global' | 'project'
 export type VaultErrorCategory = 'runtime_unavailable' | 'disabled' | 'indexing' | 'config' | null
