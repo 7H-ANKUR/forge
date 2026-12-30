@@ -77,7 +77,7 @@ export default async function ContributorsPage() {
                 {owners.length}
               </span>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {owners.map((owner) => (
                 <ContributorCard key={owner.login} contributor={owner} />
               ))}

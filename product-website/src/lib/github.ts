@@ -31,7 +31,11 @@ export interface ContributorProfile {
  * All other contributors returned by GitHub automatically appear in Contributors
  * until explicitly moved here.
  */
-export const OWNER_LOGINS = new Set<string>(["7H-ANKUR", "anshikabatham"]);
+export const OWNER_LOGINS = new Set<string>([
+  "7H-ANKUR",
+  "anshikabatham",
+  "Divyanshi12coder",
+]);
 
 /**
  * Verified public metadata snapshot from github.com/repos/7H-ANKUR/forge
@@ -70,6 +74,11 @@ const KNOWN_CONTRIBUTOR_META: Record<
     roleLabel: "Owner",
     areas: ["CLI & TUI", "Documentation", "Provider & Skills workflows"],
   },
+  Divyanshi12coder: {
+    displayName: "Divyanshi",
+    roleLabel: "Owner",
+    areas: ["Documentation", "Repository updates"],
+  },
 };
 
 const FALLBACK_CONTRIBUTORS: ContributorProfile[] = [
@@ -91,6 +100,16 @@ const FALLBACK_CONTRIBUTORS: ContributorProfile[] = [
     contributions: 21,
     roleLabel: "Owner",
     areas: ["Core architecture", "Desktop & Web UI", "Code Graph & Memory"],
+    isOwner: true,
+  },
+  {
+    login: "Divyanshi12coder",
+    displayName: "Divyanshi",
+    avatarUrl: "https://avatars.githubusercontent.com/u/216737203?v=4",
+    profileUrl: "https://github.com/Divyanshi12coder",
+    contributions: 1,
+    roleLabel: "Owner",
+    areas: ["Documentation", "Repository updates"],
     isOwner: true,
   },
 ];
