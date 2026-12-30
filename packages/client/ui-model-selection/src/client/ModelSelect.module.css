@@ -183,6 +183,25 @@
   line-height: 17px;
 }
 
+.emptyActionBtn {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-button-primary-label);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .emptyActionBtn:hover {
+    background: var(--dsw-alias-button-primary-fill-hover);
+  }
+}
+
 .error,
 .warning {
   display: flex;

@@ -76,6 +76,8 @@ export function resolveSkillsEngineBinary(explicitPath?: string): string {
 
 /** Locate the repository's shipped built-in gap `skills/` directory when present. */
 export function resolveBuiltinGapSkillsDir(): string | undefined {
+  const fromEnv = process.env.FORGE_BUILTIN_SKILLS_DIR
+  if (fromEnv !== undefined && fromEnv.trim() !== '' && existsSync(fromEnv)) return fromEnv
   const here = dirname(fileURLToPath(import.meta.url))
   const execDir = dirname(process.execPath)
   const primaryRuntime = process.env.DSH_PRIMARY_RUNTIME

@@ -3,13 +3,16 @@
 Local-first AI agent workspace & runtime launcher
 
 Usage: forge [--profile] <name> [options] [app-args...]
-       forge serve [--host <host>] [--port <port>] [--allow-public]
        forge status [--project <dir>] [--json]
+       forge doctor [--project <dir>] [--json]
+       forge serve [--host <host>] [--port <port>] [--allow-public]
        forge run "<task>" [--project <dir>] [--model <model>] [--json]
        forge memory <status|list|search|show|add|forget> [options]
        forge provider <list|add|test|set-default|remove> [options]
        forge skills <status|list|search|info|mode|install|sync|...> [options]
        forge plugin --profile <name> <pnpm-args...>
+       forge update [--check] [--channel stable|nightly] [--version <ver>]
+       forge uninstall [--dry-run] [--yes]
 
 forge: boot a FORGE profile or manage local-first AI providers, skills, memory,
 and plugins.
@@ -31,15 +34,31 @@ Options:
   --dump-default-config          print the profile tree without its user layer
                                  or --patch overlays and exit
 
-Commands:
-  <profile> [app-args...]   boot a profile (e.g. web, tui, headless)
-  serve [options]           start the shared local FORGE runtime server
-  status [options]          inspect local FORGE installation and runtime health
-  run "<task>" [options]    execute a task via the shared headless runtime
-  memory <subcommand>       manage persistent project memory
-  provider <subcommand>     manage AI providers, credentials, and default model
-  skills <subcommand>       manage Agent Skills Vault, routing mode, and trust
-  plugin --profile <name>   manage a profile's plugins via pnpm
+Getting started:
+  forge                         show live welcome screen & quick-start tips
+  forge status [options]        inspect local FORGE installation and runtime health
+  forge doctor [options]        run secret-safe diagnostics with recovery hints
+
+AI and models:
+  forge provider <subcommand>   manage AI providers, credentials, and default model
+
+Development:
+  forge run "<task>" [options]  execute a task via the shared headless runtime
+  forge serve [options]         start the shared local FORGE runtime server
+  forge <profile> [app-args...] boot a profile (e.g. web, tui, headless)
+
+Project knowledge:
+  forge skills <subcommand>     manage Agent Skills Vault, routing mode, and trust
+  forge memory <subcommand>     manage persistent project memory
+
+Integrations:
+  forge plugin --profile <name> manage a profile's plugins via pnpm
+
+Maintenance:
+  forge update [options]        check and install verified CLI updates
+  forge uninstall [options]     remove standalone CLI while preserving $DSH_HOME
+  forge version                 print CLI version
+  forge help                    show this help screen
 
 Examples:
   forge serve                               start the shared local FORGE runtime server on 127.0.0.1:3080

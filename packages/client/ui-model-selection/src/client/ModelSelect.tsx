@@ -249,7 +249,19 @@ export function ModelSelect(
 
   if (!available) return null
 
+  const openProviderSettings = useCallback((): void => {
+    setOpen(false)
+    setPane(ROOT_PANE)
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('forge:open-settings', { detail: { section: 'models' } }))
+    }
+  }, [])
+
   const show = (): void => {
+    if (currentChoice === undefined && choices.length === 0 && state.status === 'ready' && state.failures.length === 0) {
+      openProviderSettings()
+      return
+    }
     setSelectionFocus(false)
     triggerRef.current?.focus()
     setQuery('')
@@ -672,6 +684,13 @@ export function ModelSelect(
                   {choices.length === 0 && (
                     <div className={css.emptyActionWrap}>
                       <p className={css.emptyHint}>{t('empty.connectHint')}</p>
+                      <button
+                        type="button"
+                        className={css.emptyActionBtn}
+                        onClick={openProviderSettings}
+                      >
+                        {t('empty.configureAction')}
+                      </button>
                     </div>
                   )}
                 </>

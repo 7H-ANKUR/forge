@@ -271,6 +271,19 @@ export function apply(ctx: ClientContext): void {
         },
       })
 
+      const disposeOpenEvent = (): void => {
+        window.removeEventListener('forge:open-settings', onOpenSettingsEvent)
+      }
+      const onOpenSettingsEvent = (event: Event): void => {
+        const detail = (event as CustomEvent<{ section?: string } | undefined>).detail
+        if (typeof detail?.section === 'string' && detail.section.length > 0) {
+          shellInstance.actions.openSection(detail.section)
+        } else {
+          shellInstance.actions.open()
+        }
+      }
+      window.addEventListener('forge:open-settings', onOpenSettingsEvent)
+
       const disposeSlot = ctx.slots.register({
         name: 'sidebar.settings',
         locale: NS,
@@ -287,7 +300,7 @@ export function apply(ctx: ClientContext): void {
         },
         inject: shellInjected,
       }, SettingsRoot)
-      return () => { disposeCommand(); disposeSlot() }
+      return () => { disposeOpenEvent(); disposeCommand(); disposeSlot() }
     }))
 
   ctx.slots.inject('settings.trigger', () =>

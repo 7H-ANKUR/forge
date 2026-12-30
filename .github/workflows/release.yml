@@ -84,9 +84,53 @@ jobs:
           path: ${{ matrix.artifact_glob }}
           if-no-files-found: error
 
+  package-cli:
+    name: Package CLI (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win-x64
+            archive: dist-cli/forge-windows-x64.zip
+          - os: ubuntu-latest
+            target: linux-x64
+            archive: dist-cli/forge-linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux packaging tools
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y zip
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build native CLI launcher and Skills Engine
+        run: |
+          cargo build --release --manifest-path native/forge-cli-launcher/Cargo.toml
+          cargo build --release --manifest-path native/forge-skills-engine/Cargo.toml
+      - name: Build CLI runtime libraries
+        run: pnpm run forge:build:cli
+      - name: Package standalone FORGE CLI
+        run: pnpm run forge:package:cli -- --skip-build
+      - name: Upload CLI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-cli-${{ matrix.target }}
+          path: |
+            ${{ matrix.archive }}
+            dist-cli/forge-cli-manifest.json
+          if-no-files-found: error
+
   release:
     name: Publish GitHub Release
-    needs: package
+    needs: [package, package-cli]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

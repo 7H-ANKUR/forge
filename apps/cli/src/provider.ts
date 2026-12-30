@@ -217,7 +217,7 @@ function readPatchRows(path: string): PatchRow[] {
   const raw = readFileSync(path, 'utf8')
   const parsed: unknown = loadYaml(raw)
   if (!Array.isArray(parsed)) return []
-  return parsed.filter(isPlainObject) as PatchRow[]
+  return parsed.filter(isPlainObject)
 }
 
 function mergedProfileState(home: string): {
@@ -440,6 +440,92 @@ export async function listProvidersSummary(
     ...(defaultSelection.provider === undefined ? {} : { defaultProvider: defaultSelection.provider }),
     ...(defaultSelection.model === undefined ? {} : { defaultModel: defaultSelection.model }),
     providers,
+  }
+}
+
+/** Persist a provider profile, OS-keyring credential, all discovered models, and default selection across CLI & Desktop. */
+export async function saveCliProvider(options: {
+  readonly home: string
+  readonly credentials: CliCredentials
+  readonly routeId: string
+  readonly displayName?: string
+  readonly api: ProviderProtocol
+  readonly baseURL: string
+  readonly apiKey?: string
+  readonly models: readonly string[]
+  readonly defaultModel?: string
+  readonly setAsDefault?: boolean
+}): Promise<{ readonly routeId: string; readonly keyRef: string; readonly modelCount: number; readonly defaultModel?: string }> {
+  const routeId = options.routeId.trim().toLowerCase()
+  if (!ROUTE_ID_PATTERN.test(routeId)) {
+    throw new Error(`Invalid route id "${options.routeId}" (use lowercase letters, digits, hyphens starting with a letter).`)
+  }
+  if (!VALID_PROTOCOLS.has(options.api)) {
+    throw new Error(`Unsupported protocol "${options.api}".`)
+  }
+  const baseURL = options.baseURL.trim().replace(/\/+$/, '')
+  if (!isHttpUrl(baseURL)) {
+    throw new Error(`Invalid HTTP(S) base URL "${options.baseURL}".`)
+  }
+  const preset = presetFor(routeId)
+  const keyRef = preset?.keyRef ?? deriveKeyRef(routeId)
+  const apiKey = options.apiKey?.trim() ?? ''
+  if (apiKey.length > 0) {
+    await options.credentials.set(keyRef, apiKey)
+  }
+
+  const uniqueModels = [...new Set(options.models.map(m => m.trim()).filter(Boolean))]
+  const chosenModel = options.defaultModel?.trim() || uniqueModels[0] || preset?.defaultModel
+  const existing = mergedProfileState(options.home)
+  const currentProfile = routeId === 'deepseek-official'
+    ? (existing.deepseekOfficial ?? {})
+    : (existing.piAiProviders[routeId] ?? {})
+  const existingCred = await options.credentials.describe([keyRef])
+  const hasKey = apiKey.length > 0 || existingCred[keyRef]?.configured === true || preset?.requiresApiKey === true
+
+  await updateHomePatch(options.home, (rows) => {
+    if (routeId === 'deepseek-official') {
+      upsertPluginConfig(rows, 'llm-deepseek', (cfg) => {
+        cfg['apiKeyEnv'] = keyRef
+        cfg['baseURL'] = baseURL
+        if (uniqueModels.length > 0) {
+          cfg['models'] = uniqueModels.map(id => ({ id, name: id }))
+        }
+      })
+    } else {
+      const nextProfile: Record<string, unknown> = {
+        ...currentProfile,
+        displayName: options.displayName?.trim()
+          || (typeof currentProfile['displayName'] === 'string' ? currentProfile['displayName'] : preset?.displayName ?? routeId),
+        ...(hasKey ? { apiKeyEnv: keyRef } : {}),
+        api: options.api,
+        baseURL,
+        ...(uniqueModels.length > 0
+          ? { models: uniqueModels.map(id => ({ id, name: id })) }
+          : chosenModel !== undefined
+            ? { models: [{ id: chosenModel, name: chosenModel }] }
+            : {}),
+      }
+      upsertPluginConfig(rows, 'llm-pi-ai', (cfg) => {
+        const providers = isPlainObject(cfg['providers']) ? { ...cfg['providers'] } : {}
+        providers[routeId] = nextProfile
+        cfg['providers'] = providers
+      })
+    }
+    if (options.setAsDefault !== false || existing.defaultSelection.provider === undefined) {
+      upsertPluginConfig(rows, 'agent-default-model', (cfg) => {
+        cfg['provider'] = routeId
+        if (chosenModel !== undefined) cfg['model'] = chosenModel
+      })
+    }
+    return rows
+  })
+
+  return {
+    routeId,
+    keyRef,
+    modelCount: uniqueModels.length,
+    ...(chosenModel === undefined ? {} : { defaultModel: chosenModel }),
   }
 }
 
