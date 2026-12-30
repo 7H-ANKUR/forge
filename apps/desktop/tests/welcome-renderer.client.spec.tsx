@@ -40,7 +40,7 @@ describe('FORGE desktop welcome presentation', () => {
     mount('en')
     expect(html).toContain("script-src 'self'")
     const img = document.querySelector('img.brand')
-    expect(img?.getAttribute('src')).toBe('assets/welcome-brand.svg')
+    expect(img?.getAttribute('src')).toBe('assets/forge-logo-icon.svg')
     expect(screen.getByRole('heading', { name: 'Welcome to FORGE' })).toBeTruthy()
     expect(screen.getByText('Your AI. Your Models. Your Workspace.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Connect AI Provider' })).toBeTruthy()

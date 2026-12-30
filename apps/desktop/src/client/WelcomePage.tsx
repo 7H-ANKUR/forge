@@ -190,7 +190,7 @@ export function Welcome({ api }: { api: WelcomeApi }) {
       </header>
       <main className="welcome" aria-labelledby={page === 'welcome' ? 'welcome-heading' : 'providers-heading'}>
         <div className="brand-tile" data-compact={page === 'providers' ? 'true' : 'false'}>
-          <img className="brand" src="assets/welcome-brand.svg" alt={m.welcomeBrand} width="52" height="52" />
+          <img className="brand" src="assets/forge-logo-icon.svg" alt={m.welcomeBrand} width="80" height="80" />
         </div>
 
         {page === 'welcome' ? (
