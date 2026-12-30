@@ -1,0 +1,16 @@
+[package]
+name = "forge-cli-launcher"
+version = "0.3.0-rc.4"
+edition = "2021"
+license = "MIT"
+description = "Lightweight native executable launcher for the standalone FORGE CLI bundle"
+
+[[bin]]
+name = "forge"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

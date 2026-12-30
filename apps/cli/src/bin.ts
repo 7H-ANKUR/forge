@@ -81,8 +81,41 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
       break
     }
     case 'run': {
+      if (invocation.args.length === 0 && process.stdin.isTTY && process.stdout.isTTY) {
+        const { runTuiCli } = await import('./tui/index.ts')
+        process.exitCode = await runTuiCli([], version, { initialScreen: 'home', profileOptions })
+        break
+      }
       const { runAgentCli } = await import('./run.ts')
       process.exitCode = await runAgentCli(invocation.args, version, profileOptions)
+      break
+    }
+    case 'tui': {
+      const { runTuiCli } = await import('./tui/index.ts')
+      process.exitCode = await runTuiCli(invocation.args, version, {
+        initialScreen: invocation.initialScreen,
+        profileOptions,
+      })
+      break
+    }
+    case 'welcome': {
+      const { runWelcomeCli } = await import('./welcome.ts')
+      process.exitCode = await runWelcomeCli(version)
+      break
+    }
+    case 'doctor': {
+      const { runDoctorCli } = await import('./doctor.ts')
+      process.exitCode = await runDoctorCli(invocation.args, version)
+      break
+    }
+    case 'update': {
+      const { runUpdateCli } = await import('./update.ts')
+      process.exitCode = await runUpdateCli(invocation.args, version)
+      break
+    }
+    case 'uninstall': {
+      const { runUninstallCli } = await import('./uninstall.ts')
+      process.exitCode = await runUninstallCli(invocation.args)
       break
     }
     case 'dump-config': {

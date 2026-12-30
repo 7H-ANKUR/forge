@@ -58,7 +58,7 @@ describe('parseDshArgs', () => {
       .toEqual({ mode: 'profile', profile: 'web', fromDefaultProfile: 'web', patches: [], args: [] })
   })
 
-  it.each(['web', 'headless', 'sdk', 'sdk-minimal', 'acp', 'tui', 'custom', 'help'])('expands %s without looking up profiles', (profile) => {
+  it.each(['web', 'headless', 'sdk', 'sdk-minimal', 'acp', 'custom'])('expands %s without looking up profiles', (profile) => {
     for (const args of [
       [], ['task', 'words'], ['--help'], ['-h'], ['web'],
       ['--patch', 'a.yml', '--patch', 'b.yml'],
@@ -224,7 +224,12 @@ describe('parseDshArgs', () => {
   })
 
   it('rejects missing profile, removed flags, and contradictory inputs', () => {
-    expect(exitCode([])).toBe(1)
+    expect(parse([])).toEqual({ mode: 'tui', initialScreen: 'home', args: [] })
+    expect(parse(['help'])).toEqual({ mode: 'exit', exitCode: 0 })
+    expect(parse(['version'])).toEqual({ mode: 'exit', exitCode: 0 })
+    expect(parse(['doctor', '--json'])).toEqual({ mode: 'doctor', args: ['--json'] })
+    expect(parse(['update', '--check'])).toEqual({ mode: 'update', args: ['--check'] })
+    expect(parse(['uninstall', '--dry-run'])).toEqual({ mode: 'uninstall', args: ['--dry-run'] })
     expect(exitCode(['--config', 'c.yml'])).toBe(1) // removed
     expect(exitCode(['-p', 'task'])).toBe(1) // removed
     expect(exitCode(['--profile', ''])).toBe(1)

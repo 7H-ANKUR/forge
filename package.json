@@ -22,6 +22,7 @@
     "forge:cli": "node apps/cli/lib/bin.js",
     "forge:build": "tsx scripts/build.ts --stage-dsh-docs",
     "forge:build:cli": "pnpm run build:native-system && tsx scripts/compile-referenced-projects.ts host-libraries && pnpm --dir apps/cli run build",
+    "forge:package:cli": "tsx scripts/package-forge-cli.ts",
     "forge:build:desktop": "pnpm run forge:build && pnpm --dir apps/desktop run build",
     "forge:dev:desktop": "pnpm --dir apps/desktop run dev",
     "forge:start:desktop": "pnpm --dir apps/desktop run start",

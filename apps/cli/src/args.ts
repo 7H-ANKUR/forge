@@ -85,6 +85,36 @@ interface RunInvocation {
   args: string[]
 }
 
+/** Open the full-screen interactive FORGE Terminal UI (or compact welcome when non-TTY). */
+interface TuiInvocation {
+  mode: 'tui'
+  initialScreen: 'home' | 'chat' | 'swarm'
+  args: string[]
+}
+
+/** Print the compact non-blocking FORGE welcome screen with live status. */
+interface WelcomeInvocation {
+  mode: 'welcome'
+}
+
+/** Run comprehensive secret-safe diagnostics for the local FORGE installation. */
+interface DoctorInvocation {
+  mode: 'doctor'
+  args: string[]
+}
+
+/** Check and install verified updates for the standalone FORGE CLI. */
+interface UpdateInvocation {
+  mode: 'update'
+  args: string[]
+}
+
+/** Safely uninstall the standalone FORGE CLI while preserving user data. */
+interface UninstallInvocation {
+  mode: 'uninstall'
+  args: string[]
+}
+
 /**
  * {@link parseDshArgs} has already printed help, the version, or usage
  * diagnostics. The caller sets `process.exitCode` and returns so Node drains
@@ -107,6 +137,11 @@ export type DshInvocation =
   | StatusInvocation
   | MemoryInvocation
   | RunInvocation
+  | TuiInvocation
+  | WelcomeInvocation
+  | DoctorInvocation
+  | UpdateInvocation
+  | UninstallInvocation
   | ExitInvocation
 
 /** Launcher flags for profile boot and configuration dumps. */
@@ -144,15 +179,31 @@ function formatBanner(version: string): string {
 }
 
 const HELP_COMMANDS = `
-Commands:
-  <profile> [app-args...]   boot a profile (e.g. web, tui, headless)
-  serve [options]           start the shared local FORGE runtime server
-  status [options]          inspect local FORGE installation and runtime health
-  run "<task>" [options]    execute a task via the shared headless runtime
-  memory <subcommand>       manage persistent project memory
-  provider <subcommand>     manage AI providers, credentials, and default model
-  skills <subcommand>       manage Agent Skills Vault, routing mode, and trust
-  plugin --profile <name>   manage a profile's plugins via pnpm
+Getting started:
+  forge                         show live welcome screen & quick-start tips
+  forge status [options]        inspect local FORGE installation and runtime health
+  forge doctor [options]        run secret-safe diagnostics with recovery hints
+
+AI and models:
+  forge provider <subcommand>   manage AI providers, credentials, and default model
+
+Development:
+  forge run "<task>" [options]  execute a task via the shared headless runtime
+  forge serve [options]         start the shared local FORGE runtime server
+  forge <profile> [app-args...] boot a profile (e.g. web, tui, headless)
+
+Project knowledge:
+  forge skills <subcommand>     manage Agent Skills Vault, routing mode, and trust
+  forge memory <subcommand>     manage persistent project memory
+
+Integrations:
+  forge plugin --profile <name> manage a profile's plugins via pnpm
+
+Maintenance:
+  forge update [options]        check and install verified CLI updates
+  forge uninstall [options]     remove standalone CLI while preserving $DSH_HOME
+  forge version                 print CLI version
+  forge help                    show this help screen
 `
 
 /** The launcher's own help text; each app prints its own. */
@@ -219,6 +270,7 @@ function resolveBoot(program: Command, profile: string, options: BootOptions, ar
  */
 export function parseDshArgs(argv: readonly string[], version: string, manageDesktopProfile = false): DshInvocation {
   const first = argv[0]
+  if (argv.length === 0) return { mode: 'tui', initialScreen: 'home', args: [] }
   let resolved: DshInvocation | undefined
   // Annotated, not inferred: the actions below call back into `program`, and an
   // inferred type would be circular through its own chain.
@@ -226,7 +278,7 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
   program
     .name('forge')
     .version(version, '-V, --version', 'output the version number')
-    .usage('[--profile] <name> [options] [app-args...]\n       forge serve [--host <host>] [--port <port>] [--allow-public]\n       forge status [--project <dir>] [--json]\n       forge run "<task>" [--project <dir>] [--model <model>] [--json]\n       forge memory <status|list|search|show|add|forget> [options]\n       forge provider <list|add|test|set-default|remove> [options]\n       forge skills <status|list|search|info|mode|install|sync|...> [options]\n       forge plugin --profile <name> <pnpm-args...>')
+    .usage('[--profile] <name> [options] [app-args...]\n       forge status [--project <dir>] [--json]\n       forge doctor [--project <dir>] [--json]\n       forge serve [--host <host>] [--port <port>] [--allow-public]\n       forge run "<task>" [--project <dir>] [--model <model>] [--json]\n       forge memory <status|list|search|show|add|forget> [options]\n       forge provider <list|add|test|set-default|remove> [options]\n       forge skills <status|list|search|info|mode|install|sync|...> [options]\n       forge plugin --profile <name> <pnpm-args...>\n       forge update [--check] [--channel stable|nightly] [--version <ver>]\n       forge uninstall [--dry-run] [--yes]')
     .description('forge: boot a FORGE profile or manage local-first AI providers, skills, memory, and plugins.')
     .addHelpText('before', () => formatBanner(version))
     .addHelpText('after', `${HELP_COMMANDS}${HELP_EXAMPLES}`)
@@ -304,8 +356,11 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
   for (const [cmd, desc, mode] of [
     ['serve', 'start the shared local FORGE runtime server', 'serve'],
     ['status', 'show local FORGE installation and runtime health', 'status'],
+    ['doctor', 'run secret-safe diagnostics with recovery hints', 'doctor'],
     ['memory', 'manage persistent project memory (list, search, show, add, forget, status)', 'memory'],
     ['run', 'execute a FORGE agent task via the shared headless runtime', 'run'],
+    ['update', 'check and install verified CLI updates', 'update'],
+    ['uninstall', 'remove standalone CLI while preserving $DSH_HOME', 'uninstall'],
   ] as const) {
     if (first === cmd) {
       program
@@ -321,8 +376,27 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
     }
   }
 
+  if (first === 'tui' || first === 'chat' || first === 'swarm') {
+    const initialScreen = first === 'chat' ? 'chat' : first === 'swarm' ? 'swarm' : 'home'
+    program
+      .command(first)
+      .description(first === 'swarm' ? 'open live Subagents & Swarm Monitor' : 'open the full-screen interactive FORGE Terminal UI')
+      .helpOption(false)
+      .passThroughOptions()
+      .allowUnknownOption()
+      .argument('[args...]', `${first} arguments`)
+      .action((args: string[]) => {
+        resolved = { mode: 'tui', initialScreen, args }
+      })
+  }
+
   try {
-    const reserved = new Set(['plugin', 'provider', 'skills', 'serve', 'status', 'memory', 'run'])
+    if (first === 'help') program.help()
+    if (first === 'version') {
+      process.stdout.write(`${version}\n`)
+      return { mode: 'exit', exitCode: 0 }
+    }
+    const reserved = new Set(['plugin', 'provider', 'skills', 'serve', 'status', 'doctor', 'memory', 'run', 'tui', 'chat', 'swarm', 'update', 'uninstall', 'help', 'version'])
     const expanded = first !== undefined && !first.startsWith('-') && !reserved.has(first)
       ? ['--profile', ...argv]
       : argv
