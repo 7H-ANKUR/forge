@@ -10,7 +10,7 @@
 
 Built on the MIT-licensed [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) and [Cordis](https://github.com/cordiverse/cordis) plugin runtime, FORGE lets you connect OpenAI, Google Gemini, Anthropic, OpenRouter, Groq, Ollama, or any custom OpenAI-compatible endpoint with OS-backed credential storage and zero mandatory cloud sign-in.
 
-## Features
+## Features 
 
 - **Bring Your Own Models (No Account Required):** Connect OpenAI, Google Gemini, Anthropic, OpenRouter, Groq, local Ollama, LM Studio, vLLM, llama.cpp, or any custom OpenAI-compatible endpoint with live endpoint verification and model discovery.
 - **Intelligent Agent Skills Engine:** Native Rust SQLite FTS5 Skill Vault, Agent Skills-compatible `SKILL.md` validator, Antigravity catalog ingestion, `OFF | SUGGEST | AUTO` routing, and a unified Skills Library UI.
