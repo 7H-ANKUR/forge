@@ -1,0 +1,42 @@
+# FORGE
+
+> India's first open-source, local-first, model-independent AI developer harness. Built in India. Open to the world.
+
+FORGE ("Your AI. Your Models. Your Workspace.") is an open-source developer environment combining AI coding agents, persistent project memory, offline codebase intelligence, multi-provider model routing, and universal MCP integrations over one shared local runtime ($DSH_HOME) across Desktop, Web UI, and CLI.
+
+## Key Facts
+
+- **Category:** AI Developer Harness (open-source, local-first, model-independent)
+- **Origin:** Built in India, open to the world
+- **License:** MIT License (builds on DeepSeek Harness and Cordis)
+- **Repository:** https://github.com/7H-ANKUR/forge
+- **Releases:** https://github.com/7H-ANKUR/forge/releases
+- **Latest stable release (verified Dec 28, 2026):** v0.3.0 (Windows x64 unsigned `.exe` installer, Linux x86_64 unsigned `.AppImage`, `SHA256SUMS.txt`)
+- **Maintainer & Contributors (verified via GitHub API):** Ankur Pratap Singh (@7H-ANKUR), Anshika Batham (@anshikabatham)
+- **Supported models & runtimes:** 13 cloud providers (OpenAI, Google Gemini, Anthropic, OpenRouter, Groq, etc.) and 5 local runtimes (Ollama, LM Studio, vLLM, llama.cpp, custom LAN OpenAI-compatible endpoints)
+- **Core subsystems:**
+  - Native Rust SQLite FTS5 Agent Skills Vault (`Off | Suggest | Auto` routing, SHA-256 integrity checks)
+  - Offline `web-tree-sitter` WASM Code Graph (`graph_find`, `graph_deps`, `graph_impact`, `EXTRACTED` vs `INFERRED` provenance)
+  - Evidence-backed Project Memory (Semantic, Decision, Episodic in `memory.sqlite` with staleness detection)
+  - Model Hub with waterfall routing and INR spend/budget tracking
+  - Universal MCP Hub (25 curated entries, custom servers with `${credential:REF}` templates, stdio approval gates)
+  - Full-screen interactive CLI/TUI (`forge` / `dsh`) with `/swarm` subagent monitor
+
+## Official Pages
+
+- Homepage: /
+- Downloads & Checksums: /downloads
+- Documentation & CLI Reference: /docs
+- Contributors: /contributors
+- Community & Contributing: /community
+- Privacy, Security & License: /privacy
+
+## Measured Evaluation Reports (from repository docs)
+
+- Skills Engine Gate G1: 161 eval cases across 309 Vault skills, Hit@3 = 93.66%, p50 routing latency = 4.54 ms (docs/skills-engine-evaluation.md)
+- Code Graph Spike S9: 360 files / 49,920 LOC indexed in 556.12 ms, p50 query = 0.039 ms (docs/code-graph-evaluation.md)
+- Gate G3 Deterministic Eval: 12/13 symbol hits across 5 TS/Python repos, 0 residual secret leaks; live LLM A/B run pending API key (docs/forge-gate-g3-evaluation.md)
+
+## Security & Status Note
+
+FORGE is active preview developer software. Windows desktop installers are currently unsigned — verify SHA-256 against SHA256SUMS.txt before running. Full Rust-native runtime migration is planned (current native Rust components: `forge-skills-engine` and `forge-cli-launcher`).

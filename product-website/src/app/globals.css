@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg-base: #14161a;
+  --color-bg-secondary: #191c21;
+  --color-bg-elevated: #1f232a;
+  --color-bg-card: #242830;
+  --color-border-hairline: #303640;
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #969da8;
+  --color-text-muted: #666e79;
+  --color-forge-orange: #ff6a1a;
+  --color-forge-orange-light: #ff8a33;
+  --color-forge-spark: #ffb23f;
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #f25a5a;
+
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: #0e0f12;
+  color: #f5f5f5;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: #0e0f12;
+  color: #f5f5f5;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Signature subtle technical grid & dotted backdrop */
+.forge-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.forge-dot-grid {
+  background-image: radial-gradient(rgba(150, 157, 168, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Restrained orange ambient glows */
+.forge-hero-glow {
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 42%,
+    rgba(255, 106, 26, 0.18) 0%,
+    rgba(255, 138, 51, 0.06) 42%,
+    rgba(20, 22, 26, 0) 76%
+  );
+}
+
+.forge-ambient-top {
+  background: radial-gradient(
+    ellipse 70% 40% at 50% 0%,
+    rgba(255, 106, 26, 0.1) 0%,
+    rgba(20, 22, 26, 0) 72%
+  );
+}
+
+.forge-orange-btn {
+  background: linear-gradient(135deg, #ff6a1a 0%, #ff8a33 100%);
+  color: #14161a;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 8px 24px -6px rgba(255, 106, 26, 0.35);
+  transition: transform 140ms ease-out, box-shadow 180ms ease-out, filter 140ms ease-out;
+}
+
+.forge-orange-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.24) inset, 0 12px 30px -6px rgba(255, 106, 26, 0.48);
+  transform: translateY(-1px);
+}
+
+.forge-orange-btn:active {
+  transform: translateY(0);
+}
+
+.forge-graphite-gradient {
+  background: linear-gradient(180deg, #191c21 0%, #14161a 100%);
+}
+
+.forge-card-surface {
+  background: linear-gradient(180deg, rgba(36, 40, 48, 0.72) 0%, rgba(31, 35, 42, 0.72) 100%);
+  border: 1px solid #303640;
+}
+
+/* Tabular numeric alignment for metrics & checksums */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle selection styling */
+::selection {
+  background: rgba(255, 106, 26, 0.28);
+  color: #f5f5f5;
+}
+
+/* Focus visibility for keyboard navigation */
+:focus-visible {
+  outline: 2px solid #ff6a1a;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes forgeFadeUp {
+  from {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-forge-in {
+  animation: forgeFadeUp 420ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-forge-in-delay {
+  animation: forgeFadeUp 480ms cubic-bezier(0.2, 0, 0, 1) 60ms both;
+}
