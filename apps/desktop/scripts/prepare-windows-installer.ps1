@@ -273,7 +273,7 @@ try {
                 $iconPen = [Drawing.Pen]::new([Drawing.Color]::FromArgb(140, 140, 148), [Math]::Max(1, 1.4 * $scale))
                 try {
                     $g.DrawString('Per-user Windows installation', $cardTitleFont, $cardTitleBrush, [Drawing.PointF]::new($cardX + 18 * $scale, $cardY + 14 * $scale))
-                    $g.DrawString('~325 MB · Includes shared CLI & Code Graph', $cardSubFont, $cardSubBrush, [Drawing.PointF]::new($cardX + 18 * $scale, $cardY + 36 * $scale))
+                    $g.DrawString(('~325 MB ' + [char]0x00B7 + ' Includes shared CLI & Code Graph'), $cardSubFont, $cardSubBrush, [Drawing.PointF]::new($cardX + 18 * $scale, $cardY + 36 * $scale))
                     # Minimal monitor glyph on right of card
                     $mx = $cardX + $cardW - 38 * $scale
                     $my = $cardY + 24 * $scale
@@ -294,8 +294,8 @@ try {
                 $lFmt.LineAlignment = [Drawing.StringAlignment]::Center
                 try {
                     $g.DrawLine($footPen, 0, $footY, $s, $footY)
-                    $g.DrawString('Windows 10/11 (x64) · NSIS Per-User Setup', $footFont, $footBrush, [Drawing.RectangleF]::new(20 * $scale, $footY, 340 * $scale, 40 * $scale), $lFmt)
-                    $g.DrawString('Open-Source · MIT', $footFont, $footBrush, [Drawing.RectangleF]::new(360 * $scale, $footY, 220 * $scale, 40 * $scale), $rFmt)
+                    $g.DrawString(('Windows 10/11 (x64) ' + [char]0x00B7 + ' NSIS Per-User Setup'), $footFont, $footBrush, [Drawing.RectangleF]::new(20 * $scale, $footY, 340 * $scale, 40 * $scale), $lFmt)
+                    $g.DrawString(('Open-Source ' + [char]0x00B7 + ' MIT'), $footFont, $footBrush, [Drawing.RectangleF]::new(360 * $scale, $footY, 220 * $scale, 40 * $scale), $rFmt)
                 } finally { $footPen.Dispose(); $footFont.Dispose(); $footBrush.Dispose(); $rFmt.Dispose(); $lFmt.Dispose() }
             } finally { $g.Dispose() }
             $bitmap.Save((Join-Path $output "$($entry.Name).bmp"), [Drawing.Imaging.ImageFormat]::Bmp)
