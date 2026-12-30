@@ -55,10 +55,6 @@ export function ContributorCard({ contributor }: ContributorCardProps) {
           </span>
         ))}
       </div>
-
-      <p className="mt-3 text-[11.5px] leading-relaxed text-[#666E79]">
-        {contributor.note}
-      </p>
     </a>
   );
 }

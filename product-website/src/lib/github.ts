@@ -23,7 +23,6 @@ export interface ContributorProfile {
   contributions: number;
   roleLabel: string;
   areas: string[];
-  note: string;
 }
 
 /**
@@ -51,19 +50,17 @@ const FALLBACK_REPO: GitHubRepoInfo = {
  */
 const KNOWN_CONTRIBUTOR_META: Record<
   string,
-  Pick<ContributorProfile, "displayName" | "roleLabel" | "areas" | "note">
+  Pick<ContributorProfile, "displayName" | "roleLabel" | "areas">
 > = {
   "7H-ANKUR": {
     displayName: "Ankur Pratap Singh",
     roleLabel: "Repository Maintainer",
     areas: ["Core architecture", "Desktop & Web UI", "Code Graph & Memory"],
-    note: "Verified from repository ownership and commit history on 7H-ANKUR/forge.",
   },
   anshikabatham: {
     displayName: "Anshika Batham",
     roleLabel: "Core Contributor",
     areas: ["CLI & TUI", "Documentation", "Provider & Skills workflows"],
-    note: "Verified from merged pull requests (#23–#25) and GitHub contributor history.",
   },
 };
 
@@ -76,7 +73,6 @@ const FALLBACK_CONTRIBUTORS: ContributorProfile[] = [
     contributions: 25,
     roleLabel: "Core Contributor",
     areas: ["CLI & TUI", "Documentation", "Provider & Skills workflows"],
-    note: "Verified from merged pull requests (#23–#25) and GitHub contributor history.",
   },
   {
     login: "7H-ANKUR",
@@ -86,7 +82,6 @@ const FALLBACK_CONTRIBUTORS: ContributorProfile[] = [
     contributions: 21,
     roleLabel: "Repository Maintainer",
     areas: ["Core architecture", "Desktop & Web UI", "Code Graph & Memory"],
-    note: "Verified from repository ownership and commit history on 7H-ANKUR/forge.",
   },
 ];
 
@@ -161,7 +156,6 @@ export async function getGitHubContributors(): Promise<{
           contributions: c.contributions,
           roleLabel: meta?.roleLabel ?? "Contributor",
           areas: meta?.areas ?? ["Open-source contribution"],
-          note: meta?.note ?? "Verified via public GitHub contributor history.",
         };
       });
     return {
