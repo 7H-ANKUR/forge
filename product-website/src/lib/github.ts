@@ -23,7 +23,15 @@ export interface ContributorProfile {
   contributions: number;
   roleLabel: string;
   areas: string[];
+  isOwner: boolean;
 }
+
+/**
+ * GitHub usernames listed in the Owners section.
+ * All other contributors returned by GitHub automatically appear in Contributors
+ * until explicitly moved here.
+ */
+export const OWNER_LOGINS = new Set<string>(["7H-ANKUR", "anshikabatham"]);
 
 /**
  * Verified public metadata snapshot from github.com/repos/7H-ANKUR/forge
@@ -54,12 +62,12 @@ const KNOWN_CONTRIBUTOR_META: Record<
 > = {
   "7H-ANKUR": {
     displayName: "Ankur Pratap Singh",
-    roleLabel: "Repository Maintainer",
+    roleLabel: "Owner",
     areas: ["Core architecture", "Desktop & Web UI", "Code Graph & Memory"],
   },
   anshikabatham: {
     displayName: "Anshika Batham",
-    roleLabel: "Core Contributor",
+    roleLabel: "Owner",
     areas: ["CLI & TUI", "Documentation", "Provider & Skills workflows"],
   },
 };
@@ -71,8 +79,9 @@ const FALLBACK_CONTRIBUTORS: ContributorProfile[] = [
     avatarUrl: "https://avatars.githubusercontent.com/u/228495826?v=4",
     profileUrl: "https://github.com/anshikabatham",
     contributions: 25,
-    roleLabel: "Core Contributor",
+    roleLabel: "Owner",
     areas: ["CLI & TUI", "Documentation", "Provider & Skills workflows"],
+    isOwner: true,
   },
   {
     login: "7H-ANKUR",
@@ -80,8 +89,9 @@ const FALLBACK_CONTRIBUTORS: ContributorProfile[] = [
     avatarUrl: "https://avatars.githubusercontent.com/u/120802497?v=4",
     profileUrl: "https://github.com/7H-ANKUR",
     contributions: 21,
-    roleLabel: "Repository Maintainer",
+    roleLabel: "Owner",
     areas: ["Core architecture", "Desktop & Web UI", "Code Graph & Memory"],
+    isOwner: true,
   },
 ];
 
@@ -154,8 +164,11 @@ export async function getGitHubContributors(): Promise<{
           avatarUrl: c.avatar_url,
           profileUrl: c.html_url,
           contributions: c.contributions,
-          roleLabel: meta?.roleLabel ?? "Contributor",
+          roleLabel:
+            meta?.roleLabel ??
+            (OWNER_LOGINS.has(c.login) ? "Owner" : "Contributor"),
           areas: meta?.areas ?? ["Open-source contribution"],
+          isOwner: OWNER_LOGINS.has(c.login),
         };
       });
     return {

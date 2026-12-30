@@ -5,7 +5,11 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ContributorCard } from "@/components/contributors/ContributorCard";
 import { SITE } from "@/lib/site";
 import { getGitHubContributors, getGitHubRepoInfo } from "@/lib/github";
-import { buildMetadata } from "@/lib/metadata";
+import {
+  buildBreadcrumbStructuredData,
+  buildMetadata,
+  serializeJsonLd,
+} from "@/lib/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contributors",
@@ -20,8 +24,20 @@ export default async function ContributorsPage() {
     getGitHubRepoInfo(),
   ]);
 
+  const owners = contribData.contributors.filter((c) => c.isOwner);
+  const communityContributors = contribData.contributors.filter((c) => !c.isOwner);
+
+  const breadcrumb = buildBreadcrumbStructuredData([
+    { name: "Home", path: "/" },
+    { name: "Contributors", path: "/contributors" },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#14161A] text-[#F5F5F5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }}
+      />
       <SiteHeader />
 
       <main className="relative forge-ambient-top">
@@ -51,11 +67,64 @@ export default async function ContributorsPage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {contribData.contributors.map((c) => (
-              <ContributorCard key={c.login} contributor={c} />
-            ))}
-          </div>
+          {/* Owners */}
+          <section className="mt-12">
+            <div className="mb-5 flex items-baseline justify-between border-b border-[#232730] pb-2.5">
+              <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#FF8A33]">
+                Owners
+              </h2>
+              <span className="font-mono text-[11px] text-[#666E79] tabular-nums">
+                {owners.length}
+              </span>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              {owners.map((owner) => (
+                <ContributorCard key={owner.login} contributor={owner} />
+              ))}
+            </div>
+          </section>
+
+          {/* Contributors */}
+          <section className="mt-12">
+            <div className="mb-5 flex items-baseline justify-between border-b border-[#232730] pb-2.5">
+              <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#969DA8]">
+                Contributors
+              </h2>
+              <span className="font-mono text-[11px] text-[#666E79] tabular-nums">
+                {communityContributors.length}
+              </span>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {communityContributors.map((c) => (
+                <ContributorCard key={c.login} contributor={c} />
+              ))}
+              <a
+                href={SITE.contributingUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex flex-col justify-between rounded-xl border border-dashed border-[#303640] bg-[#14161A]/60 p-5 transition-colors hover:border-[#FF6A1A]/60"
+              >
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF8A33]">
+                    Open Source · MIT
+                  </p>
+                  <h3 className="mt-2 text-base font-semibold text-[#F5F5F5]">
+                    Join the contributor list
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#8E96A3]">
+                    New contributors appear here automatically once their commits merge to{" "}
+                    <code className="font-mono text-[#F5F5F5]">main</code>.
+                  </p>
+                </div>
+                <div className="mt-5 flex items-center justify-between text-xs font-medium text-[#FF8A33]">
+                  <span>CONTRIBUTING.md →</span>
+                  <span className="font-mono text-[#666E79]">
+                    {repo.openIssues} open issues
+                  </span>
+                </div>
+              </a>
+            </div>
+          </section>
 
           {/* Attribution Correction & Upstream Notice */}
           <div className="mt-14 grid gap-6 md:grid-cols-2">

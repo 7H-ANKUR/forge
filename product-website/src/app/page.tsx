@@ -17,7 +17,13 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { SITE, BENCHMARK_SUITES, ROADMAP, FAQ_ITEMS } from "@/lib/site";
 import { getForgeReleases } from "@/lib/releases";
 import { getGitHubContributors, getGitHubRepoInfo } from "@/lib/github";
-import { buildSiteStructuredData } from "@/lib/metadata";
+import {
+  buildMetadata,
+  buildSiteStructuredData,
+  serializeJsonLd,
+} from "@/lib/metadata";
+
+export const metadata = buildMetadata({ path: "/" });
 
 const ROADMAP_BADGE: Record<string, string> = {
   Implemented: "text-[#4ADE80]",
@@ -43,11 +49,14 @@ export default async function HomePage() {
     contribData.contributors
   );
 
+  const owners = contribData.contributors.filter((c) => c.isOwner);
+  const communityContributors = contribData.contributors.filter((c) => !c.isOwner);
+
   return (
     <div className="min-h-screen bg-[#0E0F12] text-[#F5F5F5]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
 
       <SiteHeader />
@@ -323,38 +332,66 @@ export default async function HomePage() {
               </a>
             </div>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {contribData.contributors.map((contributor) => (
-                <ContributorCard
-                  key={contributor.login}
-                  contributor={contributor}
-                />
-              ))}
-              <a
-                href={SITE.contributingUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col justify-between rounded-xl border border-dashed border-[#303640] bg-[#14161A]/60 p-5 transition-colors hover:border-[#FF6A1A]/60"
-              >
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF8A33]">
-                    Open Source · MIT
-                  </p>
-                  <h3 className="mt-2 text-base font-semibold text-[#F5F5F5]">
-                    Join the contributor list
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#8E96A3]">
-                    Rust runtime work, SKILL.md workflows, Cordis plugins, Linux
-                    packaging, or docs — PRs are welcome.
-                  </p>
-                </div>
-                <div className="mt-5 flex items-center justify-between text-xs font-medium text-[#FF8A33]">
-                  <span>CONTRIBUTING.md →</span>
-                  <span className="font-mono text-[#666E79]">
-                    {repo.openIssues} open issues
-                  </span>
-                </div>
-              </a>
+            {/* Owners */}
+            <div className="mt-12">
+              <div className="mb-5 flex items-baseline justify-between border-b border-[#232730] pb-2.5">
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#FF8A33]">
+                  Owners
+                </h3>
+                <span className="font-mono text-[11px] text-[#666E79] tabular-nums">
+                  {owners.length}
+                </span>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {owners.map((owner) => (
+                  <ContributorCard key={owner.login} contributor={owner} />
+                ))}
+              </div>
+            </div>
+
+            {/* Contributors */}
+            <div className="mt-12">
+              <div className="mb-5 flex items-baseline justify-between border-b border-[#232730] pb-2.5">
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#969DA8]">
+                  Contributors
+                </h3>
+                <span className="font-mono text-[11px] text-[#666E79] tabular-nums">
+                  {communityContributors.length}
+                </span>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {communityContributors.map((contributor) => (
+                  <ContributorCard
+                    key={contributor.login}
+                    contributor={contributor}
+                  />
+                ))}
+                <a
+                  href={SITE.contributingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex flex-col justify-between rounded-xl border border-dashed border-[#303640] bg-[#14161A]/60 p-5 transition-colors hover:border-[#FF6A1A]/60"
+                >
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF8A33]">
+                      Open Source · MIT
+                    </p>
+                    <h4 className="mt-2 text-base font-semibold text-[#F5F5F5]">
+                      Join the contributor list
+                    </h4>
+                    <p className="mt-2 text-xs leading-relaxed text-[#8E96A3]">
+                      Rust runtime work, SKILL.md workflows, Cordis plugins, Linux
+                      packaging, or docs — PRs are welcome.
+                    </p>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between text-xs font-medium text-[#FF8A33]">
+                    <span>CONTRIBUTING.md →</span>
+                    <span className="font-mono text-[#666E79]">
+                      {repo.openIssues} open issues
+                    </span>
+                  </div>
+                </a>
+              </div>
             </div>
           </div>
         </section>
