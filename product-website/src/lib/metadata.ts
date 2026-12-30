@@ -2,35 +2,77 @@ import type { Metadata } from "next";
 import { FAQ_ITEMS, SITE } from "./site";
 import type { ContributorProfile } from "./github";
 
+/**
+ * Returns the Google Search Console HTML verification token only when a real
+ * non-empty value is configured via `GOOGLE_SITE_VERIFICATION`.
+ * Refuses literal env-var names or empty whitespace.
+ */
+export function getGoogleSiteVerificationToken(): string | undefined {
+  const token = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  if (!token) return undefined;
+  if (
+    token === "GOOGLE_SITE_VERIFICATION" ||
+    token.startsWith("your-") ||
+    token.startsWith("<")
+  ) {
+    return undefined;
+  }
+  return token;
+}
+
+export function normalizeCanonicalPath(path?: string): string {
+  if (!path || path === "/") return "/";
+  const withLeadingSlash = path.startsWith("/") ? path : `/${path}`;
+  return withLeadingSlash.replace(/\/+$/, "");
+}
+
+export function buildCanonicalUrl(path?: string): string {
+  const normalized = normalizeCanonicalPath(path);
+  return normalized === "/" ? SITE.url : `${SITE.url}${normalized}`;
+}
+
 export function buildMetadata(overrides?: {
   title?: string;
   description?: string;
   path?: string;
+  noIndex?: boolean;
 }): Metadata {
+  const isHome = !overrides?.path || overrides.path === "/";
   const title = overrides?.title
     ? `${overrides.title} — ${SITE.name}`
-    : `${SITE.name} — India's First Open-Source AI Developer Harness`;
+    : `${SITE.name} — Open-Source AI Developer Harness`;
   const description = overrides?.description ?? SITE.description;
-  const url = `${SITE.url}${overrides?.path ?? ""}`;
+  const canonicalUrl = buildCanonicalUrl(overrides?.path);
+  const isPreview = process.env.VERCEL_ENV === "preview";
+  const shouldIndex = !overrides?.noIndex && !isPreview;
+  const verificationToken = isHome ? getGoogleSiteVerificationToken() : undefined;
 
   return {
     title,
     description,
+    applicationName: SITE.name,
     metadataBase: new URL(SITE.url),
-    alternates: { canonical: url },
+    alternates: { canonical: canonicalUrl },
+    ...(verificationToken
+      ? {
+          verification: {
+            google: verificationToken,
+          },
+        }
+      : {}),
     openGraph: {
       title,
       description,
-      url,
+      url: canonicalUrl,
       siteName: SITE.name,
       type: "website",
-      locale: "en_IN",
+      locale: "en_US",
       images: [
         {
-          url: "/screenshots/desktop-workspace.png",
-          width: 1280,
-          height: 1024,
-          alt: "FORGE — India's first open-source, local-first, model-independent AI developer harness",
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "FORGE — Open-Source, Local-First, Model-Independent AI Developer Harness",
         },
       ],
     },
@@ -38,36 +80,59 @@ export function buildMetadata(overrides?: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/screenshots/desktop-workspace.png"],
+      images: ["/opengraph-image"],
     },
     keywords: [
       "FORGE",
-      "FORGE AI",
-      "India's first AI developer harness",
-      "India's first open-source AI developer harness",
-      "Indian AI developer harness",
-      "AI developer harness",
-      "AI coding harness",
-      "open source AI coding",
-      "local-first AI",
-      "model-independent AI harness",
-      "Ollama",
-      "MCP",
-      "code graph",
-      "project memory",
+      "open-source AI developer harness",
+      "AI coding agent",
+      "model-independent AI development",
+      "local-first AI developer tools",
+      "AI agent orchestration",
       "agent skills",
+      "codebase intelligence",
+      "MCP integrations",
+      "Ollama coding agent",
     ],
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
+    robots: shouldIndex
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        }
+      : {
+          index: false,
+          follow: false,
+        },
+  };
+}
+
+/**
+ * Safely serialize JSON-LD for inline `<script type="application/ld+json">`.
+ * Escapes `<` to prevent premature script tag termination.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+export function buildBreadcrumbStructuredData(
+  items: ReadonlyArray<{ name: string; path: string }>
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: buildCanonicalUrl(item.path),
+    })),
   };
 }
 
@@ -82,7 +147,7 @@ export function buildSiteStructuredData(
         "@type": "WebSite",
         "@id": `${SITE.url}/#website`,
         name: SITE.name,
-        alternateName: ["FORGE AI", "FORGE Developer Harness"],
+        alternateName: ["FORGE Developer Harness", "FORGE AI"],
         url: SITE.url,
         description: SITE.description,
         inLanguage: "en",
@@ -93,11 +158,6 @@ export function buildSiteStructuredData(
         name: SITE.name,
         url: SITE.url,
         logo: `${SITE.url}/branding/forge-logo-icon.svg`,
-        foundingLocation: {
-          "@type": "Country",
-          name: "India",
-        },
-        areaServed: "Worldwide",
         description: SITE.positioning,
         sameAs: [SITE.repoUrl],
       },
@@ -107,32 +167,22 @@ export function buildSiteStructuredData(
         name: SITE.name,
         alternateName: "FORGE AI Developer Harness",
         applicationCategory: "DeveloperApplication",
-        applicationSubCategory: "AI Developer Harness",
         operatingSystem: "Windows 10/11 (x64), Linux (x86_64)",
         softwareVersion: latestVersion,
         license: "https://opensource.org/licenses/MIT",
+        url: SITE.url,
         description: SITE.description,
-        abstract: SITE.positioning,
         downloadUrl: `${SITE.url}/downloads`,
         codeRepository: SITE.repoUrl,
         isAccessibleForFree: true,
-        countryOfOrigin: {
-          "@type": "Country",
-          name: "India",
-        },
         featureList: [
-          "Model-independent routing across 13 cloud providers and 5 local runtimes (Ollama, LM Studio, vLLM, llama.cpp)",
+          "Model-independent routing across cloud providers and local runtimes (Ollama, LM Studio, vLLM, llama.cpp)",
           "Native Rust SQLite FTS5 Agent Skills Vault with Off, Suggest, and Auto routing",
           "Offline web-tree-sitter WASM Code Graph with dependency and impact analysis",
           "Evidence-backed Semantic, Decision, and Episodic Project Memory",
           "Universal MCP Hub with credential templates and per-tool permission guards",
-          "Full-screen interactive CLI/TUI with /swarm multi-agent monitor",
+          "Full-screen interactive CLI/TUI with /swarm subagent monitor",
         ],
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
       },
       {
         "@type": "FAQPage",

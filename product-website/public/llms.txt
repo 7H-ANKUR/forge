@@ -2,7 +2,7 @@
 
 > India's first open-source, local-first, model-independent AI developer harness. Built in India. Open to the world.
 
-FORGE ("Your AI. Your Models. Your Workspace.") is an open-source developer environment combining AI coding agents, persistent project memory, offline codebase intelligence, multi-provider model routing, and universal MCP integrations over one shared local runtime ($DSH_HOME) across Desktop, Web UI, and CLI.
+FORGE ("Your AI. Your Models. Your Workspace.") is an open-source developer environment combining AI coding agents, persistent project memory, offline codebase intelligence, multi-provider model routing, and universal MCP integrations over one shared local runtime (`$FORGE_HOME`, legacy `$DSH_HOME` supported) across Desktop, Web UI, and CLI.
 
 ## Key Facts
 

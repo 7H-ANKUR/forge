@@ -5,7 +5,11 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CLI_COMMANDS, DOCS_SECTIONS, SITE } from "@/lib/site";
 import { getGitHubRepoInfo } from "@/lib/github";
-import { buildMetadata } from "@/lib/metadata";
+import {
+  buildBreadcrumbStructuredData,
+  buildMetadata,
+  serializeJsonLd,
+} from "@/lib/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "Documentation",
@@ -17,8 +21,17 @@ export const metadata: Metadata = buildMetadata({
 export default async function DocsPage() {
   const repo = await getGitHubRepoInfo();
 
+  const breadcrumb = buildBreadcrumbStructuredData([
+    { name: "Home", path: "/" },
+    { name: "Documentation", path: "/docs" },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#14161A] text-[#F5F5F5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }}
+      />
       <SiteHeader />
 
       <main className="relative forge-ambient-top">

@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "verify:seo": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

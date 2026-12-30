@@ -1,12 +1,48 @@
+const FALLBACK_SITE_URL = "https://forge-product-website.vercel.app";
+
+/**
+ * Normalize the configured canonical production site URL.
+ * Rejects trailing slashes, localhost, Vercel git-branch preview URLs, and GitHub repo URLs
+ * when evaluating whether a true production origin is configured.
+ */
+export function resolveCanonicalSiteUrl(): {
+  url: string;
+  isConfigured: boolean;
+} {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) {
+    return { url: FALLBACK_SITE_URL, isConfigured: true };
+  }
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    const isVercelGitPreview = host.endsWith(".vercel.app") && host.includes("-git-");
+    const isInvalidCanonical =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      isVercelGitPreview ||
+      host === "github.com";
+    if (!isInvalidCanonical && parsed.protocol === "http:") {
+      parsed.protocol = "https:";
+    }
+    const clean = `${parsed.protocol}//${parsed.host}`.replace(/\/+$/, "");
+    return { url: clean, isConfigured: !isInvalidCanonical };
+  } catch {
+    return { url: FALLBACK_SITE_URL, isConfigured: true };
+  }
+}
+
+export const SITE_CANONICAL = resolveCanonicalSiteUrl();
+
 export const SITE = {
   name: "FORGE",
   tagline: "Your AI. Your Models. Your Workspace.",
   category: "AI Developer Harness",
   positioning:
-    "India's first open-source, local-first, model-independent AI developer harness.",
+    "Open-source, local-first, model-independent AI developer harness built in India.",
   description:
-    "FORGE is positioned as India's first open-source, local-first, model-independent AI developer harness — combining agents, persistent project memory, codebase intelligence, model routing, and MCP integrations over one shared local runtime.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://forge-harness.dev",
+    "Meet FORGE, an open-source, local-first AI developer harness. Bring your own models, automate development workflows, understand your codebase, and build with your AI workspace.",
+  url: SITE_CANONICAL.url,
   repoOwner: "7H-ANKUR",
   repoName: "forge",
   repoUrl: "https://github.com/7H-ANKUR/forge",

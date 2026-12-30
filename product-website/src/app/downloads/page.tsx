@@ -7,7 +7,11 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { SITE } from "@/lib/site";
 import { getForgeReleases } from "@/lib/releases";
 import { getGitHubRepoInfo } from "@/lib/github";
-import { buildMetadata } from "@/lib/metadata";
+import {
+  buildBreadcrumbStructuredData,
+  buildMetadata,
+  serializeJsonLd,
+} from "@/lib/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "Downloads",
@@ -34,8 +38,17 @@ export default async function DownloadsPage() {
     getGitHubRepoInfo(),
   ]);
 
+  const breadcrumb = buildBreadcrumbStructuredData([
+    { name: "Home", path: "/" },
+    { name: "Downloads", path: "/downloads" },
+  ]);
+
   return (
     <div className="min-h-screen bg-[#14161A] text-[#F5F5F5]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }}
+      />
       <SiteHeader />
 
       <main className="relative overflow-hidden forge-ambient-top">
