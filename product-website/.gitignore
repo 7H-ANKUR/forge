@@ -6,3 +6,8 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Ensure source lib directory is never ignored by parent repo rules
+!src/lib/
+!src/lib/**
+
