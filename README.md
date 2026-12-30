@@ -6,11 +6,11 @@
 
 > **Your AI. Your Models. Your Workspace.**
 
-**FORGE** is an open-source, local-first, model-independent AI developer environment combining a shared local runtime, standalone CLI (`forge` / `dsh`), Web UI, and Windows/Linux desktop application.
+**FORGE** is an open-source, local-first, model-independent AI developer harness combining a shared local runtime, standalone CLI & full-screen TUI (`forge`), Web UI, and Windows/Linux desktop application.
 
-Built on the MIT-licensed [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) and [Cordis](https://github.com/cordiverse/cordis) plugin runtime, FORGE lets you connect OpenAI, Google Gemini, Anthropic, OpenRouter, Groq, Ollama, or any custom OpenAI-compatible endpoint with OS-backed credential storage and zero mandatory cloud sign-in.
+Connect OpenAI, Google Gemini, Anthropic, OpenRouter, Groq, DeepSeek, local Ollama, LM Studio, vLLM, llama.cpp, or any custom OpenAI-compatible endpoint with OS-backed credential storage and zero mandatory cloud sign-in.
 
-## Features 
+## Features
 
 - **Bring Your Own Models (No Account Required):** Connect OpenAI, Google Gemini, Anthropic, OpenRouter, Groq, local Ollama, LM Studio, vLLM, llama.cpp, or any custom OpenAI-compatible endpoint with live endpoint verification and model discovery.
 - **Intelligent Agent Skills Engine:** Native Rust SQLite FTS5 Skill Vault, Agent Skills-compatible `SKILL.md` validator, Antigravity catalog ingestion, `OFF | SUGGEST | AUTO` routing, and a unified Skills Library UI.
@@ -18,7 +18,7 @@ Built on the MIT-licensed [DeepSeek Harness](https://github.com/deepseek-ai/deep
 - **Persistent Project Memory:** Evidence-backed Semantic, Decision, and Episodic memories with hybrid FTS5 + graph retrieval, staleness tracking, Memory UI, and `/memory` slash commands.
 - **Model Hub & MCP Hub:** Multi-provider routing, fallback chains, INR cost/budget tracking, and a universal MCP server catalogue with per-tool permission guards.
 - **Stitch Desktop & Web Experience:** Obsidian graphite and warm-copper visual system with top-center **`Workspace | Code Graph | Diffs`** switcher, native GDI+ Windows installer, and branded HTML Startup Recovery dialog.
-- **Shared Local Runtime (`Desktop`, `Web`, `CLI`):** Configure providers, OS keyring credentials, workspaces, skills, MCP servers, memory, and sessions once—every client shares the same `$DSH_HOME` state.
+- **Shared Local Runtime (`Desktop`, `Web`, `CLI`):** Configure providers, OS keyring credentials, workspaces, skills, MCP servers, memory, and sessions once—every client shares the same `$FORGE_HOME` state.
 
 Review the [safety notice](SAFETY.md) before running untrusted code or skills.
 
@@ -75,7 +75,7 @@ less install.sh
 sh install.sh
 ```
 
-Installs to `~/.local/share/forge-cli`, links `forge` and `dsh` into `~/.local/bin` without `sudo`, and safely updates Bash, Zsh, or Fish `PATH` without duplicates.
+Installs to `~/.local/share/forge-cli`, links `forge` into `~/.local/bin` without `sudo`, and safely updates Bash, Zsh, or Fish `PATH` without duplicates.
 
 Common flags: `--version <ver>`, `--channel stable|nightly`, `--install-dir <dir>`, `--no-path`, `--uninstall`.
 
@@ -85,7 +85,7 @@ Common flags: `--version <ver>`, `--channel stable|nightly`, `--install-dir <dir
 
 ## Quick Start & CLI Commands
 
-Run `forge` with no arguments for the live welcome screen showing your version, runtime, workspace, provider, and model state. Existing `dsh` commands remain supported for backward compatibility.
+Run `forge` with no arguments to launch the interactive full-screen TUI with your workspace, provider, and model state.
 
 | Category | Command | Purpose |
 |---|---|---|
@@ -100,7 +100,7 @@ Run `forge` with no arguments for the live welcome screen showing your version, 
 | | `forge memory <status\|list\|search\|show\|add\|forget>` | Manage persistent project memory from the terminal |
 | **Integrations** | `forge plugin --profile <name> <pnpm-args...>` | Manage a profile's plugins via `pnpm` |
 | **Maintenance** | `forge update [--check] [--channel stable\|nightly] [--version <ver>]` | Check and install verified CLI updates |
-| | `forge uninstall [--dry-run] [--yes]` | Remove standalone CLI while preserving `$DSH_HOME` |
+| | `forge uninstall [--dry-run] [--yes]` | Remove standalone CLI while preserving `$FORGE_HOME` |
 | | `forge version` / `forge help` | Print CLI version or grouped help |
 
 ```sh
@@ -170,6 +170,6 @@ pnpm run forge:package:cli        # Package standalone CLI archive + SHA256SUMS.
 
 For coding agents, follow [AGENTS.md](AGENTS.md).
 
-## Upstream attribution & license
+## License & provenance
 
-FORGE builds upon [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) by DeepSeek AI (MIT License). Upstream licenses, copyrights, and third-party notices are preserved in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+FORGE is released under the [MIT License](LICENSE). Third-party licenses and required attributions are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
